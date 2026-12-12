@@ -1,0 +1,93 @@
+{
+  "id": "start.settings-suggestions-off",
+  "title": {
+    "en": "Remove suggestions in Settings",
+    "es": "Quitar sugerencias en Configuración"
+  },
+  "description": {
+    "en": "Settings stops recommending apps and content.",
+    "es": "Configuración deja de recomendar apps y contenido."
+  },
+  "module": "start",
+  "risk": 1,
+  "recommended": true,
+  "restart": "none",
+  "source": "https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services",
+  "documented": true,
+  "requires": {
+    "minBuild": 10240,
+    "admin": false
+  },
+  "detect": [
+    {
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+      "name": "SubscribedContent-338393Enabled",
+      "equals": 0
+    },
+    {
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+      "name": "SubscribedContent-353694Enabled",
+      "equals": 0
+    },
+    {
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+      "name": "SubscribedContent-353696Enabled",
+      "equals": 0
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+      "name": "SubscribedContent-338393Enabled",
+      "kind": "dword",
+      "value": 0
+    },
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+      "name": "SubscribedContent-353694Enabled",
+      "kind": "dword",
+      "value": 0
+    },
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+      "name": "SubscribedContent-353696Enabled",
+      "kind": "dword",
+      "value": 0
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+      "name": "SubscribedContent-338393Enabled",
+      "kind": "dword",
+      "value": 1
+    },
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+      "name": "SubscribedContent-353694Enabled",
+      "kind": "dword",
+      "value": 1
+    },
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+      "name": "SubscribedContent-353696Enabled",
+      "kind": "dword",
+      "value": 1
+    }
+  ]
+}

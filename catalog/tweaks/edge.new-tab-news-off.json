@@ -1,0 +1,47 @@
+{
+  "id": "edge.new-tab-news-off",
+  "title": {
+    "en": "No news on Edge's new tab page",
+    "es": "Sin noticias en la pestaña nueva de Edge"
+  },
+  "description": {
+    "en": "New tabs show search and your shortcuts, without the news feed. Edge then says it is managed by your organization.",
+    "es": "Las pestañas nuevas muestran la búsqueda y tus accesos, sin noticias. Edge indicará que lo administra tu organización."
+  },
+  "module": "edge",
+  "risk": 1,
+  "recommended": false,
+  "restart": "none",
+  "source": "https://learn.microsoft.com/deployedge/microsoft-edge-policies",
+  "documented": true,
+  "requires": {
+    "minBuild": 10240,
+    "admin": true
+  },
+  "detect": [
+    {
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Edge",
+      "name": "NewTabPageContentEnabled",
+      "equals": 0
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Edge",
+      "name": "NewTabPageContentEnabled",
+      "kind": "dword",
+      "value": 0
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.delete",
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Edge",
+      "name": "NewTabPageContentEnabled"
+    }
+  ]
+}

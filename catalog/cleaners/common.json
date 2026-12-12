@@ -1,0 +1,590 @@
+[
+  {
+    "id": "nvidia-shader-cache",
+    "name": {
+      "en": "NVIDIA shader cache",
+      "es": "Caché de shaders de NVIDIA"
+    },
+    "category": "Cache",
+    "paths": [
+      "%LOCALAPPDATA%\\NVIDIA\\DXCache",
+      "%LOCALAPPDATA%\\NVIDIA\\GLCache"
+    ],
+    "regenerates": true,
+    "deletable": true,
+    "notes": {
+      "en": "Games may stutter for the first minutes while shaders are rebuilt.",
+      "es": "Los juegos pueden dar tirones los primeros minutos mientras se regeneran los shaders."
+    }
+  },
+  {
+    "id": "amd-shader-cache",
+    "name": {
+      "en": "AMD shader cache",
+      "es": "Caché de shaders de AMD"
+    },
+    "category": "Cache",
+    "paths": [
+      "%LOCALAPPDATA%\\AMD\\DxCache",
+      "%LOCALAPPDATA%\\AMD\\DxcCache",
+      "%LOCALAPPDATA%\\AMD\\VkCache"
+    ],
+    "regenerates": true,
+    "deletable": true
+  },
+  {
+    "id": "d3d-shader-cache",
+    "name": {
+      "en": "DirectX shader cache",
+      "es": "Caché de shaders de DirectX"
+    },
+    "category": "Cache",
+    "paths": [
+      "%LOCALAPPDATA%\\D3DSCache"
+    ],
+    "regenerates": true,
+    "deletable": true
+  },
+  {
+    "id": "user-temp",
+    "name": {
+      "en": "Your temporary files",
+      "es": "Tus archivos temporales"
+    },
+    "category": "Temp",
+    "paths": [
+      "%TEMP%"
+    ],
+    "regenerates": false,
+    "deletable": true,
+    "notes": {
+      "en": "Files in use are skipped.",
+      "es": "Los archivos en uso se saltan."
+    }
+  },
+  {
+    "id": "windows-temp",
+    "name": {
+      "en": "Windows temporary files",
+      "es": "Archivos temporales de Windows"
+    },
+    "category": "Temp",
+    "paths": [
+      "%WINDIR%\\Temp"
+    ],
+    "regenerates": false,
+    "deletable": true
+  },
+  {
+    "id": "pip-cache",
+    "name": {
+      "en": "pip cache (Python)",
+      "es": "Caché de pip (Python)"
+    },
+    "category": "Download",
+    "paths": [
+      "%LOCALAPPDATA%\\pip\\cache"
+    ],
+    "regenerates": true,
+    "deletable": true
+  },
+  {
+    "id": "npm-cache",
+    "name": {
+      "en": "npm cache (Node.js)",
+      "es": "Caché de npm (Node.js)"
+    },
+    "category": "Download",
+    "paths": [
+      "%LOCALAPPDATA%\\npm-cache\\_cacache"
+    ],
+    "regenerates": true,
+    "deletable": true
+  },
+  {
+    "id": "uv-cache",
+    "name": {
+      "en": "uv cache (Python)",
+      "es": "Caché de uv (Python)"
+    },
+    "category": "Download",
+    "paths": [
+      "%LOCALAPPDATA%\\uv\\cache"
+    ],
+    "regenerates": true,
+    "deletable": true
+  },
+  {
+    "id": "nuget-http-cache",
+    "name": {
+      "en": "NuGet HTTP cache",
+      "es": "Caché HTTP de NuGet"
+    },
+    "category": "Download",
+    "paths": [
+      "%LOCALAPPDATA%\\NuGet\\v3-cache",
+      "%LOCALAPPDATA%\\NuGet\\plugins-cache"
+    ],
+    "regenerates": true,
+    "deletable": true
+  },
+  {
+    "id": "yarn-cache",
+    "name": {
+      "en": "Yarn cache",
+      "es": "Caché de Yarn"
+    },
+    "category": "Download",
+    "paths": [
+      "%LOCALAPPDATA%\\Yarn\\Cache"
+    ],
+    "regenerates": true,
+    "deletable": true
+  },
+  {
+    "id": "huggingface-cache",
+    "name": {
+      "en": "Hugging Face model cache",
+      "es": "Caché de modelos de Hugging Face"
+    },
+    "category": "Download",
+    "paths": [
+      "%USERPROFILE%\\.cache\\huggingface"
+    ],
+    "regenerates": true,
+    "deletable": false,
+    "notes": {
+      "en": "Models are downloaded again when a script needs them; they can be several GB.",
+      "es": "Los modelos se vuelven a descargar cuando un script los necesita; pueden ocupar varios GB."
+    }
+  },
+  {
+    "id": "capcut-cache",
+    "name": {
+      "en": "CapCut cache",
+      "es": "Caché de CapCut"
+    },
+    "category": "Cache",
+    "paths": [
+      "%LOCALAPPDATA%\\CapCut\\User Data\\Cache"
+    ],
+    "regenerates": true,
+    "deletable": true
+  },
+  {
+    "id": "capcut-projects",
+    "name": {
+      "en": "CapCut projects",
+      "es": "Proyectos de CapCut"
+    },
+    "category": "UserData",
+    "paths": [
+      "%LOCALAPPDATA%\\CapCut\\User Data\\Projects"
+    ],
+    "regenerates": false,
+    "deletable": false,
+    "notes": {
+      "en": "Your video edits. Move them to another drive from CapCut's settings.",
+      "es": "Tus ediciones de vídeo. Puedes moverlas a otro disco desde la configuración de CapCut."
+    }
+  },
+  {
+    "id": "fortnite-download-cache",
+    "name": {
+      "en": "Fortnite download cache",
+      "es": "Caché de descargas de Fortnite"
+    },
+    "category": "Cache",
+    "paths": [
+      "%LOCALAPPDATA%\\FortniteGame\\Saved\\PersistentDownloadDir"
+    ],
+    "regenerates": true,
+    "deletable": true
+  },
+  {
+    "id": "arduino-staging",
+    "name": {
+      "en": "Arduino downloaded packages",
+      "es": "Paquetes descargados de Arduino"
+    },
+    "category": "Download",
+    "paths": [
+      "%LOCALAPPDATA%\\Arduino15\\staging"
+    ],
+    "regenerates": true,
+    "deletable": true,
+    "notes": {
+      "en": "Installed boards stay; only the downloaded archives are removed.",
+      "es": "Las placas instaladas se quedan; solo se quitan los archivos descargados."
+    }
+  },
+  {
+    "id": "steam-html-cache",
+    "name": {
+      "en": "Steam web cache",
+      "es": "Caché web de Steam"
+    },
+    "category": "Cache",
+    "paths": [
+      "%LOCALAPPDATA%\\Steam\\htmlcache"
+    ],
+    "regenerates": true,
+    "deletable": true
+  },
+  {
+    "id": "discord-cache",
+    "name": {
+      "en": "Discord cache",
+      "es": "Caché de Discord"
+    },
+    "category": "Cache",
+    "paths": [
+      "%APPDATA%\\discord\\Cache",
+      "%APPDATA%\\discord\\Code Cache"
+    ],
+    "regenerates": true,
+    "deletable": true
+  },
+  {
+    "id": "vscode-cached-vsix",
+    "name": {
+      "en": "VS Code cached extension installers",
+      "es": "Instaladores de extensiones en caché de VS Code"
+    },
+    "category": "Download",
+    "paths": [
+      "%APPDATA%\\Code\\CachedExtensionVSIXs"
+    ],
+    "regenerates": true,
+    "deletable": true
+  },
+  {
+    "id": "windows-update-download",
+    "name": {
+      "en": "Windows Update downloads",
+      "es": "Descargas de Windows Update"
+    },
+    "category": "Download",
+    "paths": [
+      "%WINDIR%\\SoftwareDistribution\\Download"
+    ],
+    "regenerates": true,
+    "deletable": false,
+    "notes": {
+      "en": "Clear them with Settings > System > Storage > Temporary files, not by hand.",
+      "es": "Bórralas desde Configuración > Sistema > Almacenamiento > Archivos temporales, no a mano."
+    }
+  },
+  {
+    "id": "docker-wsl-disk",
+    "name": {
+      "en": "Docker Desktop virtual disk",
+      "es": "Disco virtual de Docker Desktop"
+    },
+    "category": "VirtualDisk",
+    "paths": [
+      "%LOCALAPPDATA%\\Docker\\wsl"
+    ],
+    "regenerates": false,
+    "deletable": false,
+    "notes": {
+      "en": "Shrink it with `docker system prune` and Docker's disk settings, or move it to another drive.",
+      "es": "Redúcelo con `docker system prune` y los ajustes de disco de Docker, o muévelo a otro disco."
+    }
+  },
+  {
+    "id": "wsl-distros",
+    "name": {
+      "en": "WSL distributions",
+      "es": "Distribuciones de WSL"
+    },
+    "category": "VirtualDisk",
+    "paths": [
+      "%LOCALAPPDATA%\\Packages\\CanonicalGroupLimited.Ubuntu_79rhkp1fndgsc\\LocalState",
+      "%LOCALAPPDATA%\\wsl"
+    ],
+    "regenerates": false,
+    "deletable": false,
+    "notes": {
+      "en": "Move a distribution with `wsl --export` and `wsl --import`.",
+      "es": "Mueve una distribución con `wsl --export` y `wsl --import`."
+    }
+  },
+  {
+    "id": "virtualbox-vms",
+    "name": {
+      "en": "VirtualBox machines",
+      "es": "Máquinas de VirtualBox"
+    },
+    "category": "VirtualDisk",
+    "paths": [
+      "%USERPROFILE%\\VirtualBox VMs"
+    ],
+    "regenerates": false,
+    "deletable": false
+  },
+  {
+    "id": "hibernation-file",
+    "name": {
+      "en": "Hibernation file",
+      "es": "Archivo de hibernación"
+    },
+    "category": "System",
+    "paths": [
+      "%SystemDrive%\\hiberfil.sys"
+    ],
+    "regenerates": false,
+    "deletable": false,
+    "notes": {
+      "en": "Use the tweak power.hibernation-off if you never hibernate.",
+      "es": "Usa el tweak power.hibernation-off si nunca hibernas."
+    }
+  },
+  {
+    "id": "recycle-bin",
+    "name": {
+      "en": "Recycle Bin",
+      "es": "Papelera de reciclaje"
+    },
+    "category": "UserData",
+    "paths": [
+      "%SystemDrive%\\$Recycle.Bin"
+    ],
+    "regenerates": false,
+    "deletable": false,
+    "notes": {
+      "en": "Empty it from the desktop after checking its contents.",
+      "es": "Vacíala desde el escritorio después de revisar su contenido."
+    }
+  },
+  {
+    "id": "downloads-folder",
+    "name": {
+      "en": "Downloads folder",
+      "es": "Carpeta Descargas"
+    },
+    "category": "UserData",
+    "paths": [
+      "%USERPROFILE%\\Downloads"
+    ],
+    "regenerates": false,
+    "deletable": false
+  },
+  {
+    "id": "chrome-cache",
+    "name": {
+      "en": "Google Chrome cache",
+      "es": "Caché de Google Chrome"
+    },
+    "category": "Cache",
+    "paths": [
+      "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\Cache\\Cache_Data",
+      "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\Code Cache",
+      "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\GPUCache"
+    ],
+    "regenerates": true,
+    "deletable": true,
+    "notes": {
+      "en": "Close the browser first: files it is using are skipped.",
+      "es": "Cierra el navegador antes: los archivos que esté usando se saltan."
+    }
+  },
+  {
+    "id": "edge-cache",
+    "name": {
+      "en": "Microsoft Edge cache",
+      "es": "Caché de Microsoft Edge"
+    },
+    "category": "Cache",
+    "paths": [
+      "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\Cache\\Cache_Data",
+      "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\Code Cache",
+      "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\GPUCache"
+    ],
+    "regenerates": true,
+    "deletable": true,
+    "notes": {
+      "en": "Close the browser first: files it is using are skipped.",
+      "es": "Cierra el navegador antes: los archivos que esté usando se saltan."
+    }
+  },
+  {
+    "id": "brave-cache",
+    "name": {
+      "en": "Brave cache",
+      "es": "Caché de Brave"
+    },
+    "category": "Cache",
+    "paths": [
+      "%LOCALAPPDATA%\\BraveSoftware\\Brave-Browser\\User Data\\*\\Cache\\Cache_Data",
+      "%LOCALAPPDATA%\\BraveSoftware\\Brave-Browser\\User Data\\*\\Code Cache"
+    ],
+    "regenerates": true,
+    "deletable": true,
+    "notes": {
+      "en": "Close the browser first: files it is using are skipped.",
+      "es": "Cierra el navegador antes: los archivos que esté usando se saltan."
+    }
+  },
+  {
+    "id": "firefox-cache",
+    "name": {
+      "en": "Firefox cache",
+      "es": "Caché de Firefox"
+    },
+    "category": "Cache",
+    "paths": [
+      "%LOCALAPPDATA%\\Mozilla\\Firefox\\Profiles\\*\\cache2"
+    ],
+    "regenerates": true,
+    "deletable": true,
+    "notes": {
+      "en": "Close the browser first: files it is using are skipped.",
+      "es": "Cierra el navegador antes: los archivos que esté usando se saltan."
+    }
+  },
+  {
+    "id": "opera-cache",
+    "name": {
+      "en": "Opera cache",
+      "es": "Caché de Opera"
+    },
+    "category": "Cache",
+    "paths": [
+      "%LOCALAPPDATA%\\Opera Software\\Opera Stable\\Cache\\Cache_Data",
+      "%LOCALAPPDATA%\\Opera Software\\Opera GX Stable\\Cache\\Cache_Data"
+    ],
+    "regenerates": true,
+    "deletable": true,
+    "notes": {
+      "en": "Close the browser first: files it is using are skipped.",
+      "es": "Cierra el navegador antes: los archivos que esté usando se saltan."
+    }
+  },
+  {
+    "id": "inet-cache",
+    "name": {
+      "en": "Internet cache of Windows apps",
+      "es": "Caché de Internet de las apps de Windows"
+    },
+    "category": "Cache",
+    "paths": [
+      "%LOCALAPPDATA%\\Microsoft\\Windows\\INetCache"
+    ],
+    "regenerates": true,
+    "deletable": true
+  },
+  {
+    "id": "crash-dumps",
+    "name": {
+      "en": "Crash dumps of your apps",
+      "es": "Volcados de errores de tus apps"
+    },
+    "category": "Temp",
+    "paths": [
+      "%LOCALAPPDATA%\\CrashDumps"
+    ],
+    "regenerates": false,
+    "deletable": true,
+    "notes": {
+      "en": "Only useful to send to a developer after a crash.",
+      "es": "Solo sirven para enviarlos a un desarrollador después de un cierre inesperado."
+    }
+  },
+  {
+    "id": "error-reports",
+    "name": {
+      "en": "Windows error reports",
+      "es": "Informes de errores de Windows"
+    },
+    "category": "Temp",
+    "paths": [
+      "%PROGRAMDATA%\\Microsoft\\Windows\\WER\\ReportArchive",
+      "%PROGRAMDATA%\\Microsoft\\Windows\\WER\\ReportQueue",
+      "%LOCALAPPDATA%\\Microsoft\\Windows\\WER\\ReportArchive"
+    ],
+    "regenerates": false,
+    "deletable": true
+  },
+  {
+    "id": "delivery-optimization",
+    "name": {
+      "en": "Delivery Optimization cache",
+      "es": "Caché de Optimización de distribución"
+    },
+    "category": "Download",
+    "paths": [
+      "%WINDIR%\\ServiceProfiles\\NetworkService\\AppData\\Local\\Microsoft\\Windows\\DeliveryOptimization\\Cache"
+    ],
+    "regenerates": true,
+    "deletable": true,
+    "notes": {
+      "en": "Update pieces kept to share with other PCs. Needs administrator rights.",
+      "es": "Trozos de actualizaciones guardados para compartirlos con otros equipos. Necesita permisos de administrador."
+    }
+  },
+  {
+    "id": "spotify-cache",
+    "name": {
+      "en": "Spotify cache",
+      "es": "Caché de Spotify"
+    },
+    "category": "Cache",
+    "paths": [
+      "%LOCALAPPDATA%\\Spotify\\Data"
+    ],
+    "regenerates": true,
+    "deletable": true,
+    "notes": {
+      "en": "Downloaded songs for offline listening are kept elsewhere and are not touched.",
+      "es": "Las canciones descargadas para escuchar sin conexión se guardan en otro sitio y no se tocan."
+    }
+  },
+  {
+    "id": "go-build-cache",
+    "name": {
+      "en": "Go build cache",
+      "es": "Caché de compilación de Go"
+    },
+    "category": "Cache",
+    "paths": [
+      "%LOCALAPPDATA%\\go-build"
+    ],
+    "regenerates": true,
+    "deletable": true
+  },
+  {
+    "id": "gradle-cache",
+    "name": {
+      "en": "Gradle cache",
+      "es": "Caché de Gradle"
+    },
+    "category": "Download",
+    "paths": [
+      "%USERPROFILE%\\.gradle\\caches"
+    ],
+    "regenerates": true,
+    "deletable": false,
+    "notes": {
+      "en": "Projects download it again on the next build, which can take a while.",
+      "es": "Los proyectos la vuelven a descargar en la siguiente compilación, lo que puede tardar."
+    }
+  },
+  {
+    "id": "windows-old",
+    "name": {
+      "en": "Previous Windows installation",
+      "es": "Instalación anterior de Windows"
+    },
+    "category": "System",
+    "paths": [
+      "%SystemDrive%\\Windows.old"
+    ],
+    "regenerates": false,
+    "deletable": false,
+    "notes": {
+      "en": "Needed to go back to the previous version for 10 days after an upgrade. Remove it in Settings > System > Storage > Temporary files.",
+      "es": "Sirve para volver a la versión anterior durante 10 días tras una actualización. Bórrala en Configuración > Sistema > Almacenamiento > Archivos temporales."
+    }
+  }
+]

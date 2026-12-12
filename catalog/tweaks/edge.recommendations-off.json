@@ -1,0 +1,47 @@
+{
+  "id": "edge.recommendations-off",
+  "title": {
+    "en": "No recommendations or offers from Edge",
+    "es": "Sin recomendaciones ni ofertas de Edge"
+  },
+  "description": {
+    "en": "Edge stops showing notifications that promote its features. Edge then says it is managed by your organization.",
+    "es": "Edge deja de mostrar avisos que promocionan sus funciones. Edge indicará que lo administra tu organización."
+  },
+  "module": "edge",
+  "risk": 1,
+  "recommended": true,
+  "restart": "none",
+  "source": "https://learn.microsoft.com/deployedge/microsoft-edge-policies",
+  "documented": true,
+  "requires": {
+    "minBuild": 10240,
+    "admin": true
+  },
+  "detect": [
+    {
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Edge",
+      "name": "ShowRecommendationsEnabled",
+      "equals": 0
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Edge",
+      "name": "ShowRecommendationsEnabled",
+      "kind": "dword",
+      "value": 0
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.delete",
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Edge",
+      "name": "ShowRecommendationsEnabled"
+    }
+  ]
+}

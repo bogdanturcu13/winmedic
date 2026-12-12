@@ -1,0 +1,24 @@
+{
+  "id": "laptop",
+  "order": 4,
+  "name": {
+    "en": "Laptop",
+    "es": "Portátil"
+  },
+  "description": {
+    "en": "Saves battery and data: Store apps stop running in the background and updates are not shared with other PCs. Hibernation stays on.",
+    "es": "Ahorra batería y datos: las apps de la Store dejan de funcionar en segundo plano y las actualizaciones no se comparten con otros equipos. La hibernación se mantiene."
+  },
+  "tweaks": [
+    "edge.background-off",
+    "edge.startup-boost-off",
+    "gaming.background-recording-off",
+    "performance.background-apps-off",
+    "privacy.feedback-requests",
+    "privacy.update-sharing",
+    "start.suggestions-off",
+    "start.tips-notifications",
+    "storage.storage-sense",
+    "update.no-auto-restart"
+  ]
+}

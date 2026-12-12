@@ -1,0 +1,47 @@
+{
+  "id": "storage.storage-sense",
+  "title": {
+    "en": "Turn on Storage Sense",
+    "es": "Activar el Sensor de almacenamiento"
+  },
+  "description": {
+    "en": "Windows deletes temporary files automatically when space runs low.",
+    "es": "Windows borra archivos temporales solo cuando falta espacio."
+  },
+  "module": "storage",
+  "risk": 1,
+  "recommended": false,
+  "restart": "none",
+  "source": "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-storage",
+  "documented": false,
+  "requires": {
+    "minBuild": 10240,
+    "admin": false
+  },
+  "detect": [
+    {
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy",
+      "name": "01",
+      "equals": 1
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy",
+      "name": "01",
+      "kind": "dword",
+      "value": 1
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.delete",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy",
+      "name": "01"
+    }
+  ]
+}

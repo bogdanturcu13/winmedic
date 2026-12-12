@@ -1,0 +1,47 @@
+{
+  "id": "search.web-suggestions-off",
+  "title": {
+    "en": "Remove Bing results from Windows search",
+    "es": "Quitar los resultados de Bing de la búsqueda"
+  },
+  "description": {
+    "en": "Search in Start looks only on your PC.",
+    "es": "La búsqueda del menú Inicio busca solo en tu PC."
+  },
+  "module": "search",
+  "risk": 1,
+  "recommended": true,
+  "restart": "explorer",
+  "source": "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-search",
+  "documented": true,
+  "requires": {
+    "minBuild": 19041,
+    "admin": false
+  },
+  "detect": [
+    {
+      "hive": "HKCU",
+      "path": "Software\\Policies\\Microsoft\\Windows\\Explorer",
+      "name": "DisableSearchBoxSuggestions",
+      "equals": 1
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Policies\\Microsoft\\Windows\\Explorer",
+      "name": "DisableSearchBoxSuggestions",
+      "kind": "dword",
+      "value": 1
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.delete",
+      "hive": "HKCU",
+      "path": "Software\\Policies\\Microsoft\\Windows\\Explorer",
+      "name": "DisableSearchBoxSuggestions"
+    }
+  ]
+}

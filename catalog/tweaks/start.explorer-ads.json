@@ -1,0 +1,49 @@
+{
+  "id": "start.explorer-ads",
+  "title": {
+    "en": "Remove OneDrive and Microsoft 365 ads in File Explorer",
+    "es": "Quitar anuncios de OneDrive y Microsoft 365 en el Explorador"
+  },
+  "description": {
+    "en": "File Explorer stops showing offers at the top.",
+    "es": "El Explorador deja de mostrar ofertas en la parte superior."
+  },
+  "module": "start",
+  "risk": 1,
+  "recommended": true,
+  "restart": "explorer",
+  "source": "https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services",
+  "documented": false,
+  "requires": {
+    "minBuild": 10240,
+    "admin": false
+  },
+  "detect": [
+    {
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+      "name": "ShowSyncProviderNotifications",
+      "equals": 0
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+      "name": "ShowSyncProviderNotifications",
+      "kind": "dword",
+      "value": 0
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+      "name": "ShowSyncProviderNotifications",
+      "kind": "dword",
+      "value": 1
+    }
+  ]
+}

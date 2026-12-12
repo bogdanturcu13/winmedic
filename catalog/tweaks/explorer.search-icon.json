@@ -1,0 +1,49 @@
+{
+  "id": "explorer.search-icon",
+  "title": {
+    "en": "Only a search icon on the taskbar",
+    "es": "Solo el icono de búsqueda en la barra de tareas"
+  },
+  "description": {
+    "en": "Replaces the search box with an icon and frees space on the taskbar.",
+    "es": "Cambia el cuadro de búsqueda por un icono y deja más sitio en la barra de tareas."
+  },
+  "module": "explorer",
+  "risk": 1,
+  "recommended": false,
+  "restart": "explorer",
+  "source": "https://learn.microsoft.com/windows/configuration/taskbar/",
+  "documented": false,
+  "requires": {
+    "minBuild": 22000,
+    "admin": false
+  },
+  "detect": [
+    {
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+      "name": "SearchboxTaskbarMode",
+      "equals": 1
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+      "name": "SearchboxTaskbarMode",
+      "kind": "dword",
+      "value": 1
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+      "name": "SearchboxTaskbarMode",
+      "kind": "dword",
+      "value": 2
+    }
+  ]
+}

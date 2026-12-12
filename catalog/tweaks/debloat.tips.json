@@ -1,0 +1,36 @@
+{
+  "id": "debloat.tips",
+  "title": {
+    "en": "Remove Tips",
+    "es": "Quitar Recomendaciones"
+  },
+  "description": {
+    "en": "Windows tips and guides.",
+    "es": "Trucos y guías de Windows."
+  },
+  "module": "debloat",
+  "risk": 1,
+  "recommended": true,
+  "restart": "none",
+  "source": "https://learn.microsoft.com/powershell/module/appx/remove-appxpackage",
+  "documented": true,
+  "requires": {
+    "minBuild": 10240,
+    "admin": false
+  },
+  "detect": [
+    {
+      "type": "appx",
+      "name": "Microsoft.Getstarted",
+      "equals": "absent"
+    }
+  ],
+  "apply": [
+    {
+      "type": "appx.remove",
+      "name": "Microsoft.Getstarted"
+    }
+  ],
+  "undo": "store",
+  "storeQuery": "Microsoft Tips"
+}

@@ -1,0 +1,215 @@
+using WinMedic.Core.Catalog;
+using WinMedic.Core.Health;
+using WinMedic.Core.Maintenance;
+using WinMedic.Core.Network;
+using WinMedic.Core.Programs;
+using WinMedic.Core.Reporting;
+using WinMedic.Core.Settings;
+using WinMedic.Core.Startup;
+using WinMedic.Core.Storage;
+using WinMedic.Windows;
+
+namespace WinMedic.Presentation;
+
+/// <summary>Things only the desktop shell can do (dialogs, Explorer, elevation).</summary>
+public interface IShell
+{
+    /// <summary>Shows a save dialog. Returns the chosen path or null.</summary>
+    string? AskSavePath(string suggestedName, string filter);
+
+    void OpenFolder(string path);
+
+    void OpenUrl(string url);
+
+    bool IsAdministrator { get; }
+
+    /// <summary>
+    /// Restarts the app with administrator rights (UAC prompt), passing <paramref name="arguments"/> to the new instance.
+    /// Returns false if the user declined.
+    /// </summary>
+    bool RestartAsAdministrator(string? arguments = null);
+
+    /// <summary>Restarts File Explorer so taskbar and Explorer settings show up.</summary>
+    void RestartExplorer();
+
+    /// <summary>Opens the Microsoft Store searching for <paramref name="query"/>.</summary>
+    void OpenStoreSearch(string query);
+
+    /// <summary>Shows an open dialog. Returns the chosen path or null.</summary>
+    string? AskOpenPath(string filter);
+
+    /// <summary>Opens a page of Settings or Windows Security ("ms-settings:..." or "windowsdefender://...").</summary>
+    void OpenSettings(string uri);
+
+    /// <summary>Asks a yes/no question; <paramref name="confirm"/> is the text of the button that goes ahead.</summary>
+    bool Confirm(string title, string message, string confirm);
+}
+
+/// <summary>Access to the engine, abstracted so view models can be tested with fakes.</summary>
+public interface IWinMedicEngine
+{
+    Task<DiagnosisResult> DiagnoseAsync(DiagnosisOptions options, IProgress<string> step, CancellationToken ct);
+
+    ScanResult ScanFolder(string root, int depth, IProgress<long> progress, CancellationToken ct);
+
+    IReadOnlyList<string> FixedDrives();
+
+    (IReadOnlyList<CleanerDefinition> Cleaners, IReadOnlyList<string> Errors) LoadCleaners();
+
+    StorageSummary MeasureCleaners(IEnumerable<CleanerDefinition> cleaners);
+
+    CatalogLoadResult LoadTweaks();
+
+    /// <summary>Windows build number, to hide tweaks that need a newer Windows.</summary>
+    int OsBuild { get; }
+
+    /// <summary>A tweak engine bound to the real registry, commands and Store apps.</summary>
+    TweakEngine CreateTweakEngine();
+
+    ITweakHistory TweakHistory { get; }
+
+    /// <summary>Applies and reverts tweaks in batches, with restore point and history.</summary>
+    TweakBatch CreateTweakBatch(TweakEngine engine);
+
+    (IReadOnlyList<TweakProfile> Profiles, IReadOnlyList<string> Errors) LoadProfiles(IReadOnlyCollection<string> knownTweaks);
+
+    (IReadOnlyList<AppDefinition> Apps, IReadOnlyList<string> Errors) LoadApps();
+
+    IReadOnlyList<CleanPreview> PreviewCleanup(IEnumerable<CleanerDefinition> cleaners, CancellationToken ct);
+
+    CleanResult Clean(IEnumerable<CleanerDefinition> cleaners, IProgress<string>? progress, CancellationToken ct);
+
+    ISettingsStore Settings { get; }
+
+    IScheduler Scheduler { get; }
+
+    IStartupManager Startup { get; }
+
+    IRepairRunner Repairs { get; }
+
+    IProgramManager Programs { get; }
+
+    IMeasurementSource Measurements { get; }
+
+    IMeasurementStore MeasurementHistory { get; }
+
+    ISecuritySource Security { get; }
+
+    IDnsManager Dns { get; }
+
+    /// <summary>The registry, for Windows Update settings.</summary>
+    IRegistryAccess Registry { get; }
+
+    /// <summary>Time of one DNS server for the DNS page (average of a few lookups, null if it does not answer).</summary>
+    Task<double?> TimeDnsAsync(string server, CancellationToken ct);
+
+    /// <summary>The Windows 11 version ("25H2"), or null.</summary>
+    string? WindowsRelease { get; }
+
+    /// <summary>The newest published release of WinMedic, only when the user asks. Null if it cannot be read.</summary>
+    Task<ReleaseInfo?> LatestReleaseAsync(string repository, CancellationToken ct);
+}
+
+/// <summary>A published release: its version ("1.2.0") and its page.</summary>
+public sealed record ReleaseInfo(string Version, string Url);
+
+/// <summary>The real engine. Windows-only operations are guarded so the type is safe to construct anywhere.</summary>
+public sealed class WinMedicEngine : IWinMedicEngine
+{
+    private readonly string? _catalog = CatalogLocator.Find();
+
+    public Task<DiagnosisResult> DiagnoseAsync(DiagnosisOptions options, IProgress<string> step, CancellationToken ct) =>
+        OperatingSystem.IsWindows()
+            ? DiagnosisRunner.RunAsync(options, step, ct)
+            : throw new PlatformNotSupportedException("Windows only");
+
+    public ScanResult ScanFolder(string root, int depth, IProgress<long> progress, CancellationToken ct) =>
+        FolderScanner.Scan(root, depth, progress: progress, cancellationToken: ct);
+
+    public IReadOnlyList<string> FixedDrives() =>
+        [.. DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Fixed && d.IsReady).Select(d => d.Name)];
+
+    public (IReadOnlyList<CleanerDefinition> Cleaners, IReadOnlyList<string> Errors) LoadCleaners() =>
+        _catalog is null ? ([], ["catalog not found"]) : CleanerCatalog.LoadDirectory(Path.Combine(_catalog, "cleaners"));
+
+    public StorageSummary MeasureCleaners(IEnumerable<CleanerDefinition> cleaners) => StorageAnalyzer.Measure(cleaners);
+
+    public CatalogLoadResult LoadTweaks() =>
+        _catalog is null ? new CatalogLoadResult([], ["catalog not found"]) : CatalogLoader.LoadDirectory(Path.Combine(_catalog, "tweaks"));
+
+    public int OsBuild => OperatingSystem.IsWindows() ? Environment.OSVersion.Version.Build : 0;
+
+    public ITweakHistory TweakHistory { get; } = new JsonTweakHistory(JsonTweakHistory.DefaultPath);
+
+    public TweakEngine CreateTweakEngine() =>
+        OperatingSystem.IsWindows()
+            ? new TweakEngine(new WindowsRegistry(), new System32CommandRunner(), new PowerShellAppxManager())
+            : throw new PlatformNotSupportedException("Windows only");
+
+    public TweakBatch CreateTweakBatch(TweakEngine engine) =>
+        OperatingSystem.IsWindows()
+            ? new TweakBatch(engine, TweakHistory, new WindowsRestorePoint())
+            : throw new PlatformNotSupportedException("Windows only");
+
+    public (IReadOnlyList<TweakProfile> Profiles, IReadOnlyList<string> Errors) LoadProfiles(IReadOnlyCollection<string> knownTweaks) =>
+        _catalog is null ? ([], ["catalog not found"]) : ProfileCatalog.LoadDirectory(Path.Combine(_catalog, "profiles"), knownTweaks);
+
+    public (IReadOnlyList<AppDefinition> Apps, IReadOnlyList<string> Errors) LoadApps() =>
+        _catalog is null ? ([], ["catalog not found"]) : AppCatalog.LoadDirectory(Path.Combine(_catalog, "apps"));
+
+    public IReadOnlyList<CleanPreview> PreviewCleanup(IEnumerable<CleanerDefinition> cleaners, CancellationToken ct) =>
+        CleanerRunner.Preview(cleaners, ct: ct);
+
+    public CleanResult Clean(IEnumerable<CleanerDefinition> cleaners, IProgress<string>? progress, CancellationToken ct) =>
+        CleanerRunner.Clean(cleaners, progress: progress, ct: ct);
+
+    public ISettingsStore Settings { get; } = new JsonSettingsStore(JsonSettingsStore.DefaultPath);
+
+    public IScheduler Scheduler => OperatingSystem.IsWindows() ? new WindowsScheduler() : new MemoryScheduler();
+
+    public IStartupManager Startup => OperatingSystem.IsWindows() ? new WindowsStartupManager() : throw new PlatformNotSupportedException("Windows only");
+
+    public IRepairRunner Repairs => OperatingSystem.IsWindows() ? new WindowsRepairRunner() : throw new PlatformNotSupportedException("Windows only");
+
+    public IProgramManager Programs => OperatingSystem.IsWindows() ? new WindowsProgramManager() : throw new PlatformNotSupportedException("Windows only");
+
+    public IMeasurementSource Measurements =>
+        OperatingSystem.IsWindows() ? new WindowsMeasurementSource(new WindowsStartupManager()) : throw new PlatformNotSupportedException("Windows only");
+
+    public IMeasurementStore MeasurementHistory { get; } =
+        new JsonMeasurementStore(Path.Combine(JsonSettingsStore.DataFolder, "measurements.json"));
+
+    public ISecuritySource Security => OperatingSystem.IsWindows() ? new WindowsSecuritySource() : throw new PlatformNotSupportedException("Windows only");
+
+    public IDnsManager Dns => OperatingSystem.IsWindows() ? new WindowsDnsManager() : throw new PlatformNotSupportedException("Windows only");
+
+    public IRegistryAccess Registry => OperatingSystem.IsWindows() ? new WindowsRegistry() : throw new PlatformNotSupportedException("Windows only");
+
+    public async Task<double?> TimeDnsAsync(string server, CancellationToken ct) =>
+        (await WinMedic.Core.Network.DnsProbe.TimeServerAsync(server, isCurrent: false, ct: ct).ConfigureAwait(false)).AverageMs;
+
+    public async Task<ReleaseInfo?> LatestReleaseAsync(string repository, CancellationToken ct)
+    {
+        // https://github.com/owner/repo → the public releases API; nothing about the PC is sent.
+        var path = new Uri(repository).AbsolutePath.Trim('/');
+        using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("WinMedic");
+        http.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
+        using var response = await http.GetAsync(new Uri($"https://api.github.com/repos/{path}/releases/latest"), ct).ConfigureAwait(false);
+        if (!response.IsSuccessStatusCode)
+        {
+            return null;
+        }
+
+        using var doc = System.Text.Json.JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false));
+        var tag = doc.RootElement.TryGetProperty("tag_name", out var t) ? t.GetString() : null;
+        var url = doc.RootElement.TryGetProperty("html_url", out var u) ? u.GetString() : null;
+        return tag is null || url is null || !url.StartsWith("https://github.com/", StringComparison.Ordinal)
+            ? null
+            : new ReleaseInfo(tag.TrimStart('v', 'V'), url);
+    }
+
+    public string? WindowsRelease => OperatingSystem.IsWindows()
+        ? new WindowsRegistry().GetValue("HKLM", @"SOFTWARE\Microsoft\Windows NT\CurrentVersion", "DisplayVersion") as string
+        : null;
+}

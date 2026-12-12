@@ -1,0 +1,47 @@
+{
+  "id": "privacy.update-sharing",
+  "title": {
+    "en": "Do not share updates with other PCs",
+    "es": "No compartir actualizaciones con otros equipos"
+  },
+  "description": {
+    "en": "Windows Update downloads only from Microsoft and does not upload to other PCs.",
+    "es": "Windows Update descarga solo de Microsoft y no sube datos a otros equipos."
+  },
+  "module": "privacy",
+  "risk": 1,
+  "recommended": true,
+  "restart": "none",
+  "source": "https://learn.microsoft.com/windows/deployment/do/waas-delivery-optimization-reference",
+  "documented": true,
+  "requires": {
+    "minBuild": 10240,
+    "admin": true
+  },
+  "detect": [
+    {
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Windows\\DeliveryOptimization",
+      "name": "DODownloadMode",
+      "equals": 0
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Windows\\DeliveryOptimization",
+      "name": "DODownloadMode",
+      "kind": "dword",
+      "value": 0
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.delete",
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Windows\\DeliveryOptimization",
+      "name": "DODownloadMode"
+    }
+  ]
+}

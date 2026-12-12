@@ -1,0 +1,49 @@
+{
+  "id": "search.highlights-off",
+  "title": {
+    "en": "Remove search highlights",
+    "es": "Quitar los destacados de búsqueda"
+  },
+  "description": {
+    "en": "No pictures or daily topics in search.",
+    "es": "Sin imágenes ni temas del día en la búsqueda."
+  },
+  "module": "search",
+  "risk": 1,
+  "recommended": true,
+  "restart": "explorer",
+  "source": "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-search",
+  "documented": false,
+  "requires": {
+    "minBuild": 19041,
+    "admin": false
+  },
+  "detect": [
+    {
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings",
+      "name": "IsDynamicSearchBoxEnabled",
+      "equals": 0
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings",
+      "name": "IsDynamicSearchBoxEnabled",
+      "kind": "dword",
+      "value": 0
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings",
+      "name": "IsDynamicSearchBoxEnabled",
+      "kind": "dword",
+      "value": 1
+    }
+  ]
+}

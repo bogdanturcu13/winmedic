@@ -1,0 +1,47 @@
+{
+  "id": "explorer.open-this-pc",
+  "title": {
+    "en": "Open File Explorer in This PC",
+    "es": "Abrir el Explorador en «Este equipo»"
+  },
+  "description": {
+    "en": "Opens your drives instead of Home.",
+    "es": "Abre tus unidades en vez de Inicio."
+  },
+  "module": "explorer",
+  "risk": 1,
+  "recommended": false,
+  "restart": "explorer",
+  "source": "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-fileexplorer",
+  "documented": false,
+  "requires": {
+    "minBuild": 10240,
+    "admin": false
+  },
+  "detect": [
+    {
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+      "name": "LaunchTo",
+      "equals": 1
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+      "name": "LaunchTo",
+      "kind": "dword",
+      "value": 1
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.delete",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+      "name": "LaunchTo"
+    }
+  ]
+}

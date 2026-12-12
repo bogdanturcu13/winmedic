@@ -1,0 +1,117 @@
+<UserControl x:Class="WinMedic.App.Views.HomeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:WinMedic.App">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <Grid Style="{StaticResource Page}">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MaxWidth="880" />
+      </Grid.ColumnDefinitions>
+      <StackPanel>
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Content="{l:T ui.home.diagnose}" Command="{Binding DiagnoseCommand}" VerticalAlignment="Top" Margin="16,6,0,0" />
+          <StackPanel>
+            <TextBlock Text="{l:T ui.home.title}" Style="{StaticResource PageTitle}" />
+            <TextBlock Text="{l:T ui.home.intro}" Style="{StaticResource Lead}" />
+          </StackPanel>
+        </DockPanel>
+
+        <!-- First steps: shown until finished or closed -->
+        <Border Padding="20,18" CornerRadius="6" Margin="0,0,0,28"
+                Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1"
+                Visibility="{Binding ShowFirstSteps, Converter={StaticResource VisibleWhen}}">
+          <StackPanel>
+            <TextBlock Text="{l:T ui.home.first-title}" Style="{StaticResource RowTitle}" FontSize="16" />
+            <TextBlock Text="{l:T ui.home.first-intro}" Style="{StaticResource Secondary}" Margin="0,4,0,12" MaxWidth="640" HorizontalAlignment="Left" />
+            <ListBox ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile, Mode=TwoWay}"
+                     Background="Transparent" BorderThickness="0" AutomationProperties.Name="{l:T ui.home.first-title}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <StackPanel Margin="2,4">
+                    <TextBlock Text="{Binding Name}" Style="{StaticResource RowTitle}" />
+                    <TextBlock Text="{Binding Description}" Style="{StaticResource Secondary}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+              <Button Content="{l:T ui.home.first-start}" Command="{Binding StartProfileCommand}" Style="{DynamicResource AccentButtonStyle}" Margin="0,0,8,0" />
+              <Button Content="{l:T ui.home.first-skip}" Command="{Binding SkipFirstStepsCommand}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- State of the PC -->
+        <ItemsControl ItemsSource="{Binding Rows}" Focusable="False">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border Style="{StaticResource Row}">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="40" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="{Binding Glyph}" Style="{StaticResource Icon}" FontSize="20" HorizontalAlignment="Left"
+                             Foreground="{Binding Kind, Converter={StaticResource StatusBrush}}" />
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource RowTitle}" />
+                    <TextBlock Text="{Binding Detail}" Style="{StaticResource Secondary}" />
+                  </StackPanel>
+                  <Button Grid.Column="2" Content="{Binding ActionText}" Command="{Binding Command}" MinWidth="96" Margin="16,0,0,0"
+                          VerticalAlignment="Center" Visibility="{Binding ShowAction, Converter={StaticResource VisibleWhen}}" />
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- Before and after -->
+        <DockPanel Margin="0,0,0,0">
+          <Button DockPanel.Dock="Right" Content="{l:T ui.home.measure}" Command="{Binding MeasureCommand}" VerticalAlignment="Bottom" Margin="16,0,0,8" />
+          <TextBlock Text="{l:T ui.home.measure-title}" Style="{StaticResource SectionTitle}" />
+        </DockPanel>
+        <TextBlock Text="{l:T ui.home.measure-intro}" Style="{StaticResource Secondary}" MaxWidth="640" HorizontalAlignment="Left" />
+        <TextBlock Text="{Binding MeasureHint}" Style="{StaticResource Body}" Margin="0,12,0,0"
+                   Visibility="{Binding MeasureHint, Converter={StaticResource VisibleWhen}}" />
+        <StackPanel Margin="0,16,0,0" Visibility="{Binding HasMetrics, Converter={StaticResource VisibleWhen}}">
+          <TextBlock Text="{Binding ComparisonTitle}" Style="{StaticResource Caption}" Margin="0,0,0,8" />
+          <Grid Margin="0,0,0,4">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="120" />
+              <ColumnDefinition Width="120" />
+              <ColumnDefinition Width="120" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="1" Text="{l:T ui.home.before}" Style="{StaticResource Caption}" TextAlignment="Right" />
+            <TextBlock Grid.Column="2" Text="{l:T ui.home.after}" Style="{StaticResource Caption}" TextAlignment="Right" />
+            <TextBlock Grid.Column="3" Text="{l:T ui.home.difference}" Style="{StaticResource Caption}" TextAlignment="Right" />
+          </Grid>
+          <ItemsControl ItemsSource="{Binding Metrics}" Focusable="False">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border Style="{StaticResource Row}" Padding="0,10">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="120" />
+                      <ColumnDefinition Width="120" />
+                      <ColumnDefinition Width="120" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Name}" Style="{StaticResource Body}" />
+                    <TextBlock Grid.Column="1" Text="{Binding Before}" Style="{StaticResource Body}" TextAlignment="Right" />
+                    <TextBlock Grid.Column="2" Text="{Binding After}" Style="{StaticResource Body}" TextAlignment="Right" />
+                    <TextBlock Grid.Column="3" Text="{Binding Difference}" Style="{StaticResource Body}" TextAlignment="Right" FontWeight="SemiBold"
+                               Foreground="{Binding Kind, Converter={StaticResource StatusBrush}}" />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </StackPanel>
+    </Grid>
+  </ScrollViewer>
+</UserControl>

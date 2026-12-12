@@ -1,0 +1,159 @@
+<UserControl x:Class="WinMedic.App.Views.MaintenanceView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:WinMedic.App">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <Grid Style="{StaticResource Page}">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MaxWidth="880" />
+      </Grid.ColumnDefinitions>
+      <StackPanel>
+        <TextBlock Text="{l:T ui.maintenance.title}" Style="{StaticResource PageTitle}" />
+        <TextBlock Text="{l:T ui.maintenance.intro}" Style="{StaticResource Lead}" />
+
+        <Border Margin="0,0,0,16" Padding="14,10" CornerRadius="4" Background="{DynamicResource SystemFillColorCautionBackgroundBrush}"
+                Visibility="{Binding NeedsAdmin, Converter={StaticResource VisibleWhen}}">
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Content="{l:T ui.admin.restart}" Command="{Binding RestartAsAdminCommand}" Margin="16,0,0,0" />
+            <TextBlock Text="{l:T ui.maintenance.admin}" Style="{StaticResource Body}" VerticalAlignment="Center" />
+          </DockPanel>
+        </Border>
+
+        <TabControl SelectedIndex="{Binding Tab, Mode=TwoWay}" Background="Transparent" BorderThickness="0" Padding="0">
+          <!-- Repairs -->
+          <TabItem Header="{l:T ui.maintenance.tab-repair}">
+            <StackPanel Margin="0,16,0,0">
+              <Border Padding="14,12" CornerRadius="4" Margin="0,0,0,8" Background="{DynamicResource SubtleFillColorSecondaryBrush}"
+                      Visibility="{Binding IsRepairing, Converter={StaticResource VisibleWhen}}">
+                <StackPanel>
+                  <TextBlock Text="{Binding RunningTitle}" Style="{StaticResource RowTitle}" />
+                  <ProgressBar IsIndeterminate="True" Margin="0,8,0,0" />
+                  <TextBlock Text="{l:T ui.repair.wait}" Style="{StaticResource Caption}" Margin="0,6,0,0" />
+                </StackPanel>
+              </Border>
+              <Border Padding="14,12" CornerRadius="4" Margin="0,0,0,8" Background="{DynamicResource SubtleFillColorSecondaryBrush}"
+                      Visibility="{Binding RepairResult, Converter={StaticResource VisibleWhen}}">
+                <TextBlock Text="{Binding RepairResult}" Style="{StaticResource Body}" />
+              </Border>
+              <Border Padding="12,10" CornerRadius="4" Margin="0,0,0,8" MaxHeight="240"
+                      Background="{DynamicResource ControlFillColorDefaultBrush}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1"
+                      Visibility="{Binding HasOutput, Converter={StaticResource VisibleWhen}}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" l:AutoScroll.Enabled="True">
+                  <ItemsControl ItemsSource="{Binding Output}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <TextBlock Text="{Binding}" FontFamily="{StaticResource CodeFont}" FontSize="12" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+              </Border>
+              <ItemsControl ItemsSource="{Binding Repairs}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border Style="{StaticResource Row}">
+                      <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="{l:T ui.repair.run}" MinWidth="96" VerticalAlignment="Center" Margin="16,0,0,0"
+                                Command="{Binding DataContext.RunRepairCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                CommandParameter="{Binding}" AutomationProperties.Name="{Binding Title}" />
+                        <StackPanel>
+                          <TextBlock Text="{Binding Title}" Style="{StaticResource RowTitle}" />
+                          <TextBlock Text="{Binding Description}" Style="{StaticResource Secondary}" />
+                          <TextBlock Text="{Binding When}" Style="{StaticResource Secondary}" />
+                          <TextBlock Text="{Binding Facts}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                        </StackPanel>
+                      </DockPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </TabItem>
+
+          <!-- Windows Update -->
+          <TabItem Header="{l:T ui.maintenance.tab-update}">
+            <StackPanel Margin="0,16,0,0" MaxWidth="640" HorizontalAlignment="Left">
+              <TextBlock Text="{Binding UpdateState}" Style="{StaticResource RowTitle}" />
+              <TextBlock Text="{l:T ui.update.intro}" Style="{StaticResource Secondary}" Margin="0,4,0,0" />
+
+              <TextBlock Text="{l:T ui.update.feature}" Style="{StaticResource RowTitle}" Margin="0,24,0,0" />
+              <TextBlock Text="{l:T ui.update.feature-detail}" Style="{StaticResource Secondary}" />
+              <ComboBox ItemsSource="{Binding FeatureOptions}" SelectedItem="{Binding FeatureDelay, Mode=TwoWay}" DisplayMemberPath="Text"
+                        Width="240" HorizontalAlignment="Left" Margin="0,8,0,0" AutomationProperties.Name="{l:T ui.update.feature}" />
+
+              <TextBlock Text="{l:T ui.update.quality}" Style="{StaticResource RowTitle}" Margin="0,20,0,0" />
+              <TextBlock Text="{l:T ui.update.quality-detail}" Style="{StaticResource Secondary}" />
+              <ComboBox ItemsSource="{Binding QualityOptions}" SelectedItem="{Binding QualityDelay, Mode=TwoWay}" DisplayMemberPath="Text"
+                        Width="240" HorizontalAlignment="Left" Margin="0,8,0,0" AutomationProperties.Name="{l:T ui.update.quality}" />
+
+              <CheckBox IsChecked="{Binding StayOnRelease, Mode=TwoWay}" IsEnabled="{Binding CanStayOnRelease}" Margin="0,20,0,0">
+                <StackPanel Margin="4,0,0,0">
+                  <TextBlock Text="{Binding StayText}" Style="{StaticResource RowTitle}" />
+                  <TextBlock Text="{l:T ui.update.stay-detail}" Style="{StaticResource Secondary}" />
+                </StackPanel>
+              </CheckBox>
+
+              <TextBlock Text="{l:T ui.update.pause}" Style="{StaticResource RowTitle}" Margin="0,20,0,0" />
+              <TextBlock Text="{l:T ui.update.pause-detail}" Style="{StaticResource Secondary}" />
+              <ComboBox ItemsSource="{Binding PauseOptions}" SelectedItem="{Binding Pause, Mode=TwoWay}" DisplayMemberPath="Text"
+                        Width="240" HorizontalAlignment="Left" Margin="0,8,0,0" AutomationProperties.Name="{l:T ui.update.pause}" />
+
+              <TextBlock Text="{l:T ui.update.edition-note}" Style="{StaticResource Caption}" Margin="0,20,0,0" />
+              <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                <Button Content="{l:T ui.update.save}" Command="{Binding ApplyUpdateCommand}" Style="{DynamicResource AccentButtonStyle}" Margin="0,0,8,0" />
+                <Button Content="{l:T ui.update.restore}" Command="{Binding RestoreUpdateCommand}" Margin="0,0,8,0" />
+                <Button Content="{l:T ui.update.open}" Command="{Binding OpenUpdateSettingsCommand}" />
+              </StackPanel>
+              <TextBlock Text="{Binding UpdateResult}" Style="{StaticResource Body}" Margin="0,12,0,0"
+                         Visibility="{Binding UpdateResult, Converter={StaticResource VisibleWhen}}" />
+            </StackPanel>
+          </TabItem>
+
+          <!-- DNS -->
+          <TabItem Header="{l:T ui.maintenance.tab-dns}">
+            <StackPanel Margin="0,16,0,0">
+              <TextBlock Text="{l:T ui.dns.intro}" Style="{StaticResource Secondary}" MaxWidth="640" HorizontalAlignment="Left" />
+              <TextBlock Text="{l:T ui.dns.connection}" Style="{StaticResource RowTitle}" Margin="0,20,0,0" />
+              <ComboBox ItemsSource="{Binding Adapters}" SelectedItem="{Binding Adapter, Mode=TwoWay}" DisplayMemberPath="Name"
+                        Width="320" HorizontalAlignment="Left" Margin="0,8,0,0" AutomationProperties.Name="{l:T ui.dns.connection}" />
+              <TextBlock Text="{Binding CurrentDns}" Style="{StaticResource Secondary}" Margin="0,6,0,0" />
+
+              <DockPanel Margin="0,24,0,8">
+                <Button DockPanel.Dock="Right" Content="{l:T ui.dns.measure}" Command="{Binding MeasureDnsCommand}" />
+                <TextBlock Text="{l:T ui.dns.choose}" Style="{StaticResource RowTitle}" VerticalAlignment="Center" />
+              </DockPanel>
+              <ListBox ItemsSource="{Binding DnsChoices}" SelectedItem="{Binding DnsChoice, Mode=TwoWay}" Background="Transparent" BorderThickness="0"
+                       AutomationProperties.Name="{l:T ui.dns.choose}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <DockPanel Margin="2,4">
+                      <TextBlock DockPanel.Dock="Right" Text="{Binding Latency}" Style="{StaticResource Body}" VerticalAlignment="Center" Margin="16,0,0,0" />
+                      <StackPanel>
+                        <TextBlock Text="{Binding Name}" Style="{StaticResource RowTitle}" />
+                        <TextBlock Text="{Binding Note}" Style="{StaticResource Secondary}" />
+                        <TextBlock Text="{Binding Addresses}" Style="{StaticResource Caption}" />
+                      </StackPanel>
+                    </DockPanel>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <CheckBox IsChecked="{Binding Encrypted, Mode=TwoWay}" Margin="0,12,0,0">
+                <StackPanel Margin="4,0,0,0">
+                  <TextBlock Text="{l:T ui.dns.encrypted}" Style="{StaticResource RowTitle}" />
+                  <TextBlock Text="{l:T ui.dns.encrypted-detail}" Style="{StaticResource Secondary}" />
+                </StackPanel>
+              </CheckBox>
+              <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                <Button Content="{l:T ui.dns.apply}" Command="{Binding ApplyDnsCommand}" Style="{DynamicResource AccentButtonStyle}" Margin="0,0,8,0" />
+                <Button Content="{l:T ui.dns.reset}" Command="{Binding ResetDnsCommand}" />
+              </StackPanel>
+              <TextBlock Text="{Binding DnsResult}" Style="{StaticResource Body}" Margin="0,12,0,0"
+                         Visibility="{Binding DnsResult, Converter={StaticResource VisibleWhen}}" />
+            </StackPanel>
+          </TabItem>
+        </TabControl>
+      </StackPanel>
+    </Grid>
+  </ScrollViewer>
+</UserControl>

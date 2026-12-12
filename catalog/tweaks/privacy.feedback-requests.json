@@ -1,0 +1,47 @@
+{
+  "id": "privacy.feedback-requests",
+  "title": {
+    "en": "Stop feedback requests",
+    "es": "No pedir opiniones"
+  },
+  "description": {
+    "en": "Windows stops asking what you think of it.",
+    "es": "Windows deja de preguntarte qué te parece."
+  },
+  "module": "privacy",
+  "risk": 1,
+  "recommended": true,
+  "restart": "none",
+  "source": "https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services",
+  "documented": true,
+  "requires": {
+    "minBuild": 10240,
+    "admin": false
+  },
+  "detect": [
+    {
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Siuf\\Rules",
+      "name": "NumberOfSIUFInPeriod",
+      "equals": 0
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Siuf\\Rules",
+      "name": "NumberOfSIUFInPeriod",
+      "kind": "dword",
+      "value": 0
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.delete",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Siuf\\Rules",
+      "name": "NumberOfSIUFInPeriod"
+    }
+  ]
+}

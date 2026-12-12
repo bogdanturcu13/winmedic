@@ -1,0 +1,71 @@
+{
+  "id": "explorer.recent-files-off",
+  "title": {
+    "en": "Hide recent files in File Explorer",
+    "es": "No mostrar archivos recientes en el Explorador"
+  },
+  "description": {
+    "en": "Home stops listing the files and folders you used.",
+    "es": "Inicio deja de listar los archivos y carpetas que has usado."
+  },
+  "module": "explorer",
+  "risk": 1,
+  "recommended": false,
+  "restart": "explorer",
+  "source": "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-fileexplorer",
+  "documented": false,
+  "requires": {
+    "minBuild": 10240,
+    "admin": false
+  },
+  "detect": [
+    {
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+      "name": "ShowRecent",
+      "equals": 0
+    },
+    {
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+      "name": "ShowFrequent",
+      "equals": 0
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+      "name": "ShowRecent",
+      "kind": "dword",
+      "value": 0
+    },
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+      "name": "ShowFrequent",
+      "kind": "dword",
+      "value": 0
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+      "name": "ShowRecent",
+      "kind": "dword",
+      "value": 1
+    },
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+      "name": "ShowFrequent",
+      "kind": "dword",
+      "value": 1
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "id": "privacy.handwriting-reports-off",
+  "title": {
+    "en": "Do not send handwriting error reports",
+    "es": "No enviar informes de errores de escritura a mano"
+  },
+  "description": {
+    "en": "Handwriting recognition problems are not reported to Microsoft.",
+    "es": "Los fallos del reconocimiento de escritura a mano no se envían a Microsoft."
+  },
+  "module": "privacy",
+  "risk": 1,
+  "recommended": false,
+  "restart": "none",
+  "source": "https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services",
+  "documented": true,
+  "requires": {
+    "minBuild": 10240,
+    "admin": true
+  },
+  "detect": [
+    {
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Windows\\HandwritingErrorReports",
+      "name": "PreventHandwritingErrorReports",
+      "equals": 1
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Windows\\HandwritingErrorReports",
+      "name": "PreventHandwritingErrorReports",
+      "kind": "dword",
+      "value": 1
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.delete",
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Windows\\HandwritingErrorReports",
+      "name": "PreventHandwritingErrorReports"
+    }
+  ]
+}

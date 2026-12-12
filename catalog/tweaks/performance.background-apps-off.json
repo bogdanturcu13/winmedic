@@ -1,0 +1,47 @@
+{
+  "id": "performance.background-apps-off",
+  "title": {
+    "en": "Stop Store apps running in the background",
+    "es": "Impedir que las apps de la Store funcionen en segundo plano"
+  },
+  "description": {
+    "en": "Saves resources, but some apps stop sending notifications.",
+    "es": "Ahorra recursos, pero algunas apps dejan de enviar notificaciones."
+  },
+  "module": "performance",
+  "risk": 2,
+  "recommended": false,
+  "restart": "none",
+  "source": "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-privacy",
+  "documented": true,
+  "requires": {
+    "minBuild": 10240,
+    "admin": true
+  },
+  "detect": [
+    {
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Windows\\AppPrivacy",
+      "name": "LetAppsRunInBackground",
+      "equals": 2
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Windows\\AppPrivacy",
+      "name": "LetAppsRunInBackground",
+      "kind": "dword",
+      "value": 2
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.delete",
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Windows\\AppPrivacy",
+      "name": "LetAppsRunInBackground"
+    }
+  ]
+}

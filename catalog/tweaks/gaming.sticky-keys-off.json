@@ -1,0 +1,49 @@
+{
+  "id": "gaming.sticky-keys-off",
+  "title": {
+    "en": "No Sticky Keys prompt when pressing Shift five times",
+    "es": "Sin aviso de teclas especiales al pulsar Mayús cinco veces"
+  },
+  "description": {
+    "en": "The Sticky Keys window stops appearing in the middle of a game. Sticky Keys still work from Settings.",
+    "es": "La ventana de teclas especiales deja de aparecer en mitad de una partida. Siguen disponibles desde Configuración."
+  },
+  "module": "gaming",
+  "risk": 1,
+  "recommended": false,
+  "restart": "signout",
+  "source": "https://learn.microsoft.com/windows/win32/api/winuser/ns-winuser-stickykeys",
+  "documented": true,
+  "requires": {
+    "minBuild": 10240,
+    "admin": false
+  },
+  "detect": [
+    {
+      "hive": "HKCU",
+      "path": "Control Panel\\Accessibility\\StickyKeys",
+      "name": "Flags",
+      "equals": "506"
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Control Panel\\Accessibility\\StickyKeys",
+      "name": "Flags",
+      "kind": "string",
+      "value": "506"
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Control Panel\\Accessibility\\StickyKeys",
+      "name": "Flags",
+      "kind": "string",
+      "value": "510"
+    }
+  ]
+}

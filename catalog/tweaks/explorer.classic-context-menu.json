@@ -1,0 +1,47 @@
+{
+  "id": "explorer.classic-context-menu",
+  "title": {
+    "en": "Classic right-click menu",
+    "es": "Menú contextual clásico"
+  },
+  "description": {
+    "en": "Right-click shows every option, without \"Show more options\".",
+    "es": "El clic derecho muestra todas las opciones, sin «Mostrar más opciones»."
+  },
+  "module": "explorer",
+  "risk": 1,
+  "recommended": false,
+  "restart": "explorer",
+  "source": "https://learn.microsoft.com/windows/apps/design/shell/context-menus",
+  "documented": false,
+  "requires": {
+    "minBuild": 22000,
+    "admin": false
+  },
+  "detect": [
+    {
+      "hive": "HKCU",
+      "path": "Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32",
+      "name": "(default)",
+      "equals": ""
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32",
+      "name": "(default)",
+      "kind": "string",
+      "value": ""
+    }
+  ],
+  "undo": "actions",
+  "undoActions": [
+    {
+      "type": "registry.deletekey",
+      "hive": "HKCU",
+      "path": "Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}"
+    }
+  ]
+}

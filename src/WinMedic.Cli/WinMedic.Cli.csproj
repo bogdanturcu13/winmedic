@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>WinMedic.Cli</RootNamespace>
+    <AssemblyName>winmedic-cli</AssemblyName>
+    <ApplicationIcon>..\WinMedic.App\Assets\WinMedic.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\WinMedic.Core\WinMedic.Core.csproj" />
+    <ProjectReference Include="..\WinMedic.Windows\WinMedic.Windows.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Ship the catalog next to the executable -->
+    <Content Include="..\..\catalog\**\*.json" LinkBase="catalog" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

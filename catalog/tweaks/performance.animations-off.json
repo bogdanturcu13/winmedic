@@ -1,0 +1,49 @@
+{
+  "id": "performance.animations-off",
+  "title": {
+    "en": "Turn off window animations",
+    "es": "Desactivar las animaciones de ventanas"
+  },
+  "description": {
+    "en": "Windows open and minimise instantly.",
+    "es": "Las ventanas se abren y minimizan al instante."
+  },
+  "module": "performance",
+  "risk": 1,
+  "recommended": false,
+  "restart": "signout",
+  "source": "https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfow",
+  "documented": true,
+  "requires": {
+    "minBuild": 10240,
+    "admin": false
+  },
+  "detect": [
+    {
+      "hive": "HKCU",
+      "path": "Control Panel\\Desktop\\WindowMetrics",
+      "name": "MinAnimate",
+      "equals": "0"
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Control Panel\\Desktop\\WindowMetrics",
+      "name": "MinAnimate",
+      "kind": "string",
+      "value": "0"
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Control Panel\\Desktop\\WindowMetrics",
+      "name": "MinAnimate",
+      "kind": "string",
+      "value": "1"
+    }
+  ]
+}

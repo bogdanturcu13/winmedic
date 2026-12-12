@@ -1,0 +1,49 @@
+{
+  "id": "explorer.show-file-extensions",
+  "title": {
+    "en": "Show file extensions",
+    "es": "Mostrar las extensiones de archivo"
+  },
+  "description": {
+    "en": "See .exe or .pdf at the end of names; helps spot disguised files.",
+    "es": "Ves .exe o .pdf al final del nombre; ayuda a detectar archivos disfrazados."
+  },
+  "module": "explorer",
+  "risk": 1,
+  "recommended": true,
+  "restart": "explorer",
+  "source": "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-fileexplorer",
+  "documented": true,
+  "requires": {
+    "minBuild": 10240,
+    "admin": false
+  },
+  "detect": [
+    {
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+      "name": "HideFileExt",
+      "equals": 0
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+      "name": "HideFileExt",
+      "kind": "dword",
+      "value": 0
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+      "name": "HideFileExt",
+      "kind": "dword",
+      "value": 1
+    }
+  ]
+}

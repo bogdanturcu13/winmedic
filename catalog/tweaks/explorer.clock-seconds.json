@@ -1,0 +1,47 @@
+{
+  "id": "explorer.clock-seconds",
+  "title": {
+    "en": "Show seconds on the taskbar clock",
+    "es": "Mostrar los segundos en el reloj de la barra de tareas"
+  },
+  "description": {
+    "en": "Uses slightly more power on laptops.",
+    "es": "Gasta un poco más de batería en portátiles."
+  },
+  "module": "explorer",
+  "risk": 1,
+  "recommended": false,
+  "restart": "explorer",
+  "source": "https://learn.microsoft.com/windows/configuration/taskbar/",
+  "documented": false,
+  "requires": {
+    "minBuild": 22621,
+    "admin": false
+  },
+  "detect": [
+    {
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+      "name": "ShowSecondsInSystemClock",
+      "equals": 1
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+      "name": "ShowSecondsInSystemClock",
+      "kind": "dword",
+      "value": 1
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.delete",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+      "name": "ShowSecondsInSystemClock"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "id": "performance.startup-delay-off",
+  "title": {
+    "en": "No delay for startup programs",
+    "es": "Sin espera para los programas de inicio"
+  },
+  "description": {
+    "en": "Startup programs launch right after signing in instead of a few seconds later.",
+    "es": "Los programas de inicio arrancan nada más iniciar sesión, sin esperar unos segundos."
+  },
+  "module": "performance",
+  "risk": 1,
+  "recommended": false,
+  "restart": "none",
+  "source": "https://learn.microsoft.com/windows/win32/setupapi/run-and-runonce-registry-keys",
+  "documented": false,
+  "requires": {
+    "minBuild": 10240,
+    "admin": false
+  },
+  "detect": [
+    {
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize",
+      "name": "StartupDelayInMSec",
+      "equals": 0
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize",
+      "name": "StartupDelayInMSec",
+      "kind": "dword",
+      "value": 0
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.delete",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize",
+      "name": "StartupDelayInMSec"
+    }
+  ]
+}

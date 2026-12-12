@@ -1,0 +1,47 @@
+{
+  "id": "update.no-auto-restart",
+  "title": {
+    "en": "No automatic restarts while you are signed in",
+    "es": "Sin reinicios automáticos con la sesión iniciada"
+  },
+  "description": {
+    "en": "Windows waits for you to restart to finish updates.",
+    "es": "Windows espera a que reinicies tú para terminar las actualizaciones."
+  },
+  "module": "update",
+  "risk": 1,
+  "recommended": true,
+  "restart": "none",
+  "source": "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-update",
+  "documented": true,
+  "requires": {
+    "minBuild": 10240,
+    "admin": true
+  },
+  "detect": [
+    {
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU",
+      "name": "NoAutoRebootWithLoggedOnUsers",
+      "equals": 1
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU",
+      "name": "NoAutoRebootWithLoggedOnUsers",
+      "kind": "dword",
+      "value": 1
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.delete",
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU",
+      "name": "NoAutoRebootWithLoggedOnUsers"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "power.fast-startup-off",
+  "title": {
+    "en": "Turn off Fast Startup",
+    "es": "Desactivar el inicio rápido"
+  },
+  "description": {
+    "en": "Shutting down is a full shutdown; avoids driver and dual-boot problems. Startup takes a bit longer.",
+    "es": "Apagar pasa a ser un apagado completo; evita problemas con drivers y arranque dual. Arranca algo más lento."
+  },
+  "module": "power",
+  "risk": 1,
+  "recommended": false,
+  "restart": "none",
+  "source": "https://learn.microsoft.com/troubleshoot/windows-client/setup-upgrade-and-drivers/disable-and-re-enable-hibernation",
+  "documented": true,
+  "requires": {
+    "minBuild": 10240,
+    "admin": true
+  },
+  "detect": [
+    {
+      "hive": "HKLM",
+      "path": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power",
+      "name": "HiberbootEnabled",
+      "equals": 0
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKLM",
+      "path": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power",
+      "name": "HiberbootEnabled",
+      "kind": "dword",
+      "value": 0
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.set",
+      "hive": "HKLM",
+      "path": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power",
+      "name": "HiberbootEnabled",
+      "kind": "dword",
+      "value": 1
+    }
+  ]
+}

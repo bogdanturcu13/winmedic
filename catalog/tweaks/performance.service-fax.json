@@ -1,0 +1,42 @@
+{
+  "id": "performance.service-fax",
+  "title": {
+    "en": "Turn off the Fax service",
+    "es": "Desactivar el servicio de fax"
+  },
+  "description": {
+    "en": "Only needed to send or receive faxes from the PC.",
+    "es": "Solo hace falta para enviar o recibir faxes desde el PC."
+  },
+  "module": "performance",
+  "risk": 2,
+  "recommended": false,
+  "restart": "reboot",
+  "source": "https://learn.microsoft.com/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server",
+  "documented": true,
+  "requires": {
+    "minBuild": 10240,
+    "admin": true
+  },
+  "detect": [
+    {
+      "type": "service",
+      "name": "Fax",
+      "equals": 4
+    }
+  ],
+  "apply": [
+    {
+      "type": "service.start",
+      "name": "Fax",
+      "value": 4
+    }
+  ],
+  "defaults": [
+    {
+      "type": "service.start",
+      "name": "Fax",
+      "value": 3
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+<UserControl x:Class="WinMedic.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:WinMedic.App">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <Grid Style="{StaticResource Page}">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MaxWidth="880" />
+      </Grid.ColumnDefinitions>
+      <StackPanel>
+        <TextBlock Text="{l:T ui.settings.title}" Style="{StaticResource PageTitle}" />
+        <TextBlock Text="{l:T ui.settings.intro}" Style="{StaticResource Lead}" />
+
+        <Border Style="{StaticResource Row}">
+          <DockPanel>
+            <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Languages}" SelectedItem="{Binding Language, Mode=TwoWay}"
+                      DisplayMemberPath="Name" Width="200" VerticalAlignment="Center" AutomationProperties.Name="{l:T ui.settings.language}" />
+            <StackPanel>
+              <TextBlock Text="{l:T ui.settings.language}" Style="{StaticResource RowTitle}" />
+              <TextBlock Text="{l:T ui.settings.language-detail}" Style="{StaticResource Secondary}" />
+            </StackPanel>
+          </DockPanel>
+        </Border>
+
+        <Border Style="{StaticResource Row}">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+              <Button Width="32" Height="32" Padding="0" Command="{Binding ZoomOutCommand}" ToolTip="Ctrl −" AutomationProperties.Name="{l:T ui.settings.zoom-out}">
+                <TextBlock Text="&#xE71F;" Style="{StaticResource Icon}" FontSize="14" />
+              </Button>
+              <TextBlock Text="{Binding ZoomText}" Style="{StaticResource Body}" Width="64" TextAlignment="Center" VerticalAlignment="Center" />
+              <Button Width="32" Height="32" Padding="0" Command="{Binding ZoomInCommand}" ToolTip="Ctrl +" AutomationProperties.Name="{l:T ui.settings.zoom-in}">
+                <TextBlock Text="&#xE8A3;" Style="{StaticResource Icon}" FontSize="14" />
+              </Button>
+              <Button Content="{l:T ui.settings.zoom-reset}" Command="{Binding ZoomResetCommand}" Margin="8,0,0,0" ToolTip="Ctrl 0" />
+            </StackPanel>
+            <StackPanel>
+              <TextBlock Text="{l:T ui.settings.zoom}" Style="{StaticResource RowTitle}" />
+              <TextBlock Text="{l:T ui.settings.zoom-detail}" Style="{StaticResource Secondary}" />
+            </StackPanel>
+          </DockPanel>
+        </Border>
+
+        <Border Style="{StaticResource Row}">
+          <CheckBox IsChecked="{Binding GuardAtSignIn, Mode=TwoWay}">
+            <StackPanel Margin="4,0,0,0">
+              <TextBlock Text="{l:T ui.settings.guard}" Style="{StaticResource RowTitle}" />
+              <TextBlock Text="{l:T ui.settings.guard-detail}" Style="{StaticResource Secondary}" />
+            </StackPanel>
+          </CheckBox>
+        </Border>
+
+        <Border Style="{StaticResource Row}">
+          <CheckBox IsChecked="{Binding MeasureBeforeApply, Mode=TwoWay}">
+            <StackPanel Margin="4,0,0,0">
+              <TextBlock Text="{l:T ui.settings.measure}" Style="{StaticResource RowTitle}" />
+              <TextBlock Text="{l:T ui.settings.measure-detail}" Style="{StaticResource Secondary}" />
+            </StackPanel>
+          </CheckBox>
+        </Border>
+
+        <Border Style="{StaticResource Row}">
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Content="{l:T ui.settings.open-data}" Command="{Binding OpenDataCommand}" VerticalAlignment="Center" />
+            <StackPanel>
+              <TextBlock Text="{l:T ui.settings.data}" Style="{StaticResource RowTitle}" />
+              <TextBlock Text="{Binding DataFolder}" Style="{StaticResource Secondary}" />
+            </StackPanel>
+          </DockPanel>
+        </Border>
+
+        <TextBlock Text="{Binding Message}" Style="{StaticResource Body}" Margin="0,16,0,0"
+                   Visibility="{Binding Message, Converter={StaticResource VisibleWhen}}" />
+      </StackPanel>
+    </Grid>
+  </ScrollViewer>
+</UserControl>

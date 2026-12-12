@@ -1,0 +1,47 @@
+{
+  "id": "privacy.telemetry-minimum",
+  "title": {
+    "en": "Send only required diagnostic data",
+    "es": "Enviar solo los datos de diagnóstico obligatorios"
+  },
+  "description": {
+    "en": "Windows sends only what it needs to stay secure and up to date.",
+    "es": "Windows envía solo lo necesario para mantenerse seguro y actualizado."
+  },
+  "module": "privacy",
+  "risk": 1,
+  "recommended": true,
+  "restart": "none",
+  "source": "https://learn.microsoft.com/windows/privacy/configure-windows-diagnostic-data-in-your-organization",
+  "documented": true,
+  "requires": {
+    "minBuild": 10240,
+    "admin": true
+  },
+  "detect": [
+    {
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Windows\\DataCollection",
+      "name": "AllowTelemetry",
+      "equals": 1
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Windows\\DataCollection",
+      "name": "AllowTelemetry",
+      "kind": "dword",
+      "value": 1
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.delete",
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Windows\\DataCollection",
+      "name": "AllowTelemetry"
+    }
+  ]
+}

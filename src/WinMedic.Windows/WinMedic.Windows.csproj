@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Windows-only collectors (WMI through COM, WLAN API, registry).
+    Targets plain net10.0 so it builds anywhere; every public type is marked
+    [SupportedOSPlatform("windows")] and callers must guard with OperatingSystem.IsWindows().
+  -->
+  <PropertyGroup>
+    <RootNamespace>WinMedic.Windows</RootNamespace>
+    <!-- Required by the LibraryImport source generator for the WLAN API -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\WinMedic.Core\WinMedic.Core.csproj" />
+  </ItemGroup>
+</Project>

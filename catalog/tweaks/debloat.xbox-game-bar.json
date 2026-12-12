@@ -1,0 +1,36 @@
+{
+  "id": "debloat.xbox-game-bar",
+  "title": {
+    "en": "Remove Xbox Game Bar",
+    "es": "Quitar Xbox Game Bar"
+  },
+  "description": {
+    "en": "Win+G overlay; also records games and screenshots.",
+    "es": "La barra de Win+G; también graba juegos y hace capturas."
+  },
+  "module": "debloat",
+  "risk": 2,
+  "recommended": false,
+  "restart": "none",
+  "source": "https://learn.microsoft.com/powershell/module/appx/remove-appxpackage",
+  "documented": true,
+  "requires": {
+    "minBuild": 10240,
+    "admin": false
+  },
+  "detect": [
+    {
+      "type": "appx",
+      "name": "Microsoft.XboxGamingOverlay",
+      "equals": "absent"
+    }
+  ],
+  "apply": [
+    {
+      "type": "appx.remove",
+      "name": "Microsoft.XboxGamingOverlay"
+    }
+  ],
+  "undo": "store",
+  "storeQuery": "Xbox Game Bar"
+}

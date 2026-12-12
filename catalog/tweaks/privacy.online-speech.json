@@ -1,0 +1,49 @@
+{
+  "id": "privacy.online-speech",
+  "title": {
+    "en": "Turn off online speech recognition",
+    "es": "Desactivar el reconocimiento de voz en línea"
+  },
+  "description": {
+    "en": "Your voice is not sent to Microsoft. Online dictation stops working.",
+    "es": "Tu voz no se envía a Microsoft. El dictado en línea deja de funcionar."
+  },
+  "module": "privacy",
+  "risk": 1,
+  "recommended": false,
+  "restart": "none",
+  "source": "https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services",
+  "documented": true,
+  "requires": {
+    "minBuild": 10240,
+    "admin": false
+  },
+  "detect": [
+    {
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Speech_OneCore\\Settings\\OnlineSpeechPrivacy",
+      "name": "HasAccepted",
+      "equals": 0
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Speech_OneCore\\Settings\\OnlineSpeechPrivacy",
+      "name": "HasAccepted",
+      "kind": "dword",
+      "value": 0
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Speech_OneCore\\Settings\\OnlineSpeechPrivacy",
+      "name": "HasAccepted",
+      "kind": "dword",
+      "value": 1
+    }
+  ]
+}

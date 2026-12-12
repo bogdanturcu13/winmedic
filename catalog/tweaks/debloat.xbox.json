@@ -1,0 +1,36 @@
+{
+  "id": "debloat.xbox",
+  "title": {
+    "en": "Remove the Xbox app",
+    "es": "Quitar la app Xbox"
+  },
+  "description": {
+    "en": "Needed for PC Game Pass and some Microsoft games.",
+    "es": "Necesaria para PC Game Pass y algunos juegos de Microsoft."
+  },
+  "module": "debloat",
+  "risk": 2,
+  "recommended": false,
+  "restart": "none",
+  "source": "https://learn.microsoft.com/powershell/module/appx/remove-appxpackage",
+  "documented": true,
+  "requires": {
+    "minBuild": 10240,
+    "admin": false
+  },
+  "detect": [
+    {
+      "type": "appx",
+      "name": "Microsoft.GamingApp",
+      "equals": "absent"
+    }
+  ],
+  "apply": [
+    {
+      "type": "appx.remove",
+      "name": "Microsoft.GamingApp"
+    }
+  ],
+  "undo": "store",
+  "storeQuery": "Xbox"
+}

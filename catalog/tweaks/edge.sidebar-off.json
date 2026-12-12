@@ -1,0 +1,47 @@
+{
+  "id": "edge.sidebar-off",
+  "title": {
+    "en": "Hide the Edge sidebar and its Copilot button",
+    "es": "Ocultar la barra lateral de Edge y su botón de Copilot"
+  },
+  "description": {
+    "en": "Removes the panel on the right of Edge, including Copilot. Edge then says it is managed by your organization.",
+    "es": "Quita el panel de la derecha de Edge, Copilot incluido. Edge indicará que lo administra tu organización."
+  },
+  "module": "edge",
+  "risk": 1,
+  "recommended": false,
+  "restart": "none",
+  "source": "https://learn.microsoft.com/deployedge/microsoft-edge-policies",
+  "documented": true,
+  "requires": {
+    "minBuild": 10240,
+    "admin": true
+  },
+  "detect": [
+    {
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Edge",
+      "name": "HubsSidebarEnabled",
+      "equals": 0
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Edge",
+      "name": "HubsSidebarEnabled",
+      "kind": "dword",
+      "value": 0
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.delete",
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Edge",
+      "name": "HubsSidebarEnabled"
+    }
+  ]
+}

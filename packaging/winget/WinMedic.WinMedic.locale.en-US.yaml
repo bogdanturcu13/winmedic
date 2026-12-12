@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.9.0.schema.json
+PackageIdentifier: WinMedic.WinMedic
+PackageVersion: {{VERSION}}
+PackageLocale: en-US
+Publisher: WinMedic contributors
+PublisherUrl: https://github.com/{{REPOSITORY}}
+PackageName: WinMedic
+PackageUrl: https://github.com/{{REPOSITORY}}
+License: MIT
+LicenseUrl: https://github.com/{{REPOSITORY}}/blob/main/LICENSE
+ShortDescription: Diagnoses and optimizes Windows, showing every change before it happens and letting you undo it.
+Tags:
+  - windows
+  - optimizer
+  - debloat
+  - privacy
+  - diagnostics
+ManifestType: defaultLocale
+ManifestVersion: 1.9.0

@@ -1,0 +1,36 @@
+{
+  "id": "debloat.clipchamp",
+  "title": {
+    "en": "Remove Clipchamp",
+    "es": "Quitar Clipchamp"
+  },
+  "description": {
+    "en": "Video editor.",
+    "es": "Editor de vídeo."
+  },
+  "module": "debloat",
+  "risk": 1,
+  "recommended": false,
+  "restart": "none",
+  "source": "https://learn.microsoft.com/powershell/module/appx/remove-appxpackage",
+  "documented": true,
+  "requires": {
+    "minBuild": 10240,
+    "admin": false
+  },
+  "detect": [
+    {
+      "type": "appx",
+      "name": "Clipchamp.Clipchamp",
+      "equals": "absent"
+    }
+  ],
+  "apply": [
+    {
+      "type": "appx.remove",
+      "name": "Clipchamp.Clipchamp"
+    }
+  ],
+  "undo": "store",
+  "storeQuery": "Clipchamp"
+}

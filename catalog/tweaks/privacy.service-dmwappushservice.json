@@ -1,0 +1,42 @@
+{
+  "id": "privacy.service-dmwappushservice",
+  "title": {
+    "en": "Turn off the WAP push message service",
+    "es": "Desactivar el servicio de mensajes WAP Push"
+  },
+  "description": {
+    "en": "Used by telemetry; normal use is not affected.",
+    "es": "Lo usa la telemetría; el uso normal no se ve afectado."
+  },
+  "module": "privacy",
+  "risk": 2,
+  "recommended": false,
+  "restart": "reboot",
+  "source": "https://learn.microsoft.com/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server",
+  "documented": true,
+  "requires": {
+    "minBuild": 10240,
+    "admin": true
+  },
+  "detect": [
+    {
+      "type": "service",
+      "name": "dmwappushservice",
+      "equals": 4
+    }
+  ],
+  "apply": [
+    {
+      "type": "service.start",
+      "name": "dmwappushservice",
+      "value": 4
+    }
+  ],
+  "defaults": [
+    {
+      "type": "service.start",
+      "name": "dmwappushservice",
+      "value": 3
+    }
+  ]
+}

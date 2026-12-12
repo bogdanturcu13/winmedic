@@ -1,0 +1,97 @@
+<UserControl x:Class="WinMedic.App.Views.ChangesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:WinMedic.App">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <Grid Style="{StaticResource Page}">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MaxWidth="880" />
+      </Grid.ColumnDefinitions>
+      <StackPanel>
+        <TextBlock Text="{l:T ui.changes.title}" Style="{StaticResource PageTitle}" />
+        <TextBlock Text="{l:T ui.changes.intro}" Style="{StaticResource Lead}" />
+
+        <Border Margin="0,0,0,16" Padding="14,10" CornerRadius="4" Background="{DynamicResource SystemFillColorCautionBackgroundBrush}"
+                Visibility="{Binding NeedsAdmin, Converter={StaticResource VisibleWhen}}">
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Content="{l:T ui.admin.restart}" Command="{Binding RestartAsAdminCommand}" Margin="16,0,0,0" />
+            <TextBlock Text="{l:T ui.changes.admin}" Style="{StaticResource Body}" VerticalAlignment="Center" />
+          </DockPanel>
+        </Border>
+        <Border Margin="0,0,0,16" Padding="14,12" CornerRadius="4" Background="{DynamicResource SubtleFillColorSecondaryBrush}"
+                Visibility="{Binding ResultText, Converter={StaticResource VisibleWhen}}">
+          <TextBlock Text="{Binding ResultText}" Style="{StaticResource Body}" />
+        </Border>
+        <TextBlock Text="{l:T ui.changes.empty}" Style="{StaticResource Secondary}"
+                   Visibility="{Binding IsEmpty, Converter={StaticResource VisibleWhen}}" />
+
+        <ItemsControl ItemsSource="{Binding Groups}" Focusable="False">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <StackPanel>
+                <TextBlock Text="{Binding Title}" Style="{StaticResource SectionTitle}" Margin="0,28,0,4" />
+                <ItemsControl ItemsSource="{Binding Items}" Focusable="False">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Border Style="{StaticResource Row}" Padding="0,10">
+                        <StackPanel>
+                          <Grid>
+                            <Grid.ColumnDefinitions>
+                              <ColumnDefinition Width="20" />
+                              <ColumnDefinition Width="*" />
+                              <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Ellipse Width="8" Height="8" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="0,7,0,0"
+                                     Fill="{Binding StatusKind, Converter={StaticResource StatusBrush}}" />
+                            <StackPanel Grid.Column="1">
+                              <TextBlock Text="{Binding Title}" Style="{StaticResource RowTitle}" />
+                              <TextBlock Style="{StaticResource Secondary}">
+                                <Run Text="{Binding ActionText, Mode=OneWay}" /><Run Text="  ·  " /><Run Text="{Binding TimeText, Mode=OneWay}" />
+                              </TextBlock>
+                              <TextBlock Text="{Binding Note}" Style="{StaticResource Caption}" Margin="0,2,0,0"
+                                         Foreground="{DynamicResource SystemFillColorCautionBrush}"
+                                         Visibility="{Binding Note, Converter={StaticResource VisibleWhen}}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top" Margin="16,0,0,0">
+                              <Button Content="{Binding UndoText}" Margin="0,0,8,0"
+                                      Command="{Binding DataContext.UndoCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                      CommandParameter="{Binding}"
+                                      Visibility="{Binding CanUndo, Converter={StaticResource VisibleWhen}}" />
+                              <Button Width="32" Height="32" Padding="0"
+                                      Command="{Binding DataContext.ToggleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                      CommandParameter="{Binding}"
+                                      Visibility="{Binding HasDetails, Converter={StaticResource VisibleWhen}}"
+                                      ToolTip="{l:T ui.changes.details}" AutomationProperties.Name="{l:T ui.changes.details}">
+                                <TextBlock Text="&#xE946;" Style="{StaticResource Icon}" FontSize="14" />
+                              </Button>
+                            </StackPanel>
+                          </Grid>
+                          <Border Margin="20,10,0,0" Padding="12,10" CornerRadius="4" Background="{DynamicResource SubtleFillColorSecondaryBrush}"
+                                  Visibility="{Binding IsOpen, Converter={StaticResource VisibleWhen}}">
+                            <ItemsControl ItemsSource="{Binding Details}" Focusable="False">
+                              <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                  <StackPanel Margin="0,3">
+                                    <TextBlock Text="{Binding What}" FontFamily="{StaticResource CodeFont}" FontSize="12" TextWrapping="Wrap"
+                                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock Text="{Binding Values}" FontFamily="{StaticResource CodeFont}" FontSize="12" TextWrapping="Wrap"
+                                               Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                                               Visibility="{Binding Values, Converter={StaticResource VisibleWhen}}" />
+                                  </StackPanel>
+                                </DataTemplate>
+                              </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                          </Border>
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </Grid>
+  </ScrollViewer>
+</UserControl>

@@ -1,0 +1,596 @@
+[
+  {
+    "id": "Google.Chrome",
+    "name": "Google Chrome",
+    "category": "browsers",
+    "description": {
+      "en": "Google's web browser.",
+      "es": "El navegador de Google."
+    }
+  },
+  {
+    "id": "Mozilla.Firefox",
+    "name": "Firefox",
+    "category": "browsers",
+    "description": {
+      "en": "Open-source browser from Mozilla.",
+      "es": "Navegador de código abierto de Mozilla."
+    }
+  },
+  {
+    "id": "Brave.Brave",
+    "name": "Brave",
+    "category": "browsers",
+    "description": {
+      "en": "Chromium browser that blocks ads and trackers.",
+      "es": "Navegador basado en Chromium que bloquea anuncios y rastreadores."
+    }
+  },
+  {
+    "id": "Vivaldi.Vivaldi",
+    "name": "Vivaldi",
+    "category": "browsers",
+    "description": {
+      "en": "Highly customizable Chromium browser.",
+      "es": "Navegador basado en Chromium muy personalizable."
+    }
+  },
+  {
+    "id": "Opera.Opera",
+    "name": "Opera",
+    "category": "browsers",
+    "description": {
+      "en": "Browser with a built-in free VPN.",
+      "es": "Navegador con VPN gratuita integrada."
+    }
+  },
+  {
+    "id": "LibreWolf.LibreWolf",
+    "name": "LibreWolf",
+    "category": "browsers",
+    "description": {
+      "en": "Firefox with stricter privacy settings.",
+      "es": "Firefox con ajustes de privacidad más estrictos."
+    }
+  },
+  {
+    "id": "Discord.Discord",
+    "name": "Discord",
+    "category": "communication",
+    "description": {
+      "en": "Voice, video and text chat.",
+      "es": "Chat de voz, vídeo y texto."
+    }
+  },
+  {
+    "id": "Telegram.TelegramDesktop",
+    "name": "Telegram",
+    "category": "communication",
+    "description": {
+      "en": "Messaging app.",
+      "es": "App de mensajería."
+    }
+  },
+  {
+    "id": "OpenWhisperSystems.Signal",
+    "name": "Signal",
+    "category": "communication",
+    "description": {
+      "en": "End-to-end encrypted messaging.",
+      "es": "Mensajería cifrada de extremo a extremo."
+    }
+  },
+  {
+    "id": "Zoom.Zoom",
+    "name": "Zoom",
+    "category": "communication",
+    "description": {
+      "en": "Video meetings.",
+      "es": "Videollamadas y reuniones."
+    }
+  },
+  {
+    "id": "SlackTechnologies.Slack",
+    "name": "Slack",
+    "category": "communication",
+    "description": {
+      "en": "Team chat.",
+      "es": "Chat para equipos de trabajo."
+    }
+  },
+  {
+    "id": "Microsoft.Teams",
+    "name": "Microsoft Teams",
+    "category": "communication",
+    "description": {
+      "en": "Meetings and chat for work and school.",
+      "es": "Reuniones y chat para el trabajo y los estudios."
+    }
+  },
+  {
+    "id": "VideoLAN.VLC",
+    "name": "VLC",
+    "category": "media",
+    "description": {
+      "en": "Plays almost any video or audio file.",
+      "es": "Reproduce casi cualquier archivo de vídeo o audio."
+    }
+  },
+  {
+    "id": "Spotify.Spotify",
+    "name": "Spotify",
+    "category": "media",
+    "description": {
+      "en": "Music and podcasts.",
+      "es": "Música y pódcasts."
+    }
+  },
+  {
+    "id": "OBSProject.OBSStudio",
+    "name": "OBS Studio",
+    "category": "media",
+    "description": {
+      "en": "Screen recording and live streaming.",
+      "es": "Grabación de pantalla y retransmisiones en directo."
+    }
+  },
+  {
+    "id": "Audacity.Audacity",
+    "name": "Audacity",
+    "category": "media",
+    "description": {
+      "en": "Audio recording and editing.",
+      "es": "Grabación y edición de audio."
+    }
+  },
+  {
+    "id": "HandBrake.HandBrake",
+    "name": "HandBrake",
+    "category": "media",
+    "description": {
+      "en": "Converts and compresses videos.",
+      "es": "Convierte y comprime vídeos."
+    }
+  },
+  {
+    "id": "KDE.Krita",
+    "name": "Krita",
+    "category": "media",
+    "description": {
+      "en": "Digital painting.",
+      "es": "Pintura digital."
+    }
+  },
+  {
+    "id": "Inkscape.Inkscape",
+    "name": "Inkscape",
+    "category": "media",
+    "description": {
+      "en": "Vector graphics editor.",
+      "es": "Editor de gráficos vectoriales."
+    }
+  },
+  {
+    "id": "BlenderFoundation.Blender",
+    "name": "Blender",
+    "category": "media",
+    "description": {
+      "en": "3D modelling, animation and video editing.",
+      "es": "Modelado 3D, animación y edición de vídeo."
+    }
+  },
+  {
+    "id": "IrfanSkiljan.IrfanView",
+    "name": "IrfanView",
+    "category": "media",
+    "description": {
+      "en": "Fast image viewer.",
+      "es": "Visor de imágenes rápido."
+    }
+  },
+  {
+    "id": "PeterPawlowski.foobar2000",
+    "name": "foobar2000",
+    "category": "media",
+    "description": {
+      "en": "Lightweight music player.",
+      "es": "Reproductor de música ligero."
+    }
+  },
+  {
+    "id": "TheDocumentFoundation.LibreOffice",
+    "name": "LibreOffice",
+    "category": "productivity",
+    "description": {
+      "en": "Free office suite: documents, spreadsheets and presentations.",
+      "es": "Suite ofimática gratuita: documentos, hojas de cálculo y presentaciones."
+    }
+  },
+  {
+    "id": "Notepad++.Notepad++",
+    "name": "Notepad++",
+    "category": "productivity",
+    "description": {
+      "en": "Text and code editor.",
+      "es": "Editor de texto y código."
+    }
+  },
+  {
+    "id": "Obsidian.Obsidian",
+    "name": "Obsidian",
+    "category": "productivity",
+    "description": {
+      "en": "Notes in Markdown files on your PC.",
+      "es": "Notas en archivos Markdown en tu PC."
+    }
+  },
+  {
+    "id": "Notion.Notion",
+    "name": "Notion",
+    "category": "productivity",
+    "description": {
+      "en": "Notes, documents and task boards.",
+      "es": "Notas, documentos y tableros de tareas."
+    }
+  },
+  {
+    "id": "SumatraPDF.SumatraPDF",
+    "name": "SumatraPDF",
+    "category": "productivity",
+    "description": {
+      "en": "Small, fast PDF reader.",
+      "es": "Lector de PDF pequeño y rápido."
+    }
+  },
+  {
+    "id": "Adobe.Acrobat.Reader.64-bit",
+    "name": "Adobe Acrobat Reader",
+    "category": "productivity",
+    "description": {
+      "en": "Reads, signs and fills in PDF forms.",
+      "es": "Lee, firma y rellena formularios PDF."
+    }
+  },
+  {
+    "id": "Zotero.Zotero",
+    "name": "Zotero",
+    "category": "productivity",
+    "description": {
+      "en": "Collects and cites research sources.",
+      "es": "Recopila y cita fuentes de investigación."
+    }
+  },
+  {
+    "id": "Joplin.Joplin",
+    "name": "Joplin",
+    "category": "productivity",
+    "description": {
+      "en": "Open-source notes with sync.",
+      "es": "Notas de código abierto con sincronización."
+    }
+  },
+  {
+    "id": "7zip.7zip",
+    "name": "7-Zip",
+    "category": "utilities",
+    "description": {
+      "en": "Opens and creates zip, 7z and rar archives.",
+      "es": "Abre y crea archivos zip, 7z y rar."
+    }
+  },
+  {
+    "id": "voidtools.Everything",
+    "name": "Everything",
+    "category": "utilities",
+    "description": {
+      "en": "Finds any file by name instantly.",
+      "es": "Encuentra cualquier archivo por su nombre al instante."
+    }
+  },
+  {
+    "id": "Microsoft.PowerToys",
+    "name": "PowerToys",
+    "category": "utilities",
+    "description": {
+      "en": "Microsoft's extra tools: window layouts, colour picker, launcher and more.",
+      "es": "Herramientas extra de Microsoft: distribución de ventanas, selector de color, lanzador y más."
+    }
+  },
+  {
+    "id": "ShareX.ShareX",
+    "name": "ShareX",
+    "category": "utilities",
+    "description": {
+      "en": "Screenshots and screen recordings.",
+      "es": "Capturas y grabaciones de pantalla."
+    }
+  },
+  {
+    "id": "AntibodySoftware.WizTree",
+    "name": "WizTree",
+    "category": "utilities",
+    "description": {
+      "en": "Shows what takes space on your drives.",
+      "es": "Muestra qué ocupa espacio en tus discos."
+    }
+  },
+  {
+    "id": "CPUID.CPU-Z",
+    "name": "CPU-Z",
+    "category": "utilities",
+    "description": {
+      "en": "Details of your processor, memory and motherboard.",
+      "es": "Detalles del procesador, la memoria y la placa base."
+    }
+  },
+  {
+    "id": "TechPowerUp.GPU-Z",
+    "name": "GPU-Z",
+    "category": "utilities",
+    "description": {
+      "en": "Details and sensors of your graphics card.",
+      "es": "Detalles y sensores de tu tarjeta gráfica."
+    }
+  },
+  {
+    "id": "CrystalDewWorld.CrystalDiskInfo",
+    "name": "CrystalDiskInfo",
+    "category": "utilities",
+    "description": {
+      "en": "Health and temperature of your drives.",
+      "es": "Salud y temperatura de tus discos."
+    }
+  },
+  {
+    "id": "CrystalDewWorld.CrystalDiskMark",
+    "name": "CrystalDiskMark",
+    "category": "utilities",
+    "description": {
+      "en": "Measures drive speed.",
+      "es": "Mide la velocidad de los discos."
+    }
+  },
+  {
+    "id": "REALiX.HWiNFO",
+    "name": "HWiNFO",
+    "category": "utilities",
+    "description": {
+      "en": "Every hardware sensor: temperatures, clocks, power.",
+      "es": "Todos los sensores del hardware: temperaturas, frecuencias, consumo."
+    }
+  },
+  {
+    "id": "Rufus.Rufus",
+    "name": "Rufus",
+    "category": "utilities",
+    "description": {
+      "en": "Creates bootable USB drives.",
+      "es": "Crea memorias USB de arranque."
+    }
+  },
+  {
+    "id": "qBittorrent.qBittorrent",
+    "name": "qBittorrent",
+    "category": "utilities",
+    "description": {
+      "en": "Open-source torrent client without ads.",
+      "es": "Cliente de torrents de código abierto sin anuncios."
+    }
+  },
+  {
+    "id": "Google.GoogleDrive",
+    "name": "Google Drive",
+    "category": "utilities",
+    "description": {
+      "en": "Syncs your Google Drive files.",
+      "es": "Sincroniza tus archivos de Google Drive."
+    }
+  },
+  {
+    "id": "Dropbox.Dropbox",
+    "name": "Dropbox",
+    "category": "utilities",
+    "description": {
+      "en": "Syncs your Dropbox files.",
+      "es": "Sincroniza tus archivos de Dropbox."
+    }
+  },
+  {
+    "id": "LocalSend.LocalSend",
+    "name": "LocalSend",
+    "category": "utilities",
+    "description": {
+      "en": "Sends files to nearby devices over Wi-Fi.",
+      "es": "Envía archivos a dispositivos cercanos por wifi."
+    }
+  },
+  {
+    "id": "Flow-Launcher.Flow-Launcher",
+    "name": "Flow Launcher",
+    "category": "utilities",
+    "description": {
+      "en": "Opens apps and files from the keyboard.",
+      "es": "Abre apps y archivos desde el teclado."
+    }
+  },
+  {
+    "id": "Microsoft.VisualStudioCode",
+    "name": "Visual Studio Code",
+    "category": "development",
+    "description": {
+      "en": "Code editor.",
+      "es": "Editor de código."
+    }
+  },
+  {
+    "id": "Git.Git",
+    "name": "Git",
+    "category": "development",
+    "description": {
+      "en": "Version control.",
+      "es": "Control de versiones."
+    }
+  },
+  {
+    "id": "GitHub.GitHubDesktop",
+    "name": "GitHub Desktop",
+    "category": "development",
+    "description": {
+      "en": "Git with a simple window.",
+      "es": "Git con una ventana sencilla."
+    }
+  },
+  {
+    "id": "Python.Python.3.13",
+    "name": "Python 3.13",
+    "category": "development",
+    "description": {
+      "en": "The Python language.",
+      "es": "El lenguaje Python."
+    }
+  },
+  {
+    "id": "OpenJS.NodeJS.LTS",
+    "name": "Node.js LTS",
+    "category": "development",
+    "description": {
+      "en": "JavaScript outside the browser, long-term support version.",
+      "es": "JavaScript fuera del navegador, versión con soporte extendido."
+    }
+  },
+  {
+    "id": "Microsoft.WindowsTerminal",
+    "name": "Windows Terminal",
+    "category": "development",
+    "description": {
+      "en": "Modern terminal with tabs.",
+      "es": "Terminal moderno con pestañas."
+    }
+  },
+  {
+    "id": "Microsoft.PowerShell",
+    "name": "PowerShell 7",
+    "category": "development",
+    "description": {
+      "en": "The current PowerShell.",
+      "es": "La versión actual de PowerShell."
+    }
+  },
+  {
+    "id": "Docker.DockerDesktop",
+    "name": "Docker Desktop",
+    "category": "development",
+    "description": {
+      "en": "Containers on Windows.",
+      "es": "Contenedores en Windows."
+    }
+  },
+  {
+    "id": "Postman.Postman",
+    "name": "Postman",
+    "category": "development",
+    "description": {
+      "en": "Tests web APIs.",
+      "es": "Prueba APIs web."
+    }
+  },
+  {
+    "id": "JetBrains.Toolbox",
+    "name": "JetBrains Toolbox",
+    "category": "development",
+    "description": {
+      "en": "Installs and updates JetBrains IDEs.",
+      "es": "Instala y actualiza los IDE de JetBrains."
+    }
+  },
+  {
+    "id": "Valve.Steam",
+    "name": "Steam",
+    "category": "games",
+    "description": {
+      "en": "PC games store and launcher.",
+      "es": "Tienda y lanzador de juegos de PC."
+    }
+  },
+  {
+    "id": "EpicGames.EpicGamesLauncher",
+    "name": "Epic Games Launcher",
+    "category": "games",
+    "description": {
+      "en": "Epic Games store and launcher.",
+      "es": "Tienda y lanzador de Epic Games."
+    }
+  },
+  {
+    "id": "GOG.Galaxy",
+    "name": "GOG Galaxy",
+    "category": "games",
+    "description": {
+      "en": "GOG store and launcher.",
+      "es": "Tienda y lanzador de GOG."
+    }
+  },
+  {
+    "id": "ElectronicArts.EADesktop",
+    "name": "EA app",
+    "category": "games",
+    "description": {
+      "en": "EA games launcher.",
+      "es": "Lanzador de juegos de EA."
+    }
+  },
+  {
+    "id": "Ubisoft.Connect",
+    "name": "Ubisoft Connect",
+    "category": "games",
+    "description": {
+      "en": "Ubisoft games launcher.",
+      "es": "Lanzador de juegos de Ubisoft."
+    }
+  },
+  {
+    "id": "Playnite.Playnite",
+    "name": "Playnite",
+    "category": "games",
+    "description": {
+      "en": "All your game libraries in one place.",
+      "es": "Todas tus bibliotecas de juegos en un solo sitio."
+    }
+  },
+  {
+    "id": "Bitwarden.Bitwarden",
+    "name": "Bitwarden",
+    "category": "security",
+    "description": {
+      "en": "Open-source password manager.",
+      "es": "Gestor de contraseñas de código abierto."
+    }
+  },
+  {
+    "id": "KeePassXCTeam.KeePassXC",
+    "name": "KeePassXC",
+    "category": "security",
+    "description": {
+      "en": "Password manager that keeps everything on your PC.",
+      "es": "Gestor de contraseñas que lo guarda todo en tu PC."
+    }
+  },
+  {
+    "id": "Malwarebytes.Malwarebytes",
+    "name": "Malwarebytes",
+    "category": "security",
+    "description": {
+      "en": "Second-opinion malware scanner.",
+      "es": "Analizador de malware como segunda opinión."
+    }
+  },
+  {
+    "id": "WireGuard.WireGuard",
+    "name": "WireGuard",
+    "category": "security",
+    "description": {
+      "en": "Fast, simple VPN client.",
+      "es": "Cliente de VPN rápido y sencillo."
+    }
+  }
+]

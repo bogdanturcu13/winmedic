@@ -1,0 +1,47 @@
+{
+  "id": "edge.first-run-off",
+  "title": {
+    "en": "Skip Edge's welcome screens",
+    "es": "Saltar las pantallas de bienvenida de Edge"
+  },
+  "description": {
+    "en": "Edge opens straight away instead of asking you to set it up and import data. Edge then says it is managed by your organization.",
+    "es": "Edge se abre directamente en lugar de pedirte que lo configures e importes datos. Edge indicará que lo administra tu organización."
+  },
+  "module": "edge",
+  "risk": 1,
+  "recommended": false,
+  "restart": "none",
+  "source": "https://learn.microsoft.com/deployedge/microsoft-edge-policies",
+  "documented": true,
+  "requires": {
+    "minBuild": 10240,
+    "admin": true
+  },
+  "detect": [
+    {
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Edge",
+      "name": "HideFirstRunExperience",
+      "equals": 1
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Edge",
+      "name": "HideFirstRunExperience",
+      "kind": "dword",
+      "value": 1
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.delete",
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Edge",
+      "name": "HideFirstRunExperience"
+    }
+  ]
+}

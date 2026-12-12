@@ -1,0 +1,47 @@
+{
+  "id": "explorer.this-pc-desktop",
+  "title": {
+    "en": "Show This PC on the desktop",
+    "es": "Mostrar «Este equipo» en el escritorio"
+  },
+  "description": {
+    "en": "Adds the This PC icon to the desktop.",
+    "es": "Añade el icono de «Este equipo» al escritorio."
+  },
+  "module": "explorer",
+  "risk": 1,
+  "recommended": false,
+  "restart": "explorer",
+  "source": "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-admx-desktop",
+  "documented": false,
+  "requires": {
+    "minBuild": 10240,
+    "admin": false
+  },
+  "detect": [
+    {
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel",
+      "name": "{20D04FE0-3AEA-1069-A2D8-08002B30309D}",
+      "equals": 0
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel",
+      "name": "{20D04FE0-3AEA-1069-A2D8-08002B30309D}",
+      "kind": "dword",
+      "value": 0
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.delete",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel",
+      "name": "{20D04FE0-3AEA-1069-A2D8-08002B30309D}"
+    }
+  ]
+}

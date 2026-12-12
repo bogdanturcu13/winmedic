@@ -1,0 +1,47 @@
+{
+  "id": "edge.shopping-off",
+  "title": {
+    "en": "Turn off shopping in Edge",
+    "es": "Desactivar las compras en Edge"
+  },
+  "description": {
+    "en": "No price comparisons, coupons or cashback pop-ups while you browse. Edge then says it is managed by your organization.",
+    "es": "Sin comparadores de precios, cupones ni avisos de reembolso mientras navegas. Edge indicará que lo administra tu organización."
+  },
+  "module": "edge",
+  "risk": 1,
+  "recommended": true,
+  "restart": "none",
+  "source": "https://learn.microsoft.com/deployedge/microsoft-edge-policies",
+  "documented": true,
+  "requires": {
+    "minBuild": 10240,
+    "admin": true
+  },
+  "detect": [
+    {
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Edge",
+      "name": "EdgeShoppingAssistantEnabled",
+      "equals": 0
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Edge",
+      "name": "EdgeShoppingAssistantEnabled",
+      "kind": "dword",
+      "value": 0
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.delete",
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Edge",
+      "name": "EdgeShoppingAssistantEnabled"
+    }
+  ]
+}

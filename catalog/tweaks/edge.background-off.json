@@ -1,0 +1,47 @@
+{
+  "id": "edge.background-off",
+  "title": {
+    "en": "Close Edge completely when you close it",
+    "es": "Cerrar Edge del todo al cerrarlo"
+  },
+  "description": {
+    "en": "Edge stops running in the background after its last window closes. Edge then says it is managed by your organization.",
+    "es": "Edge deja de seguir funcionando en segundo plano al cerrar su última ventana. Edge indicará que lo administra tu organización."
+  },
+  "module": "edge",
+  "risk": 1,
+  "recommended": true,
+  "restart": "none",
+  "source": "https://learn.microsoft.com/deployedge/microsoft-edge-policies",
+  "documented": true,
+  "requires": {
+    "minBuild": 10240,
+    "admin": true
+  },
+  "detect": [
+    {
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Edge",
+      "name": "BackgroundModeEnabled",
+      "equals": 0
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Edge",
+      "name": "BackgroundModeEnabled",
+      "kind": "dword",
+      "value": 0
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.delete",
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Edge",
+      "name": "BackgroundModeEnabled"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "id": "gaming.background-recording-off",
+  "title": {
+    "en": "Turn off background game recording",
+    "es": "Desactivar la grabación de juegos en segundo plano"
+  },
+  "description": {
+    "en": "Frees some performance; \"Record what happened\" in Game Bar stops working.",
+    "es": "Libera algo de rendimiento; «Grabar lo último» de Game Bar deja de funcionar."
+  },
+  "module": "gaming",
+  "risk": 1,
+  "recommended": false,
+  "restart": "none",
+  "source": "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-admx-gamedvr",
+  "documented": false,
+  "requires": {
+    "minBuild": 10240,
+    "admin": false
+  },
+  "detect": [
+    {
+      "hive": "HKCU",
+      "path": "System\\GameConfigStore",
+      "name": "GameDVR_Enabled",
+      "equals": 0
+    },
+    {
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR",
+      "name": "AppCaptureEnabled",
+      "equals": 0
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "System\\GameConfigStore",
+      "name": "GameDVR_Enabled",
+      "kind": "dword",
+      "value": 0
+    },
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR",
+      "name": "AppCaptureEnabled",
+      "kind": "dword",
+      "value": 0
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "System\\GameConfigStore",
+      "name": "GameDVR_Enabled",
+      "kind": "dword",
+      "value": 1
+    },
+    {
+      "type": "registry.delete",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR",
+      "name": "AppCaptureEnabled"
+    }
+  ]
+}

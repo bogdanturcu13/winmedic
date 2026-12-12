@@ -1,0 +1,36 @@
+{
+  "id": "debloat.todo",
+  "title": {
+    "en": "Remove Microsoft To Do",
+    "es": "Quitar Microsoft To Do"
+  },
+  "description": {
+    "en": "Task lists.",
+    "es": "Listas de tareas."
+  },
+  "module": "debloat",
+  "risk": 1,
+  "recommended": false,
+  "restart": "none",
+  "source": "https://learn.microsoft.com/powershell/module/appx/remove-appxpackage",
+  "documented": true,
+  "requires": {
+    "minBuild": 10240,
+    "admin": false
+  },
+  "detect": [
+    {
+      "type": "appx",
+      "name": "Microsoft.Todos",
+      "equals": "absent"
+    }
+  ],
+  "apply": [
+    {
+      "type": "appx.remove",
+      "name": "Microsoft.Todos"
+    }
+  ],
+  "undo": "store",
+  "storeQuery": "Microsoft To Do"
+}

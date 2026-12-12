@@ -1,0 +1,49 @@
+{
+  "id": "performance.menu-delay",
+  "title": {
+    "en": "Faster menus",
+    "es": "Menús más rápidos"
+  },
+  "description": {
+    "en": "Submenus open after 0.1 s instead of 0.4 s.",
+    "es": "Los submenús se abren a los 0,1 s en vez de a los 0,4 s."
+  },
+  "module": "performance",
+  "risk": 1,
+  "recommended": false,
+  "restart": "signout",
+  "source": "https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfow",
+  "documented": true,
+  "requires": {
+    "minBuild": 10240,
+    "admin": false
+  },
+  "detect": [
+    {
+      "hive": "HKCU",
+      "path": "Control Panel\\Desktop",
+      "name": "MenuShowDelay",
+      "equals": "100"
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Control Panel\\Desktop",
+      "name": "MenuShowDelay",
+      "kind": "string",
+      "value": "100"
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Control Panel\\Desktop",
+      "name": "MenuShowDelay",
+      "kind": "string",
+      "value": "400"
+    }
+  ]
+}

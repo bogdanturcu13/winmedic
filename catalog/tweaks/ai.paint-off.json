@@ -1,0 +1,87 @@
+{
+  "id": "ai.paint-off",
+  "title": {
+    "en": "Turn off AI in Paint",
+    "es": "Desactivar la IA de Paint"
+  },
+  "description": {
+    "en": "Removes Cocreator, Generative fill and Image Creator from Paint.",
+    "es": "Quita Cocreator, el relleno generativo y Image Creator de Paint."
+  },
+  "module": "ai",
+  "risk": 1,
+  "recommended": false,
+  "restart": "none",
+  "source": "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-windowsai",
+  "documented": true,
+  "requires": {
+    "minBuild": 22621,
+    "admin": true
+  },
+  "detect": [
+    {
+      "hive": "HKLM",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint",
+      "name": "DisableCocreator",
+      "equals": 1
+    },
+    {
+      "hive": "HKLM",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint",
+      "name": "DisableGenerativeFill",
+      "equals": 1
+    },
+    {
+      "hive": "HKLM",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint",
+      "name": "DisableImageCreator",
+      "equals": 1
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKLM",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint",
+      "name": "DisableCocreator",
+      "kind": "dword",
+      "value": 1
+    },
+    {
+      "type": "registry.set",
+      "hive": "HKLM",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint",
+      "name": "DisableGenerativeFill",
+      "kind": "dword",
+      "value": 1
+    },
+    {
+      "type": "registry.set",
+      "hive": "HKLM",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint",
+      "name": "DisableImageCreator",
+      "kind": "dword",
+      "value": 1
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.delete",
+      "hive": "HKLM",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint",
+      "name": "DisableCocreator"
+    },
+    {
+      "type": "registry.delete",
+      "hive": "HKLM",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint",
+      "name": "DisableGenerativeFill"
+    },
+    {
+      "type": "registry.delete",
+      "hive": "HKLM",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint",
+      "name": "DisableImageCreator"
+    }
+  ]
+}

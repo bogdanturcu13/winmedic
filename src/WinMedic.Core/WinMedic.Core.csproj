@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Platform-neutral core: models, rules, tweak catalog and engine, storage analysis,
+    network probes and reports. No third-party dependencies, by design.
+  -->
+  <PropertyGroup>
+    <RootNamespace>WinMedic.Core</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="WinMedic.Tests" />
+  </ItemGroup>
+</Project>

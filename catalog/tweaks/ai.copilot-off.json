@@ -1,0 +1,47 @@
+{
+  "id": "ai.copilot-off",
+  "title": {
+    "en": "Turn off Windows Copilot",
+    "es": "Desactivar Windows Copilot"
+  },
+  "description": {
+    "en": "Turns off the Copilot built into Windows 11 23H2. On newer versions, remove the Copilot app.",
+    "es": "Desactiva el Copilot integrado de Windows 11 23H2. En versiones nuevas, quita la app Copilot."
+  },
+  "module": "ai",
+  "risk": 1,
+  "recommended": true,
+  "restart": "explorer",
+  "source": "https://learn.microsoft.com/windows/client-management/manage-windows-copilot",
+  "documented": true,
+  "requires": {
+    "minBuild": 22621,
+    "admin": false
+  },
+  "detect": [
+    {
+      "hive": "HKCU",
+      "path": "Software\\Policies\\Microsoft\\Windows\\WindowsCopilot",
+      "name": "TurnOffWindowsCopilot",
+      "equals": 1
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Policies\\Microsoft\\Windows\\WindowsCopilot",
+      "name": "TurnOffWindowsCopilot",
+      "kind": "dword",
+      "value": 1
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.delete",
+      "hive": "HKCU",
+      "path": "Software\\Policies\\Microsoft\\Windows\\WindowsCopilot",
+      "name": "TurnOffWindowsCopilot"
+    }
+  ]
+}

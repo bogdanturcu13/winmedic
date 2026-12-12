@@ -1,0 +1,47 @@
+{
+  "id": "privacy.ceip-off",
+  "title": {
+    "en": "Leave the Customer Experience Improvement Program",
+    "es": "Salir del programa para la mejora de la experiencia"
+  },
+  "description": {
+    "en": "Windows stops sending usage statistics for this program.",
+    "es": "Windows deja de enviar estadísticas de uso para este programa."
+  },
+  "module": "privacy",
+  "risk": 1,
+  "recommended": true,
+  "restart": "none",
+  "source": "https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services",
+  "documented": true,
+  "requires": {
+    "minBuild": 10240,
+    "admin": true
+  },
+  "detect": [
+    {
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\SQMClient\\Windows",
+      "name": "CEIPEnable",
+      "equals": 0
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\SQMClient\\Windows",
+      "name": "CEIPEnable",
+      "kind": "dword",
+      "value": 0
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.delete",
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\SQMClient\\Windows",
+      "name": "CEIPEnable"
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "id": "gaming.mouse-acceleration-off",
+  "title": {
+    "en": "Turn off mouse acceleration",
+    "es": "Desactivar la aceleración del ratón"
+  },
+  "description": {
+    "en": "The pointer always moves the same distance; better aim in games.",
+    "es": "El puntero se mueve siempre lo mismo; mejor puntería en juegos."
+  },
+  "module": "gaming",
+  "risk": 1,
+  "recommended": false,
+  "restart": "signout",
+  "source": "https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfow",
+  "documented": true,
+  "requires": {
+    "minBuild": 10240,
+    "admin": false
+  },
+  "detect": [
+    {
+      "hive": "HKCU",
+      "path": "Control Panel\\Mouse",
+      "name": "MouseSpeed",
+      "equals": "0"
+    },
+    {
+      "hive": "HKCU",
+      "path": "Control Panel\\Mouse",
+      "name": "MouseThreshold1",
+      "equals": "0"
+    },
+    {
+      "hive": "HKCU",
+      "path": "Control Panel\\Mouse",
+      "name": "MouseThreshold2",
+      "equals": "0"
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Control Panel\\Mouse",
+      "name": "MouseSpeed",
+      "kind": "string",
+      "value": "0"
+    },
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Control Panel\\Mouse",
+      "name": "MouseThreshold1",
+      "kind": "string",
+      "value": "0"
+    },
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Control Panel\\Mouse",
+      "name": "MouseThreshold2",
+      "kind": "string",
+      "value": "0"
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Control Panel\\Mouse",
+      "name": "MouseSpeed",
+      "kind": "string",
+      "value": "1"
+    },
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Control Panel\\Mouse",
+      "name": "MouseThreshold1",
+      "kind": "string",
+      "value": "6"
+    },
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Control Panel\\Mouse",
+      "name": "MouseThreshold2",
+      "kind": "string",
+      "value": "10"
+    }
+  ]
+}

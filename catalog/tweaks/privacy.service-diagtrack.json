@@ -1,0 +1,42 @@
+{
+  "id": "privacy.service-diagtrack",
+  "title": {
+    "en": "Turn off the telemetry service (DiagTrack)",
+    "es": "Desactivar el servicio de telemetría (DiagTrack)"
+  },
+  "description": {
+    "en": "Stops sending diagnostic data from the next restart.",
+    "es": "Deja de enviar datos de diagnóstico desde el próximo reinicio."
+  },
+  "module": "privacy",
+  "risk": 2,
+  "recommended": false,
+  "restart": "reboot",
+  "source": "https://learn.microsoft.com/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server",
+  "documented": true,
+  "requires": {
+    "minBuild": 10240,
+    "admin": true
+  },
+  "detect": [
+    {
+      "type": "service",
+      "name": "DiagTrack",
+      "equals": 4
+    }
+  ],
+  "apply": [
+    {
+      "type": "service.start",
+      "name": "DiagTrack",
+      "value": 4
+    }
+  ],
+  "defaults": [
+    {
+      "type": "service.start",
+      "name": "DiagTrack",
+      "value": 2
+    }
+  ]
+}

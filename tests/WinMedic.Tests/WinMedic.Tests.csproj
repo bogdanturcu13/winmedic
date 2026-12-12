@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Dependency-free test runner: dotnet run (from this folder).
+    Exit code 0 = all tests passed. Runs on Windows and Linux.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>WinMedic.Tests</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\WinMedic.Core\WinMedic.Core.csproj" />
+    <ProjectReference Include="..\..\src\WinMedic.Presentation\WinMedic.Presentation.csproj" />
+  </ItemGroup>
+</Project>

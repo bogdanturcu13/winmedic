@@ -1,0 +1,47 @@
+{
+  "id": "edge.startup-boost-off",
+  "title": {
+    "en": "Turn off Edge startup boost",
+    "es": "Desactivar el arranque acelerado de Edge"
+  },
+  "description": {
+    "en": "Edge stops loading in the background when Windows starts. Edge then says it is managed by your organization.",
+    "es": "Edge deja de cargarse en segundo plano al iniciar Windows. Edge indicará que lo administra tu organización."
+  },
+  "module": "edge",
+  "risk": 1,
+  "recommended": true,
+  "restart": "none",
+  "source": "https://learn.microsoft.com/deployedge/microsoft-edge-policies",
+  "documented": true,
+  "requires": {
+    "minBuild": 10240,
+    "admin": true
+  },
+  "detect": [
+    {
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Edge",
+      "name": "StartupBoostEnabled",
+      "equals": 0
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Edge",
+      "name": "StartupBoostEnabled",
+      "kind": "dword",
+      "value": 0
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.delete",
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Edge",
+      "name": "StartupBoostEnabled"
+    }
+  ]
+}

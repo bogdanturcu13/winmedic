@@ -1,0 +1,47 @@
+{
+  "id": "explorer.spotlight-icon-off",
+  "title": {
+    "en": "Remove «Learn about this picture» from the desktop",
+    "es": "Quitar «Más información sobre esta imagen» del escritorio"
+  },
+  "description": {
+    "en": "Hides the icon Windows Spotlight adds to the desktop.",
+    "es": "Oculta el icono que Windows destacado pone en el escritorio."
+  },
+  "module": "explorer",
+  "risk": 1,
+  "recommended": false,
+  "restart": "explorer",
+  "source": "https://learn.microsoft.com/windows/configuration/windows-spotlight",
+  "documented": false,
+  "requires": {
+    "minBuild": 22621,
+    "admin": false
+  },
+  "detect": [
+    {
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel",
+      "name": "{2cc5ca98-6485-489a-920e-b3e88a6ccce3}",
+      "equals": 1
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel",
+      "name": "{2cc5ca98-6485-489a-920e-b3e88a6ccce3}",
+      "kind": "dword",
+      "value": 1
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.delete",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel",
+      "name": "{2cc5ca98-6485-489a-920e-b3e88a6ccce3}"
+    }
+  ]
+}

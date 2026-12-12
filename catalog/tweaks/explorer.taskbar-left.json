@@ -1,0 +1,49 @@
+{
+  "id": "explorer.taskbar-left",
+  "title": {
+    "en": "Align the taskbar to the left",
+    "es": "Alinear la barra de tareas a la izquierda"
+  },
+  "description": {
+    "en": "Start and the apps move to the left, as in Windows 10.",
+    "es": "Inicio y las apps pasan a la izquierda, como en Windows 10."
+  },
+  "module": "explorer",
+  "risk": 1,
+  "recommended": false,
+  "restart": "explorer",
+  "source": "https://learn.microsoft.com/windows/configuration/taskbar/",
+  "documented": false,
+  "requires": {
+    "minBuild": 22000,
+    "admin": false
+  },
+  "detect": [
+    {
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+      "name": "TaskbarAl",
+      "equals": 0
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+      "name": "TaskbarAl",
+      "kind": "dword",
+      "value": 0
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+      "name": "TaskbarAl",
+      "kind": "dword",
+      "value": 1
+    }
+  ]
+}

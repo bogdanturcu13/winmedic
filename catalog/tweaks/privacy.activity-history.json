@@ -1,0 +1,67 @@
+{
+  "id": "privacy.activity-history",
+  "title": {
+    "en": "Turn off activity history",
+    "es": "Desactivar el historial de actividad"
+  },
+  "description": {
+    "en": "Windows stops recording and uploading the apps and files you use.",
+    "es": "Windows deja de guardar y enviar la lista de apps y archivos que usas."
+  },
+  "module": "privacy",
+  "risk": 1,
+  "recommended": true,
+  "restart": "none",
+  "source": "https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services",
+  "documented": true,
+  "requires": {
+    "minBuild": 17134,
+    "admin": true
+  },
+  "detect": [
+    {
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Windows\\System",
+      "name": "PublishUserActivities",
+      "equals": 0
+    },
+    {
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Windows\\System",
+      "name": "UploadUserActivities",
+      "equals": 0
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Windows\\System",
+      "name": "PublishUserActivities",
+      "kind": "dword",
+      "value": 0
+    },
+    {
+      "type": "registry.set",
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Windows\\System",
+      "name": "UploadUserActivities",
+      "kind": "dword",
+      "value": 0
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.delete",
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Windows\\System",
+      "name": "PublishUserActivities"
+    },
+    {
+      "type": "registry.delete",
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Windows\\System",
+      "name": "UploadUserActivities"
+    }
+  ]
+}

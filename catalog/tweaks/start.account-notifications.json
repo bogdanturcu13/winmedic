@@ -1,0 +1,49 @@
+{
+  "id": "start.account-notifications",
+  "title": {
+    "en": "Remove Microsoft account notices in Start",
+    "es": "Quitar avisos de la cuenta de Microsoft en Inicio"
+  },
+  "description": {
+    "en": "Start stops showing reminders about your account and backups.",
+    "es": "Inicio deja de mostrar recordatorios de tu cuenta y copias de seguridad."
+  },
+  "module": "start",
+  "risk": 1,
+  "recommended": true,
+  "restart": "explorer",
+  "source": "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-start",
+  "documented": false,
+  "requires": {
+    "minBuild": 22621,
+    "admin": false
+  },
+  "detect": [
+    {
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+      "name": "Start_AccountNotifications",
+      "equals": 0
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+      "name": "Start_AccountNotifications",
+      "kind": "dword",
+      "value": 0
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+      "name": "Start_AccountNotifications",
+      "kind": "dword",
+      "value": 1
+    }
+  ]
+}

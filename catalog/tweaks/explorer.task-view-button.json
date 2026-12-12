@@ -1,0 +1,49 @@
+{
+  "id": "explorer.task-view-button",
+  "title": {
+    "en": "Remove the Task View button",
+    "es": "Quitar el botón Vista de tareas"
+  },
+  "description": {
+    "en": "One icon less on the taskbar. Win+Tab still works.",
+    "es": "Un icono menos en la barra de tareas. Win+Tab sigue funcionando."
+  },
+  "module": "explorer",
+  "risk": 1,
+  "recommended": false,
+  "restart": "explorer",
+  "source": "https://learn.microsoft.com/windows/configuration/taskbar/",
+  "documented": false,
+  "requires": {
+    "minBuild": 10240,
+    "admin": false
+  },
+  "detect": [
+    {
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+      "name": "ShowTaskViewButton",
+      "equals": 0
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+      "name": "ShowTaskViewButton",
+      "kind": "dword",
+      "value": 0
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+      "name": "ShowTaskViewButton",
+      "kind": "dword",
+      "value": 1
+    }
+  ]
+}

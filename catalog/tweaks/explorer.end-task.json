@@ -1,0 +1,47 @@
+{
+  "id": "explorer.end-task",
+  "title": {
+    "en": "Add \"End task\" to the taskbar",
+    "es": "Añadir «Finalizar tarea» a la barra de tareas"
+  },
+  "description": {
+    "en": "Close a frozen app by right-clicking its icon.",
+    "es": "Cierra una app colgada con clic derecho en su icono."
+  },
+  "module": "explorer",
+  "risk": 1,
+  "recommended": false,
+  "restart": "explorer",
+  "source": "https://learn.microsoft.com/windows/configuration/taskbar/",
+  "documented": false,
+  "requires": {
+    "minBuild": 22631,
+    "admin": false
+  },
+  "detect": [
+    {
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings",
+      "name": "TaskbarEndTask",
+      "equals": 1
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings",
+      "name": "TaskbarEndTask",
+      "kind": "dword",
+      "value": 1
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.delete",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings",
+      "name": "TaskbarEndTask"
+    }
+  ]
+}

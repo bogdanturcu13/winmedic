@@ -1,0 +1,47 @@
+{
+  "id": "ai.notepad-off",
+  "title": {
+    "en": "Turn off AI in Notepad",
+    "es": "Desactivar la IA del Bloc de notas"
+  },
+  "description": {
+    "en": "Removes Rewrite, Summarize and the other Copilot features from Notepad.",
+    "es": "Quita Reescribir, Resumir y el resto de funciones de Copilot del Bloc de notas."
+  },
+  "module": "ai",
+  "risk": 1,
+  "recommended": false,
+  "restart": "none",
+  "source": "https://github.com/Raphire/Win11Debloat",
+  "documented": false,
+  "requires": {
+    "minBuild": 22621,
+    "admin": true
+  },
+  "detect": [
+    {
+      "hive": "HKLM",
+      "path": "Software\\Policies\\WindowsNotepad",
+      "name": "DisableAIFeatures",
+      "equals": 1
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKLM",
+      "path": "Software\\Policies\\WindowsNotepad",
+      "name": "DisableAIFeatures",
+      "kind": "dword",
+      "value": 1
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.delete",
+      "hive": "HKLM",
+      "path": "Software\\Policies\\WindowsNotepad",
+      "name": "DisableAIFeatures"
+    }
+  ]
+}

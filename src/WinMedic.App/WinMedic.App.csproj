@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Desktop app (WPF + the built-in Fluent theme of .NET 9+). WPF ships with the .NET SDK
+    on Windows, so this needs no NuGet packages. Windows only.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>WinMedic.App</RootNamespace>
+    <AssemblyName>WinMedic</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Icon of the .exe, the taskbar and Alt+Tab (16-256 px; the small sizes are drawn flat to stay readable) -->
+    <ApplicationIcon>Assets\WinMedic.ico</ApplicationIcon>
+    <!-- XAML-generated code trips some analyzers; keep them visible but not blocking here -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <!-- WPF0001: Application.ThemeMode (Fluent theme) is marked experimental -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\WinMedic.Presentation\WinMedic.Presentation.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets\WinMedic.ico" />
+    <Resource Include="Assets\logo-32.png" />
+    <Resource Include="Assets\logo-128.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="..\..\catalog\**\*.json" LinkBase="catalog" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,27 @@
+{
+  "id": "work",
+  "order": 5,
+  "name": {
+    "en": "Work PC",
+    "es": "PC de trabajo"
+  },
+  "description": {
+    "en": "File extensions visible, File Explorer opens in This PC, End task on the taskbar, no restarts while you work and no suggestions.",
+    "es": "Extensiones de archivo visibles, el Explorador se abre en «Este equipo», «Finalizar tarea» en la barra de tareas, sin reinicios mientras trabajas y sin sugerencias."
+  },
+  "tweaks": [
+    "ai.copilot-button",
+    "edge.first-run-off",
+    "explorer.end-task",
+    "explorer.open-this-pc",
+    "explorer.show-file-extensions",
+    "privacy.feedback-requests",
+    "start.online-tips-off",
+    "start.recommendations",
+    "start.settings-suggestions-off",
+    "start.suggestions-off",
+    "start.tips-notifications",
+    "storage.storage-sense",
+    "update.no-auto-restart"
+  ]
+}

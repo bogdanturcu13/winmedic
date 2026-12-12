@@ -1,0 +1,47 @@
+{
+  "id": "start.online-tips-off",
+  "title": {
+    "en": "No online tips in Settings",
+    "es": "Sin consejos en línea en Configuración"
+  },
+  "description": {
+    "en": "Settings stops downloading tips and help videos.",
+    "es": "Configuración deja de descargar consejos y vídeos de ayuda."
+  },
+  "module": "start",
+  "risk": 1,
+  "recommended": false,
+  "restart": "none",
+  "source": "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-settings",
+  "documented": true,
+  "requires": {
+    "minBuild": 16299,
+    "admin": true
+  },
+  "detect": [
+    {
+      "hive": "HKLM",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+      "name": "AllowOnlineTips",
+      "equals": 0
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKLM",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+      "name": "AllowOnlineTips",
+      "kind": "dword",
+      "value": 0
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.delete",
+      "hive": "HKLM",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+      "name": "AllowOnlineTips"
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write       # create the GitHub release
+  id-token: write       # build provenance attestation
+  attestations: write
+  actions: read         # SignPath reads the unsigned artifact
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Test
+        run: |
+          dotnet build WinMedic.sln -c Release
+          dotnet run --project tests/WinMedic.Tests -c Release --no-build
+          dotnet run --project src/WinMedic.Cli -c Release --no-build -- catalog validate
+
+      - name: Publish desktop app and CLI (win-x64, self-contained)
+        shell: pwsh
+        run: |
+          $version = "${{ github.ref_name }}".TrimStart('v')
+          $common = @('-c', 'Release', '-r', 'win-x64', '--self-contained', 'true', '-p:PublishSingleFile=true',
+                      '-p:IncludeNativeLibrariesForSelfExtract=true', '-p:PublishReadyToRun=true', "-p:Version=$version")
+          dotnet publish src/WinMedic.App @common -o out/WinMedic
+          dotnet publish src/WinMedic.Cli @common -o out/WinMedic
+
+      # Signing through the SignPath Foundation (free for open source). It runs only once the project has been
+      # accepted and these repository settings exist: secret SIGNPATH_API_TOKEN, variables SIGNPATH_ORGANIZATION_ID,
+      # SIGNPATH_PROJECT_SLUG and SIGNPATH_POLICY_SLUG. Until then the release is unsigned, as CODE_SIGNING.md says.
+      - name: Upload unsigned build for signing
+        id: unsigned
+        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned
+          path: out/WinMedic
+
+      - name: Sign with SignPath
+        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: out/WinMedic
+
+      - name: Package and checksum
+        shell: pwsh
+        run: |
+          Compress-Archive -Path out/WinMedic/* -DestinationPath WinMedic-win-x64.zip
+          $hash = (Get-FileHash WinMedic-win-x64.zip -Algorithm SHA256).Hash.ToLower()
+          "$hash  WinMedic-win-x64.zip" | Out-File -Encoding ascii SHA256SUMS.txt
+          Get-Content SHA256SUMS.txt
+
+      - name: Fill in the winget manifest
+        shell: pwsh
+        run: |
+          $version = "${{ github.ref_name }}".TrimStart('v')
+          $hash = (Get-FileHash WinMedic-win-x64.zip -Algorithm SHA256).Hash
+          $url = "https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/WinMedic-win-x64.zip"
+          New-Item -ItemType Directory -Force winget | Out-Null
+          Get-ChildItem packaging/winget/*.yaml | ForEach-Object {
+            (Get-Content $_ -Raw).Replace('{{VERSION}}', $version).Replace('{{URL}}', $url).Replace('{{SHA256}}', $hash).Replace('{{REPOSITORY}}', '${{ github.repository }}') |
+              Set-Content (Join-Path winget $_.Name) -Encoding utf8
+          }
+          Compress-Archive -Path winget/* -DestinationPath winget-manifest.zip
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: WinMedic-win-x64.zip
+
+      - name: Create GitHub release (draft)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create ${{ github.ref_name }} WinMedic-win-x64.zip SHA256SUMS.txt winget-manifest.zip --title "WinMedic ${{ github.ref_name }}" --generate-notes --draft

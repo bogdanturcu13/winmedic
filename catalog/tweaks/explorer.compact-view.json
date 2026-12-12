@@ -1,0 +1,49 @@
+{
+  "id": "explorer.compact-view",
+  "title": {
+    "en": "Compact view in File Explorer",
+    "es": "Vista compacta en el Explorador"
+  },
+  "description": {
+    "en": "Less space between files, as in Windows 10.",
+    "es": "Menos espacio entre archivos, como en Windows 10."
+  },
+  "module": "explorer",
+  "risk": 1,
+  "recommended": false,
+  "restart": "explorer",
+  "source": "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-fileexplorer",
+  "documented": false,
+  "requires": {
+    "minBuild": 22000,
+    "admin": false
+  },
+  "detect": [
+    {
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+      "name": "UseCompactMode",
+      "equals": 1
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+      "name": "UseCompactMode",
+      "kind": "dword",
+      "value": 1
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+      "name": "UseCompactMode",
+      "kind": "dword",
+      "value": 0
+    }
+  ]
+}

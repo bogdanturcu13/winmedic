@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    View models for the desktop app (MVVM). No WPF reference: everything here builds and
+    is tested on any OS. The WPF project only holds XAML and thin platform services.
+  -->
+  <PropertyGroup>
+    <RootNamespace>WinMedic.Presentation</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="WinMedic.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\WinMedic.Core\WinMedic.Core.csproj" />
+    <ProjectReference Include="..\WinMedic.Windows\WinMedic.Windows.csproj" />
+  </ItemGroup>
+</Project>

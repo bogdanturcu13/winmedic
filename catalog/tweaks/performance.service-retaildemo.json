@@ -1,0 +1,42 @@
+{
+  "id": "performance.service-retaildemo",
+  "title": {
+    "en": "Turn off the retail demo service",
+    "es": "Desactivar el servicio de demostración en tienda"
+  },
+  "description": {
+    "en": "Only used by PCs on display in shops.",
+    "es": "Solo lo usan los PC expuestos en tiendas."
+  },
+  "module": "performance",
+  "risk": 2,
+  "recommended": false,
+  "restart": "reboot",
+  "source": "https://learn.microsoft.com/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server",
+  "documented": true,
+  "requires": {
+    "minBuild": 10240,
+    "admin": true
+  },
+  "detect": [
+    {
+      "type": "service",
+      "name": "RetailDemo",
+      "equals": 4
+    }
+  ],
+  "apply": [
+    {
+      "type": "service.start",
+      "name": "RetailDemo",
+      "value": 4
+    }
+  ],
+  "defaults": [
+    {
+      "type": "service.start",
+      "name": "RetailDemo",
+      "value": 3
+    }
+  ]
+}

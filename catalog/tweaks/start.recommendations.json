@@ -1,0 +1,49 @@
+{
+  "id": "start.recommendations",
+  "title": {
+    "en": "Remove tips and app recommendations from Start",
+    "es": "Quitar recomendaciones de trucos y apps en Inicio"
+  },
+  "description": {
+    "en": "The Recommended section shows only your files.",
+    "es": "La sección Recomendado muestra solo tus archivos."
+  },
+  "module": "start",
+  "risk": 1,
+  "recommended": true,
+  "restart": "explorer",
+  "source": "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-start",
+  "documented": false,
+  "requires": {
+    "minBuild": 22621,
+    "admin": false
+  },
+  "detect": [
+    {
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+      "name": "Start_IrisRecommendations",
+      "equals": 0
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+      "name": "Start_IrisRecommendations",
+      "kind": "dword",
+      "value": 0
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+      "name": "Start_IrisRecommendations",
+      "kind": "dword",
+      "value": 1
+    }
+  ]
+}

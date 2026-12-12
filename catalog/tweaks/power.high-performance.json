@@ -1,0 +1,44 @@
+{
+  "id": "power.high-performance",
+  "title": {
+    "en": "High performance power plan",
+    "es": "Plan de energía Alto rendimiento"
+  },
+  "description": {
+    "en": "Steadier performance, more power use and heat. Undo returns to Balanced. May not exist on some laptops.",
+    "es": "Rendimiento más constante, con más consumo y calor. Deshacer vuelve a Equilibrado. Puede no existir en algunos portátiles."
+  },
+  "module": "power",
+  "risk": 2,
+  "recommended": false,
+  "restart": "none",
+  "source": "https://learn.microsoft.com/windows-hardware/design/device-experiences/powercfg-command-line-options",
+  "documented": true,
+  "requires": {
+    "minBuild": 10240,
+    "admin": true
+  },
+  "detect": [
+    {
+      "hive": "HKLM",
+      "path": "SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes",
+      "name": "ActivePowerScheme",
+      "equals": "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c"
+    }
+  ],
+  "apply": [
+    {
+      "type": "run",
+      "command": "powercfg",
+      "args": "/setactive 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c"
+    }
+  ],
+  "undo": "actions",
+  "undoActions": [
+    {
+      "type": "run",
+      "command": "powercfg",
+      "args": "/setactive 381b4222-f694-41f0-9685-ff5bb260df2e"
+    }
+  ]
+}

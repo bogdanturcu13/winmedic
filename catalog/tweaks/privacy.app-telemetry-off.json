@@ -1,0 +1,47 @@
+{
+  "id": "privacy.app-telemetry-off",
+  "title": {
+    "en": "Turn off application telemetry",
+    "es": "Desactivar la telemetría de aplicaciones"
+  },
+  "description": {
+    "en": "Windows stops collecting how apps use its components.",
+    "es": "Windows deja de recopilar cómo usan las apps sus componentes."
+  },
+  "module": "privacy",
+  "risk": 1,
+  "recommended": false,
+  "restart": "none",
+  "source": "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-admx-appcompat",
+  "documented": true,
+  "requires": {
+    "minBuild": 10240,
+    "admin": true
+  },
+  "detect": [
+    {
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Windows\\AppCompat",
+      "name": "AITEnable",
+      "equals": 0
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Windows\\AppCompat",
+      "name": "AITEnable",
+      "kind": "dword",
+      "value": 0
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.delete",
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Windows\\AppCompat",
+      "name": "AITEnable"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "id": "debloat.teams-personal",
+  "title": {
+    "en": "Remove Microsoft Teams (personal)",
+    "es": "Quitar Microsoft Teams (personal)"
+  },
+  "description": {
+    "en": "The free Teams. Teams for work or school is a separate app.",
+    "es": "El Teams gratuito. Teams del trabajo o clase es otra app."
+  },
+  "module": "debloat",
+  "risk": 1,
+  "recommended": false,
+  "restart": "none",
+  "source": "https://learn.microsoft.com/powershell/module/appx/remove-appxpackage",
+  "documented": true,
+  "requires": {
+    "minBuild": 10240,
+    "admin": false
+  },
+  "detect": [
+    {
+      "type": "appx",
+      "name": "MSTeams",
+      "equals": "absent"
+    },
+    {
+      "type": "appx",
+      "name": "MicrosoftTeams",
+      "equals": "absent"
+    }
+  ],
+  "apply": [
+    {
+      "type": "appx.remove",
+      "name": "MSTeams"
+    },
+    {
+      "type": "appx.remove",
+      "name": "MicrosoftTeams"
+    }
+  ],
+  "undo": "store",
+  "storeQuery": "Microsoft Teams"
+}

@@ -1,0 +1,42 @@
+{
+  "id": "performance.service-mapsbroker",
+  "title": {
+    "en": "Turn off the downloaded maps manager",
+    "es": "Desactivar el gestor de mapas descargados"
+  },
+  "description": {
+    "en": "Only the Maps app needs it for offline maps.",
+    "es": "Solo lo necesita la app Mapas para los mapas sin conexión."
+  },
+  "module": "performance",
+  "risk": 2,
+  "recommended": false,
+  "restart": "reboot",
+  "source": "https://learn.microsoft.com/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server",
+  "documented": true,
+  "requires": {
+    "minBuild": 10240,
+    "admin": true
+  },
+  "detect": [
+    {
+      "type": "service",
+      "name": "MapsBroker",
+      "equals": 4
+    }
+  ],
+  "apply": [
+    {
+      "type": "service.start",
+      "name": "MapsBroker",
+      "value": 4
+    }
+  ],
+  "defaults": [
+    {
+      "type": "service.start",
+      "name": "MapsBroker",
+      "value": 2
+    }
+  ]
+}

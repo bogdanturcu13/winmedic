@@ -1,0 +1,47 @@
+{
+  "id": "start.more-pins",
+  "title": {
+    "en": "More pinned apps in Start",
+    "es": "Más apps ancladas en Inicio"
+  },
+  "description": {
+    "en": "Start shows more pinned apps and fewer recommendations.",
+    "es": "Inicio muestra más apps ancladas y menos recomendaciones."
+  },
+  "module": "start",
+  "risk": 1,
+  "recommended": false,
+  "restart": "explorer",
+  "source": "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-start",
+  "documented": false,
+  "requires": {
+    "minBuild": 22621,
+    "admin": false
+  },
+  "detect": [
+    {
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+      "name": "Start_Layout",
+      "equals": 1
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+      "name": "Start_Layout",
+      "kind": "dword",
+      "value": 1
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.delete",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+      "name": "Start_Layout"
+    }
+  ]
+}

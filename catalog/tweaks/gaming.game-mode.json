@@ -1,0 +1,47 @@
+{
+  "id": "gaming.game-mode",
+  "title": {
+    "en": "Turn on Game Mode",
+    "es": "Activar el modo de juego"
+  },
+  "description": {
+    "en": "Windows prioritises the game and pauses update installs while you play.",
+    "es": "Windows prioriza el juego y no instala actualizaciones mientras juegas."
+  },
+  "module": "gaming",
+  "risk": 1,
+  "recommended": true,
+  "restart": "none",
+  "source": "https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services",
+  "documented": false,
+  "requires": {
+    "minBuild": 10240,
+    "admin": false
+  },
+  "detect": [
+    {
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\GameBar",
+      "name": "AutoGameModeEnabled",
+      "equals": 1
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\GameBar",
+      "name": "AutoGameModeEnabled",
+      "kind": "dword",
+      "value": 1
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.delete",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\GameBar",
+      "name": "AutoGameModeEnabled"
+    }
+  ]
+}

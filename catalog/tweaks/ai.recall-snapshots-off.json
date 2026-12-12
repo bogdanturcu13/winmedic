@@ -1,0 +1,47 @@
+{
+  "id": "ai.recall-snapshots-off",
+  "title": {
+    "en": "Turn off Recall snapshots",
+    "es": "Desactivar las capturas de Recall"
+  },
+  "description": {
+    "en": "Windows stops saving snapshots of your screen.",
+    "es": "Windows deja de guardar capturas de tu pantalla."
+  },
+  "module": "ai",
+  "risk": 1,
+  "recommended": true,
+  "restart": "none",
+  "source": "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-windowsai",
+  "documented": true,
+  "requires": {
+    "minBuild": 26100,
+    "admin": false
+  },
+  "detect": [
+    {
+      "hive": "HKCU",
+      "path": "Software\\Policies\\Microsoft\\Windows\\WindowsAI",
+      "name": "DisableAIDataAnalysis",
+      "equals": 1
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Policies\\Microsoft\\Windows\\WindowsAI",
+      "name": "DisableAIDataAnalysis",
+      "kind": "dword",
+      "value": 1
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.delete",
+      "hive": "HKCU",
+      "path": "Software\\Policies\\Microsoft\\Windows\\WindowsAI",
+      "name": "DisableAIDataAnalysis"
+    }
+  ]
+}

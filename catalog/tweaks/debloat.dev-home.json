@@ -1,0 +1,36 @@
+{
+  "id": "debloat.dev-home",
+  "title": {
+    "en": "Remove Dev Home",
+    "es": "Quitar Dev Home"
+  },
+  "description": {
+    "en": "Dashboard for developers.",
+    "es": "Panel para desarrolladores."
+  },
+  "module": "debloat",
+  "risk": 1,
+  "recommended": false,
+  "restart": "none",
+  "source": "https://learn.microsoft.com/powershell/module/appx/remove-appxpackage",
+  "documented": true,
+  "requires": {
+    "minBuild": 10240,
+    "admin": false
+  },
+  "detect": [
+    {
+      "type": "appx",
+      "name": "Microsoft.Windows.DevHome",
+      "equals": "absent"
+    }
+  ],
+  "apply": [
+    {
+      "type": "appx.remove",
+      "name": "Microsoft.Windows.DevHome"
+    }
+  ],
+  "undo": "store",
+  "storeQuery": "Dev Home"
+}

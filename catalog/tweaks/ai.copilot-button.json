@@ -1,0 +1,49 @@
+{
+  "id": "ai.copilot-button",
+  "title": {
+    "en": "Remove the Copilot button from the taskbar",
+    "es": "Quitar el botón de Copilot de la barra de tareas"
+  },
+  "description": {
+    "en": "The taskbar no longer shows the Copilot icon.",
+    "es": "La barra de tareas deja de mostrar el icono de Copilot."
+  },
+  "module": "ai",
+  "risk": 1,
+  "recommended": true,
+  "restart": "explorer",
+  "source": "https://learn.microsoft.com/windows/client-management/manage-windows-copilot",
+  "documented": false,
+  "requires": {
+    "minBuild": 22621,
+    "admin": false
+  },
+  "detect": [
+    {
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+      "name": "ShowCopilotButton",
+      "equals": 0
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+      "name": "ShowCopilotButton",
+      "kind": "dword",
+      "value": 0
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+      "name": "ShowCopilotButton",
+      "kind": "dword",
+      "value": 1
+    }
+  ]
+}

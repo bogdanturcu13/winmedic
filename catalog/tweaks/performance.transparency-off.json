@@ -1,0 +1,49 @@
+{
+  "id": "performance.transparency-off",
+  "title": {
+    "en": "Turn off transparency effects",
+    "es": "Desactivar las transparencias"
+  },
+  "description": {
+    "en": "Menus and the taskbar become solid; a little lighter on the GPU.",
+    "es": "Menús y barra de tareas opacos; algo menos de carga para la gráfica."
+  },
+  "module": "performance",
+  "risk": 1,
+  "recommended": false,
+  "restart": "explorer",
+  "source": "https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfow",
+  "documented": false,
+  "requires": {
+    "minBuild": 10240,
+    "admin": false
+  },
+  "detect": [
+    {
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+      "name": "EnableTransparency",
+      "equals": 0
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+      "name": "EnableTransparency",
+      "kind": "dword",
+      "value": 0
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.set",
+      "hive": "HKCU",
+      "path": "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+      "name": "EnableTransparency",
+      "kind": "dword",
+      "value": 1
+    }
+  ]
+}

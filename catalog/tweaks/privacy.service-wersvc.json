@@ -1,0 +1,42 @@
+{
+  "id": "privacy.service-wersvc",
+  "title": {
+    "en": "Turn off Windows Error Reporting",
+    "es": "Desactivar el informe de errores de Windows"
+  },
+  "description": {
+    "en": "Windows stops sending reports when an app crashes.",
+    "es": "Windows deja de enviar informes cuando una app falla."
+  },
+  "module": "privacy",
+  "risk": 2,
+  "recommended": false,
+  "restart": "reboot",
+  "source": "https://learn.microsoft.com/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server",
+  "documented": true,
+  "requires": {
+    "minBuild": 10240,
+    "admin": true
+  },
+  "detect": [
+    {
+      "type": "service",
+      "name": "WerSvc",
+      "equals": 4
+    }
+  ],
+  "apply": [
+    {
+      "type": "service.start",
+      "name": "WerSvc",
+      "value": 4
+    }
+  ],
+  "defaults": [
+    {
+      "type": "service.start",
+      "name": "WerSvc",
+      "value": 3
+    }
+  ]
+}

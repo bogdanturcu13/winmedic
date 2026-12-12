@@ -1,0 +1,47 @@
+{
+  "id": "update.no-drivers",
+  "title": {
+    "en": "Do not install drivers from Windows Update",
+    "es": "No instalar drivers desde Windows Update"
+  },
+  "description": {
+    "en": "Useful if Windows Update replaces a driver that works. You update drivers yourself.",
+    "es": "Útil si Windows Update cambia un driver que funciona bien. Los drivers los actualizas tú."
+  },
+  "module": "update",
+  "risk": 2,
+  "recommended": false,
+  "restart": "none",
+  "source": "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-update",
+  "documented": true,
+  "requires": {
+    "minBuild": 10240,
+    "admin": true
+  },
+  "detect": [
+    {
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+      "name": "ExcludeWUDriversInQualityUpdate",
+      "equals": 1
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+      "name": "ExcludeWUDriversInQualityUpdate",
+      "kind": "dword",
+      "value": 1
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.delete",
+      "hive": "HKLM",
+      "path": "Software\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+      "name": "ExcludeWUDriversInQualityUpdate"
+    }
+  ]
+}

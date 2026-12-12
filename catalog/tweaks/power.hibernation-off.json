@@ -1,0 +1,44 @@
+{
+  "id": "power.hibernation-off",
+  "title": {
+    "en": "Turn off hibernation",
+    "es": "Desactivar la hibernación"
+  },
+  "description": {
+    "en": "Deletes hiberfil.sys and frees about as much space as your RAM. Also turns off Fast Startup.",
+    "es": "Borra hiberfil.sys y libera tanto espacio como RAM tienes, más o menos. También desactiva el inicio rápido."
+  },
+  "module": "power",
+  "risk": 1,
+  "recommended": false,
+  "restart": "none",
+  "source": "https://learn.microsoft.com/windows-hardware/design/device-experiences/powercfg-command-line-options",
+  "documented": true,
+  "requires": {
+    "minBuild": 10240,
+    "admin": true
+  },
+  "detect": [
+    {
+      "hive": "HKLM",
+      "path": "SYSTEM\\CurrentControlSet\\Control\\Power",
+      "name": "HibernateEnabled",
+      "equals": 0
+    }
+  ],
+  "apply": [
+    {
+      "type": "run",
+      "command": "powercfg",
+      "args": "/hibernate off"
+    }
+  ],
+  "undo": "actions",
+  "undoActions": [
+    {
+      "type": "run",
+      "command": "powercfg",
+      "args": "/hibernate on"
+    }
+  ]
+}
