@@ -30,7 +30,7 @@ public static class CatalogTests
         Assert.None(cleaners, c => c.Deletable && c.Category is CleanerCategory.UserData or CleanerCategory.VirtualDisk or CleanerCategory.System, "unsafe deletable");
     }
 
-    internal static System.Text.Json.JsonElement Json(string raw) => System.Text.Json.JsonDocument.Parse(raw).RootElement.Clone();
+    internal static System.Text.Json.JsonElement Json(string raw) => System.Text.Json.JsonElement.Parse(raw);
 
     public static void ValidatorRejectsUnsafeDefinitions()
     {
