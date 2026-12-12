@@ -36,7 +36,7 @@ public static class RepairCatalog
 {
     /// <summary>Programs a repair may run. All live in System32.</summary>
     public static readonly IReadOnlySet<string> AllowedPrograms =
-        new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "ipconfig", "netsh", "sfc", "dism", "wsreset", "winget", "chkdsk" };
+        new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "ipconfig", "netsh", "sfc", "dism", "wsreset", "winget", "chkdsk", "fsutil" };
 
     public static readonly IReadOnlyList<RepairDefinition> All =
     [
@@ -89,6 +89,9 @@ public static class RepairCatalog
 
         new("disk-check", NeedsAdmin: true, NeedsRestart: false, Minutes: 5,
             [new RunStep("chkdsk", "%SystemDrive% /scan", IgnoreExitCode: true)]),
+
+        new("trim-on", NeedsAdmin: true, NeedsRestart: false, Minutes: 1,
+            [new RunStep("fsutil", "behavior set DisableDeleteNotify 0")]),
     ];
 
     /// <summary>Checks every repair only uses allowed programs and services (a test runs this).</summary>

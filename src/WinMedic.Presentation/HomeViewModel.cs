@@ -77,7 +77,7 @@ public sealed class HomeViewModel : ObservableObject
         _openProfile = openProfile;
         Guard = new HomeRow("", Get("ui.home.guard"), Get("ui.home.review"), new RelayCommand(() => _navigate("tweaks")));
         Space = new HomeRow("", Get("ui.home.space"), Get("ui.home.clean"), new RelayCommand(() => _navigate("cleaners")));
-        Startup = new HomeRow("", Get("ui.home.startup"), Get("ui.home.review"), new RelayCommand(() => _navigate("programs:3")));
+        Startup = new HomeRow("", Get("ui.home.startup"), Get("ui.home.review"), new RelayCommand(() => _navigate("programs:2")));
         // Looking for updates contacts WinGet's servers, so it only happens when the user presses the button.
         Updates = new HomeRow("\uE895", Get("ui.home.updates"), Get("ui.home.check"), new RelayCommand(() => { }));
         Updates.Command = new AsyncRelayCommand(_ => UpdatesActionAsync());

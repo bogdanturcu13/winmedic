@@ -1,4 +1,5 @@
 using System.Reflection;
+using WinMedic.Core.Findings;
 using static WinMedic.Core.Localization.Text;
 
 namespace WinMedic.Presentation;
@@ -97,6 +98,7 @@ public sealed class MainViewModel : ObservableObject
         Settings = new SettingsViewModel(engine, shell);
         About = new AboutViewModel(engine, shell);
         Home = new HomeViewModel(engine, shell, Navigate, Tweaks.UseProfileAsync);
+        Diagnosis.Fixer = FixAsync;
 
         Pages =
         [
@@ -128,6 +130,33 @@ public sealed class MainViewModel : ObservableObject
     {
         Tweaks.Preselect(preselect);
         Navigate("tweaks");
+    }
+
+    /// <summary>Carries out a recommendation of the diagnosis. Returns a message for the diagnosis page, or null.</summary>
+    internal async Task<string?> FixAsync(FixAction fix)
+    {
+        switch (fix.Kind)
+        {
+            case FixKind.Page:
+                Navigate(fix.Target);
+                return null;
+            case FixKind.Tweak:
+                Tweaks.Preselect("+" + fix.Target);
+                Navigate("tweaks");
+                return Get("ui.fix.tweak-ready");
+            case FixKind.Repair:
+                var item = Maintenance.Repairs.FirstOrDefault(r => r.Repair.Id == fix.Target);
+                Navigate("maintenance:0");
+                if (item is not null && Maintenance.RunRepairCommand.CanExecute(item) &&
+                    _shell.Confirm(item.Title, Get("ui.fix.repair-confirm", item.Description, item.Repair.Minutes), Get("fix." + fix.Label)))
+                {
+                    await Maintenance.RunRepairCommand.ExecuteAsync(item).ConfigureAwait(true);
+                }
+
+                return null;
+            default:
+                return null;
+        }
     }
 
     /// <summary>Goes to a page by key; "programs:1" also picks a tab.</summary>

@@ -32,6 +32,131 @@
         </Expander>
 
         <TabControl SelectedIndex="{Binding Tab, Mode=TwoWay}" Background="Transparent" BorderThickness="0" Padding="0">
+          <!-- Installed -->
+          <TabItem Header="{l:T ui.programs.tab-installed}">
+            <StackPanel Margin="0,16,0,0">
+              <!-- After an uninstall: leftovers -->
+              <Border Margin="0,0,0,16" Padding="16,14" CornerRadius="4" Background="{DynamicResource SubtleFillColorSecondaryBrush}"
+                      Visibility="{Binding ShowFindLeftovers, Converter={StaticResource VisibleWhen}}">
+                <StackPanel>
+                  <TextBlock Text="{l:T ui.programs.leftovers-intro}" Style="{StaticResource Body}" />
+                  <Button Content="{l:T ui.programs.find-leftovers}" Command="{Binding FindLeftoversCommand}" HorizontalAlignment="Left" Margin="0,10,0,0" />
+                  <StackPanel Visibility="{Binding HasLeftovers, Converter={StaticResource VisibleWhen}}" Margin="0,12,0,0">
+                    <TextBlock Text="{Binding LeftoversTitle}" Style="{StaticResource RowTitle}" />
+                    <ItemsControl ItemsSource="{Binding Leftovers}" Focusable="False">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                          <DockPanel Margin="0,8,0,0">
+                            <Button DockPanel.Dock="Right" Content="{l:T ui.programs.recycle}" Margin="12,0,0,0"
+                                    Command="{Binding DataContext.RecycleLeftoverCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    CommandParameter="{Binding}" />
+                            <TextBlock Text="{Binding}" FontFamily="{StaticResource CodeFont}" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                          </DockPanel>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Content="{Binding UninstallSelectedText}" Command="{Binding UninstallSelectedCommand}"
+                        Style="{DynamicResource AccentButtonStyle}" MinWidth="140" />
+                <Grid>
+                  <TextBox Text="{Binding InstalledSearch, UpdateSourceTrigger=PropertyChanged}" Padding="10,6" Width="320" HorizontalAlignment="Left"
+                           AutomationProperties.Name="{l:T ui.programs.search-installed}" />
+                  <TextBlock Text="{l:T ui.programs.search-installed}" IsHitTestVisible="False" Margin="12,0,0,0" VerticalAlignment="Center"
+                             Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                             Visibility="{Binding InstalledSearch, Converter={StaticResource VisibleWhen}, ConverterParameter=invert}" />
+                </Grid>
+              </DockPanel>
+              <ItemsControl ItemsSource="{Binding Installed}" Focusable="False" Margin="0,12,0,0">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border Style="{StaticResource Row}" Padding="0,8">
+                      <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding StatusText}" Style="{StaticResource Caption}" VerticalAlignment="Center"
+                                   Foreground="{Binding StatusKind, Converter={StaticResource StatusBrush}}" Margin="16,0,0,0" />
+                        <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" IsEnabled="{Binding CanCheck}"
+                                  AutomationProperties.Name="{Binding Name}" VerticalContentAlignment="Center">
+                          <DockPanel Margin="4,0,0,0">
+                            <l:AppIcon DockPanel.Dock="Left" Icon="{Binding Icon}" Label="{Binding Name}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                            <StackPanel VerticalAlignment="Center">
+                              <TextBlock Text="{Binding Name}" Style="{StaticResource RowTitle}" TextTrimming="CharacterEllipsis" />
+                              <TextBlock Text="{Binding Details}" Style="{StaticResource Secondary}"
+                                         Visibility="{Binding Details, Converter={StaticResource VisibleWhen}}" />
+                            </StackPanel>
+                          </DockPanel>
+                        </CheckBox>
+                      </DockPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </TabItem>
+
+          <!-- Updates -->
+          <TabItem Header="{l:T ui.programs.tab-updates}">
+            <StackPanel Margin="0,16,0,0">
+              <TextBlock Text="{l:T ui.programs.no-winget}" Style="{StaticResource Body}" Margin="0,0,0,12"
+                         Visibility="{Binding WinGetAvailable, Converter={StaticResource VisibleWhen}, ConverterParameter=invert}" />
+              <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                  <Button Content="{l:T ui.programs.check}" Command="{Binding CheckUpgradesCommand}" Margin="0,0,8,0" />
+                  <Button Content="{l:T ui.programs.update-selected}" Command="{Binding UpgradeSelectedCommand}" Style="{DynamicResource AccentButtonStyle}" />
+                </StackPanel>
+                <TextBlock Text="{Binding UpgradesText}" Style="{StaticResource RowTitle}" VerticalAlignment="Center" />
+              </DockPanel>
+              <ItemsControl ItemsSource="{Binding Upgrades}" Focusable="False" Margin="0,12,0,0" IsEnabled="{Binding IsIdle}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border Style="{StaticResource Row}" Padding="0,10">
+                      <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding Versions}" Style="{StaticResource Secondary}" VerticalAlignment="Center" Margin="16,0,0,0" />
+                        <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" AutomationProperties.Name="{Binding Name}" VerticalContentAlignment="Center">
+                          <StackPanel Orientation="Horizontal" Margin="4,0,0,0">
+                            <l:AppIcon Icon="{Binding Icon}" Label="{Binding Name}" Margin="0,0,12,0" />
+                            <TextBlock Text="{Binding Name}" Style="{StaticResource RowTitle}" VerticalAlignment="Center" />
+                          </StackPanel>
+                        </CheckBox>
+                      </DockPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </TabItem>
+
+          <!-- Startup -->
+          <TabItem Header="{l:T ui.programs.tab-startup}">
+            <StackPanel Margin="0,16,0,0">
+              <TextBlock Text="{Binding StartupText}" Style="{StaticResource RowTitle}" />
+              <TextBlock Text="{l:T ui.startup.intro}" Style="{StaticResource Secondary}" MaxWidth="640" HorizontalAlignment="Left" />
+              <ItemsControl ItemsSource="{Binding Startup}" Focusable="False" Margin="0,12,0,0">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border Style="{StaticResource Row}" Padding="0,8" ToolTip="{Binding Tooltip}">
+                      <DockPanel>
+                        <CheckBox DockPanel.Dock="Right" IsChecked="{Binding IsEnabled, Mode=TwoWay}" Content="{l:T ui.startup.on}"
+                                  VerticalAlignment="Center" Margin="16,0,0,0" AutomationProperties.Name="{Binding DisplayName}" />
+                        <l:AppIcon DockPanel.Dock="Left" Icon="{Binding Icon}" Label="{Binding DisplayName}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                        <StackPanel VerticalAlignment="Center">
+                          <TextBlock Text="{Binding DisplayName}" Style="{StaticResource RowTitle}" />
+                          <TextBlock Text="{Binding Advice}" Style="{StaticResource Caption}"
+                                     Foreground="{Binding AdviceKind, Converter={StaticResource StatusBrush}}"
+                                     Visibility="{Binding Advice, Converter={StaticResource VisibleWhen}}" />
+                          <TextBlock Text="{Binding Details}" Style="{StaticResource Caption}"
+                                     Visibility="{Binding Details, Converter={StaticResource VisibleWhen}}" />
+                        </StackPanel>
+                      </DockPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </TabItem>
+
           <!-- Install -->
           <TabItem Header="{l:T ui.programs.tab-install}">
             <StackPanel Margin="0,16,0,0">
@@ -62,11 +187,13 @@
                                 <TextBlock DockPanel.Dock="Right" Text="{Binding StatusText}" Style="{StaticResource Caption}" VerticalAlignment="Center"
                                            Foreground="{DynamicResource SystemFillColorSuccessBrush}" Margin="16,0,0,0" />
                                 <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" IsEnabled="{Binding CanCheck}"
-                                          AutomationProperties.Name="{Binding Name}" VerticalContentAlignment="Top">
-                                  <StackPanel Margin="4,0,0,0">
-                                    <TextBlock Text="{Binding Name}" Style="{StaticResource RowTitle}" />
-                                    <TextBlock Text="{Binding Description}" Style="{StaticResource Secondary}" />
-                                  </StackPanel>
+                                          AutomationProperties.Name="{Binding Name}" VerticalContentAlignment="Center">
+                                  <DockPanel Margin="4,0,0,0">
+                                    <StackPanel VerticalAlignment="Center">
+                                      <TextBlock Text="{Binding Name}" Style="{StaticResource RowTitle}" />
+                                      <TextBlock Text="{Binding Description}" Style="{StaticResource Secondary}" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                  </DockPanel>
                                 </CheckBox>
                               </DockPanel>
                             </Border>
@@ -74,116 +201,6 @@
                         </ItemsControl.ItemTemplate>
                       </ItemsControl>
                     </StackPanel>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-            </StackPanel>
-          </TabItem>
-
-          <!-- Updates -->
-          <TabItem Header="{l:T ui.programs.tab-updates}">
-            <StackPanel Margin="0,16,0,0">
-              <TextBlock Text="{l:T ui.programs.no-winget}" Style="{StaticResource Body}" Margin="0,0,0,12"
-                         Visibility="{Binding WinGetAvailable, Converter={StaticResource VisibleWhen}, ConverterParameter=invert}" />
-              <DockPanel>
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                  <Button Content="{l:T ui.programs.check}" Command="{Binding CheckUpgradesCommand}" Margin="0,0,8,0" />
-                  <Button Content="{l:T ui.programs.update-selected}" Command="{Binding UpgradeSelectedCommand}" Style="{DynamicResource AccentButtonStyle}" />
-                </StackPanel>
-                <TextBlock Text="{Binding UpgradesText}" Style="{StaticResource RowTitle}" VerticalAlignment="Center" />
-              </DockPanel>
-              <ItemsControl ItemsSource="{Binding Upgrades}" Focusable="False" Margin="0,12,0,0" IsEnabled="{Binding IsIdle}">
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate>
-                    <Border Style="{StaticResource Row}" Padding="0,10">
-                      <DockPanel>
-                        <TextBlock DockPanel.Dock="Right" Text="{Binding Versions}" Style="{StaticResource Secondary}" VerticalAlignment="Center" Margin="16,0,0,0" />
-                        <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" Content="{Binding Name}" AutomationProperties.Name="{Binding Name}" />
-                      </DockPanel>
-                    </Border>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-            </StackPanel>
-          </TabItem>
-
-          <!-- Installed -->
-          <TabItem Header="{l:T ui.programs.tab-installed}">
-            <StackPanel Margin="0,16,0,0">
-              <!-- After an uninstall: leftovers -->
-              <Border Margin="0,0,0,16" Padding="16,14" CornerRadius="4" Background="{DynamicResource SubtleFillColorSecondaryBrush}"
-                      Visibility="{Binding ShowFindLeftovers, Converter={StaticResource VisibleWhen}}">
-                <StackPanel>
-                  <TextBlock Text="{l:T ui.programs.leftovers-intro}" Style="{StaticResource Body}" />
-                  <Button Content="{l:T ui.programs.find-leftovers}" Command="{Binding FindLeftoversCommand}" HorizontalAlignment="Left" Margin="0,10,0,0" />
-                  <StackPanel Visibility="{Binding HasLeftovers, Converter={StaticResource VisibleWhen}}" Margin="0,12,0,0">
-                    <TextBlock Text="{Binding LeftoversTitle}" Style="{StaticResource RowTitle}" />
-                    <ItemsControl ItemsSource="{Binding Leftovers}" Focusable="False">
-                      <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                          <DockPanel Margin="0,8,0,0">
-                            <Button DockPanel.Dock="Right" Content="{l:T ui.programs.recycle}" Margin="12,0,0,0"
-                                    Command="{Binding DataContext.RecycleLeftoverCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                    CommandParameter="{Binding}" />
-                            <TextBlock Text="{Binding}" FontFamily="{StaticResource CodeFont}" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center"
-                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                          </DockPanel>
-                        </DataTemplate>
-                      </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                  </StackPanel>
-                </StackPanel>
-              </Border>
-              <Grid>
-                <TextBox Text="{Binding InstalledSearch, UpdateSourceTrigger=PropertyChanged}" Padding="10,6" Width="320" HorizontalAlignment="Left"
-                         AutomationProperties.Name="{l:T ui.programs.search-installed}" />
-                <TextBlock Text="{l:T ui.programs.search-installed}" IsHitTestVisible="False" Margin="12,0,0,0" VerticalAlignment="Center"
-                           Foreground="{DynamicResource TextFillColorTertiaryBrush}"
-                           Visibility="{Binding InstalledSearch, Converter={StaticResource VisibleWhen}, ConverterParameter=invert}" />
-              </Grid>
-              <ItemsControl ItemsSource="{Binding Installed}" Focusable="False" Margin="0,12,0,0" IsEnabled="{Binding IsIdle}">
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate>
-                    <Border Style="{StaticResource Row}" Padding="0,10">
-                      <DockPanel>
-                        <Button DockPanel.Dock="Right" Content="{l:T ui.programs.uninstall}" VerticalAlignment="Center" Margin="16,0,0,0"
-                                Command="{Binding DataContext.UninstallCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                CommandParameter="{Binding}" />
-                        <StackPanel>
-                          <TextBlock Text="{Binding Name}" Style="{StaticResource RowTitle}" />
-                          <TextBlock Text="{Binding Details}" Style="{StaticResource Secondary}" />
-                        </StackPanel>
-                      </DockPanel>
-                    </Border>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-            </StackPanel>
-          </TabItem>
-
-          <!-- Startup -->
-          <TabItem Header="{l:T ui.programs.tab-startup}">
-            <StackPanel Margin="0,16,0,0">
-              <TextBlock Text="{Binding StartupText}" Style="{StaticResource RowTitle}" />
-              <TextBlock Text="{l:T ui.startup.intro}" Style="{StaticResource Secondary}" MaxWidth="640" HorizontalAlignment="Left" />
-              <ItemsControl ItemsSource="{Binding Startup}" Focusable="False" Margin="0,12,0,0">
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate>
-                    <Border Style="{StaticResource Row}" Padding="0,10">
-                      <DockPanel>
-                        <CheckBox DockPanel.Dock="Right" IsChecked="{Binding IsEnabled, Mode=TwoWay}" Content="{l:T ui.startup.on}"
-                                  VerticalAlignment="Center" Margin="16,0,0,0" AutomationProperties.Name="{Binding Name}" />
-                        <StackPanel>
-                          <TextBlock Text="{Binding Name}" Style="{StaticResource RowTitle}" />
-                          <TextBlock Text="{Binding Details}" Style="{StaticResource Secondary}" />
-                          <TextBlock Text="{Binding Advice}" Style="{StaticResource Caption}" Margin="0,2,0,0"
-                                     Foreground="{Binding AdviceKind, Converter={StaticResource StatusBrush}}"
-                                     Visibility="{Binding Advice, Converter={StaticResource VisibleWhen}}" />
-                          <TextBlock Text="{Binding Command}" FontFamily="{StaticResource CodeFont}" FontSize="11" TextTrimming="CharacterEllipsis"
-                                     Foreground="{DynamicResource TextFillColorTertiaryBrush}" Margin="0,2,0,0" ToolTip="{Binding Command}" />
-                        </StackPanel>
-                      </DockPanel>
-                    </Border>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>

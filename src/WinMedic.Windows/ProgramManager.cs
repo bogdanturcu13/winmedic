@@ -170,7 +170,7 @@ public sealed class WindowsProgramManager : IProgramManager
                     $@"{(allUsers ? "HKLM" : "HKCU")}\{name}", display.Trim(),
                     (key.GetValue("Publisher") as string)?.Trim(), (key.GetValue("DisplayVersion") as string)?.Trim(),
                     size, date, key.GetValue("UninstallString") as string, key.GetValue("QuietUninstallString") as string,
-                    key.GetValue("InstallLocation") as string, allUsers));
+                    key.GetValue("InstallLocation") as string, allUsers, key.GetValue("DisplayIcon") as string));
             }
         }
     }

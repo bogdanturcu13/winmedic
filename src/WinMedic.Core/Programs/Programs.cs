@@ -28,7 +28,8 @@ public sealed record InstalledProgram(
     string? UninstallCommand,
     string? QuietUninstallCommand,
     string? InstallLocation,
-    bool AllUsers)
+    bool AllUsers,
+    string? DisplayIcon = null)
 {
     public bool CanUninstall => !string.IsNullOrWhiteSpace(UninstallCommand) || !string.IsNullOrWhiteSpace(QuietUninstallCommand);
 }
@@ -57,6 +58,52 @@ public interface IProgramManager
 
     /// <summary>Moves a leftover folder to the Recycle Bin.</summary>
     void RecycleFolder(string path);
+}
+
+/// <summary>Where a program's icon is: a file and the icon's index inside it.</summary>
+public sealed record IconLocation(string Path, int Index);
+
+public static class AppIcons
+{
+    /// <summary>
+    /// Reads a DisplayIcon value: <c>"C:\a\app.exe",0</c>, <c>C:\a\app.exe,-101</c>, <c>C:\a\app.ico</c>.
+    /// Returns null when it names no file.
+    /// </summary>
+    public static IconLocation? Parse(string? value, Func<string, string>? expand = null)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return null;
+        }
+
+        var v = (expand ?? Environment.ExpandEnvironmentVariables)(value).Trim();
+        var index = 0;
+        var comma = v.LastIndexOf(',');
+        if (comma > 0 && int.TryParse(v[(comma + 1)..].Trim(), System.Globalization.NumberStyles.Integer,
+                System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+        {
+            index = parsed;
+            v = v[..comma];
+        }
+
+        v = v.Trim().Trim('"').Trim();
+        return v.Length == 0 ? null : new IconLocation(v, index);
+    }
+
+    /// <summary>The installed program with the same name, ignoring case and a trailing "…" that WinGet adds to long names.</summary>
+    public static InstalledProgram? MatchByName(IEnumerable<InstalledProgram> installed, string name)
+    {
+        var n = name.Trim().TrimEnd('…').Trim();
+        if (n.Length < 3)
+        {
+            return null;
+        }
+
+        var list = installed as IReadOnlyCollection<InstalledProgram> ?? [.. installed];
+        return list.FirstOrDefault(p => p.Name.Equals(n, StringComparison.OrdinalIgnoreCase))
+               ?? list.FirstOrDefault(p => p.Name.StartsWith(n, StringComparison.OrdinalIgnoreCase))
+               ?? list.FirstOrDefault(p => n.StartsWith(p.Name, StringComparison.OrdinalIgnoreCase) && p.Name.Length >= 4);
+    }
 }
 
 public static class AppCatalog

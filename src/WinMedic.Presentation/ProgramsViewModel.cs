@@ -18,6 +18,9 @@ public sealed class AppItem(AppDefinition app, bool installed) : ObservableObjec
 
     public string Name => App.Name;
 
+    /// <summary>The icon of the installed copy, when there is one; otherwise the view shows the first letter.</summary>
+    public IconLocation? Icon { get; set; }
+
     public string Description => App.Description.ToString();
 
     public bool IsInstalled
@@ -61,13 +64,15 @@ public sealed class AppItem(AppDefinition app, bool installed) : ObservableObjec
 
 public sealed record AppGroup(string Title, IReadOnlyList<AppItem> Items);
 
-public sealed class UpgradeItem(AvailableUpgrade upgrade) : ObservableObject
+public sealed class UpgradeItem(AvailableUpgrade upgrade, IconLocation? icon = null) : ObservableObject
 {
     private bool _isChecked = true;
 
     public AvailableUpgrade Upgrade { get; } = upgrade;
 
     public string Name => Upgrade.Name;
+
+    public IconLocation? Icon { get; } = icon;
 
     public string Versions => $"{Upgrade.Version} → {Upgrade.Available}";
 
@@ -78,17 +83,83 @@ public sealed class UpgradeItem(AvailableUpgrade upgrade) : ObservableObject
     }
 }
 
-public sealed record InstalledItem(InstalledProgram Program)
+public enum UninstallState
 {
+    None,
+    Queued,
+    Running,
+    Done,
+    Failed,
+}
+
+/// <summary>An installed program with a check box for the uninstall queue.</summary>
+public sealed class InstalledItem(InstalledProgram program) : ObservableObject
+{
+    private bool _isChecked;
+    private UninstallState _state;
+
+    public event EventHandler? CheckedChanged;
+
+    public InstalledProgram Program { get; } = program;
+
     public string Name => Program.Name;
 
+    public IconLocation? Icon { get; } = AppIcons.Parse(program.DisplayIcon);
+
+    /// <summary>Version and size only: enough to tell two copies apart.</summary>
     public string Details => string.Join("  ·  ", new[]
     {
-        Program.Publisher,
         Program.Version,
         Program.Bytes > 0 ? Loc.Size(Program.Bytes) : null,
-        Program.InstalledOn?.ToString("d", CultureInfo.CurrentCulture),
     }.Where(s => !string.IsNullOrWhiteSpace(s)));
+
+    public bool CanCheck => Program.CanUninstall && State is UninstallState.None or UninstallState.Failed;
+
+    public bool IsChecked
+    {
+        get => _isChecked;
+        set
+        {
+            if (SetProperty(ref _isChecked, value && CanCheck))
+            {
+                CheckedChanged?.Invoke(this, EventArgs.Empty);
+            }
+        }
+    }
+
+    public UninstallState State
+    {
+        get => _state;
+        internal set
+        {
+            if (SetProperty(ref _state, value))
+            {
+                OnPropertyChanged(nameof(StatusText));
+                OnPropertyChanged(nameof(StatusKind));
+                OnPropertyChanged(nameof(CanCheck));
+                if (!CanCheck)
+                {
+                    IsChecked = false;
+                }
+            }
+        }
+    }
+
+    public string StatusText => State switch
+    {
+        UninstallState.Queued => Get("ui.programs.state-queued"),
+        UninstallState.Running => Get("ui.programs.state-running"),
+        UninstallState.Done => Get("ui.programs.state-done"),
+        UninstallState.Failed => Get("ui.programs.state-failed"),
+        _ => string.Empty,
+    };
+
+    public string StatusKind => State switch
+    {
+        UninstallState.Done => "Ok",
+        UninstallState.Failed => "Warning",
+        _ => "Info",
+    };
 
     public bool Matches(string query) =>
         Program.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
@@ -112,8 +183,15 @@ public sealed class StartupRow : ObservableObject
 
     public string Name => Entry.Name;
 
-    public string Details => string.Join("  ·  ", new[] { Entry.Publisher, Get("startup.location." + Entry.Location.ToString().ToLowerInvariant()) }
-        .Where(s => !string.IsNullOrWhiteSpace(s)));
+    /// <summary>The name without ".lnk" for shortcuts in a Startup folder.</summary>
+    public string DisplayName => Entry.Location is StartupLocation.UserFolder or StartupLocation.CommonFolder
+        ? Path.GetFileNameWithoutExtension(Entry.Name)
+        : Entry.Name;
+
+    public IconLocation? Icon => Entry.FilePath is { Length: > 0 } f ? new IconLocation(f, 0) : null;
+
+    /// <summary>Only the publisher; the file path stays in the tooltip.</summary>
+    public string Details => Entry.Publisher ?? string.Empty;
 
     public string Advice => Entry.Advice switch
     {
@@ -125,6 +203,9 @@ public sealed class StartupRow : ObservableObject
     public string AdviceKind => Entry.Advice == StartupAdvice.Keep ? "Warning" : "Ok";
 
     public string Command => Entry.Command;
+
+    /// <summary>Where the entry is and what it runs, for the tooltip.</summary>
+    public string Tooltip => Get("startup.location." + Entry.Location.ToString().ToLowerInvariant()) + "\n" + Entry.Command;
 
     public bool IsEnabled
     {
@@ -164,7 +245,9 @@ public sealed class ProgramsViewModel : ObservableObject
     private bool _isBusy;
     private bool _upgradesLoaded;
     private int _tab;
-    private InstalledItem? _lastUninstalled;
+    private readonly Queue<InstalledItem> _queue = new();
+    private readonly List<InstalledItem> _uninstalled = [];
+    private Task? _queueTask;
 
     public ProgramsViewModel(IWinMedicEngine engine, IShell shell)
     {
@@ -174,7 +257,8 @@ public sealed class ProgramsViewModel : ObservableObject
         InstallCommand = new AsyncRelayCommand(_ => InstallAsync(), () => !_isBusy && WinGetAvailable && _apps.Any(a => a.IsChecked));
         CheckUpgradesCommand = new AsyncRelayCommand(CheckUpgradesAsync, () => !_isBusy && WinGetAvailable);
         UpgradeSelectedCommand = new AsyncRelayCommand(_ => UpgradeAsync(Upgrades.Where(u => u.IsChecked).ToList()), () => !_isBusy && Upgrades.Any(u => u.IsChecked));
-        UninstallCommand = new AsyncRelayCommand<InstalledItem>(UninstallAsync, p => !_isBusy && p.Program.CanUninstall);
+        UninstallCommand = new AsyncRelayCommand<InstalledItem>(i => EnqueueAsync([i]), i => i.CanCheck && (!_isBusy || QueueRunning));
+        UninstallSelectedCommand = new RelayCommand(() => _ = UninstallSelectedAsync(), () => CheckedInstalled > 0 && (!_isBusy || QueueRunning));
         FindLeftoversCommand = new RelayCommand(FindLeftovers);
         RecycleLeftoverCommand = new RelayCommand<string>(RecycleLeftover);
         RefreshStartupCommand = new AsyncRelayCommand(LoadStartupAsync);
@@ -189,7 +273,19 @@ public sealed class ProgramsViewModel : ObservableObject
 
     public AsyncRelayCommand UpgradeSelectedCommand { get; }
 
+    /// <summary>Puts one program in the uninstall queue.</summary>
     public AsyncRelayCommand<InstalledItem> UninstallCommand { get; }
+
+    /// <summary>Puts every checked program in the uninstall queue; works while the queue is running too.</summary>
+    public RelayCommand UninstallSelectedCommand { get; }
+
+    private bool QueueRunning => _queueTask is { IsCompleted: false };
+
+    public int CheckedInstalled => _installed.Count(p => p.IsChecked);
+
+    public string UninstallSelectedText => CheckedInstalled == 0
+        ? Get("ui.programs.uninstall")
+        : Get("ui.programs.uninstall-n", CheckedInstalled);
 
     public RelayCommand FindLeftoversCommand { get; }
 
@@ -199,7 +295,7 @@ public sealed class ProgramsViewModel : ObservableObject
 
     public RelayCommand RestartAsAdminCommand { get; }
 
-    /// <summary>0 install, 1 updates, 2 installed, 3 startup.</summary>
+    /// <summary>0 uninstall, 1 updates, 2 startup, 3 install.</summary>
     public int Tab
     {
         get => _tab;
@@ -297,9 +393,9 @@ public sealed class ProgramsViewModel : ObservableObject
 
     public bool HasLeftovers => Leftovers.Count > 0;
 
-    public string LeftoversTitle => _lastUninstalled is null ? string.Empty : Get("ui.programs.leftovers-title", _lastUninstalled.Name);
+    public string LeftoversTitle => Get("ui.programs.leftovers-title");
 
-    public bool ShowFindLeftovers => _lastUninstalled is not null;
+    public bool ShowFindLeftovers => (_uninstalled.Count > 0 && !QueueRunning) || HasLeftovers;
 
     public int UpgradeCount => Upgrades.Count;
 
@@ -335,15 +431,19 @@ public sealed class ProgramsViewModel : ObservableObject
                 old.CheckedChanged -= OnAppChecked;
             }
 
+            var installedPrograms = await Task.Run(programs.ListInstalled, ct).ConfigureAwait(true);
             _apps = [.. apps.Select(a => new AppItem(a, installedIds.Contains(a.Id)))];
             foreach (var a in _apps)
             {
                 a.CheckedChanged += OnAppChecked;
+                if (a.IsInstalled)
+                {
+                    a.Icon = AppIcons.Parse(AppIcons.MatchByName(installedPrograms, a.Name)?.DisplayIcon);
+                }
             }
 
             RebuildApps();
-            _installed = [.. (await Task.Run(programs.ListInstalled, ct).ConfigureAwait(true)).Select(p => new InstalledItem(p))];
-            RebuildInstalled();
+            SetInstalled(installedPrograms);
             await LoadStartupAsync(ct).ConfigureAwait(true);
         }
         finally
@@ -422,7 +522,8 @@ public sealed class ProgramsViewModel : ObservableObject
         try
         {
             var upgrades = await _engine.Programs.UpgradesAsync(ct).ConfigureAwait(true);
-            DiagnosisViewModel.Replace(Upgrades, upgrades.Select(u => new UpgradeItem(u)));
+            var installed = _installed.Select(i => i.Program).ToList();
+            DiagnosisViewModel.Replace(Upgrades, upgrades.Select(u => new UpgradeItem(u, AppIcons.Parse(AppIcons.MatchByName(installed, u.Name)?.DisplayIcon))));
             foreach (var u in Upgrades)
             {
                 u.PropertyChanged += (_, _) => UpgradeSelectedCommand.RaiseCanExecuteChanged();
@@ -478,59 +579,149 @@ public sealed class ProgramsViewModel : ObservableObject
         ResultText = Summary(ok, failed);
     }
 
-    private async Task UninstallAsync(InstalledItem item)
+    /// <summary>Replaces the installed list, keeping the queue state of programs still listed.</summary>
+    private void SetInstalled(IReadOnlyList<InstalledProgram> programs)
     {
-        if (!_shell.Confirm(Get("ui.programs.uninstall-title"), Get("ui.programs.uninstall-confirm", item.Name), Get("ui.programs.uninstall")))
+        var old = _installed.GroupBy(i => i.Program.Key, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+        foreach (var item in _installed)
+        {
+            item.CheckedChanged -= OnInstalledChecked;
+        }
+
+        _installed = [.. programs.Select(p => old.TryGetValue(p.Key, out var kept) && kept.State != UninstallState.Done ? kept : new InstalledItem(p))];
+        foreach (var item in _installed)
+        {
+            item.CheckedChanged += OnInstalledChecked;
+        }
+
+        RebuildInstalled();
+        OnInstalledChecked(null, EventArgs.Empty);
+    }
+
+    private void OnInstalledChecked(object? sender, EventArgs e)
+    {
+        OnPropertyChanged(nameof(CheckedInstalled));
+        OnPropertyChanged(nameof(UninstallSelectedText));
+        UninstallSelectedCommand.RaiseCanExecuteChanged();
+    }
+
+    /// <summary>Queues the checked programs. Returns when the whole queue has finished.</summary>
+    public Task UninstallSelectedAsync() => EnqueueAsync([.. _installed.Where(p => p.IsChecked)]);
+
+    /// <summary>
+    /// Asks once for the whole group, then runs each program's own uninstaller, one after another. Programs added while the
+    /// queue runs wait their turn.
+    /// </summary>
+    private async Task EnqueueAsync(IReadOnlyList<InstalledItem> items)
+    {
+        items = [.. items.Where(i => i.CanCheck)];
+        if (items.Count == 0)
         {
             return;
         }
 
+        var names = items.Count <= 8
+            ? string.Join("\n", items.Select(i => "•  " + i.Name))
+            : string.Join("\n", items.Take(7).Select(i => "•  " + i.Name)) + "\n" + Get("ui.programs.and-more", items.Count - 7);
+        if (!_shell.Confirm(Get("ui.programs.uninstall-title"), Get("ui.programs.uninstall-confirm", names), Get("ui.programs.uninstall")))
+        {
+            return;
+        }
+
+        foreach (var item in items)
+        {
+            item.State = UninstallState.Queued;
+            _queue.Enqueue(item);
+        }
+
         ResultText = string.Empty;
         Leftovers.Clear();
+        OnPropertyChanged(nameof(HasLeftovers));
+        if (!QueueRunning)
+        {
+            _queueTask = RunQueueAsync();
+        }
+
+        RaiseCommands();
+        await _queueTask!.ConfigureAwait(true);
+    }
+
+    private async Task RunQueueAsync()
+    {
         IsBusy = true;
-        BusyText = Get("ui.programs.uninstalling", item.Name);
+        var ok = 0;
+        var failed = new List<string>();
         try
         {
-            await _engine.Programs.UninstallAsync(item.Program, CancellationToken.None).ConfigureAwait(true);
-            _lastUninstalled = item;
-            ResultText = Get("ui.programs.uninstall-started", item.Name);
-        }
-        catch (Exception ex) when (ex is not OutOfMemoryException)
-        {
-            ResultText = Get("ui.programs.uninstall-failed", item.Name, ex.Message);
+            while (_queue.TryDequeue(out var item))
+            {
+                item.State = UninstallState.Running;
+                BusyText = _queue.Count == 0
+                    ? Get("ui.programs.uninstalling", item.Name)
+                    : Get("ui.programs.uninstalling-queue", item.Name, _queue.Count);
+                try
+                {
+                    var code = await _engine.Programs.UninstallAsync(item.Program, CancellationToken.None).ConfigureAwait(true);
+                    var stillThere = _engine.Programs.ListInstalled().Any(p => p.Key == item.Program.Key);
+
+                    // Many uninstallers hand over to a second process and return at once; only a non-zero code with the program
+                    // still listed counts as a failure.
+                    if (code != 0 && stillThere)
+                    {
+                        item.State = UninstallState.Failed;
+                        failed.Add(item.Name);
+                    }
+                    else
+                    {
+                        item.State = UninstallState.Done;
+                        _uninstalled.Add(item);
+                        ok++;
+                    }
+                }
+                catch (Exception ex) when (ex is not OutOfMemoryException)
+                {
+                    item.State = UninstallState.Failed;
+                    failed.Add($"{item.Name} ({ex.Message})");
+                }
+            }
         }
         finally
         {
             IsBusy = false;
-            OnPropertyChanged(nameof(ShowFindLeftovers));
-            OnPropertyChanged(nameof(HasLeftovers));
         }
+
+        ResultText = failed.Count == 0
+            ? Get("ui.programs.uninstall-done", ok)
+            : Get("ui.programs.uninstall-done-failed", ok, string.Join(", ", failed));
+        OnPropertyChanged(nameof(ShowFindLeftovers));
+        OnPropertyChanged(nameof(HasLeftovers));
     }
 
     /// <summary>
-    /// After the program's own uninstaller has finished. Uninstallers often hand over to a second process and return
-    /// at once, so this is a separate step the user starts.
+    /// After the uninstallers have finished. Uninstallers often hand over to a second process and return at once, so this is
+    /// a separate step the user starts.
     /// </summary>
     private void FindLeftovers()
     {
-        if (_lastUninstalled is null)
+        if (_uninstalled.Count == 0)
         {
             return;
         }
 
         var programs = _engine.Programs;
-        _installed = [.. programs.ListInstalled().Select(p => new InstalledItem(p))];
-        RebuildInstalled();
-        if (_installed.Any(p => p.Program.Key == _lastUninstalled.Program.Key))
-        {
-            ResultText = Get("ui.programs.still-installed", _lastUninstalled.Name);
-            return;
-        }
-
-        DiagnosisViewModel.Replace(Leftovers, programs.FindLeftovers(_lastUninstalled.Program));
-        ResultText = Leftovers.Count == 0 ? Get("ui.programs.no-leftovers", _lastUninstalled.Name) : string.Empty;
+        var listed = programs.ListInstalled();
+        SetInstalled(listed);
+        var keys = listed.Select(p => p.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var still = _uninstalled.Where(u => keys.Contains(u.Program.Key)).ToList();
+        var gone = _uninstalled.Where(u => !keys.Contains(u.Program.Key)).ToList();
+        DiagnosisViewModel.Replace(Leftovers, gone.SelectMany(u => programs.FindLeftovers(u.Program)).Distinct(StringComparer.OrdinalIgnoreCase));
+        _uninstalled.RemoveAll(gone.Contains);
+        ResultText = still.Count > 0
+            ? Get("ui.programs.still-installed", string.Join(", ", still.Select(u => u.Name)))
+            : Leftovers.Count == 0 ? Get("ui.programs.no-leftovers") : string.Empty;
         OnPropertyChanged(nameof(HasLeftovers));
         OnPropertyChanged(nameof(LeftoversTitle));
+        OnPropertyChanged(nameof(ShowFindLeftovers));
     }
 
     private void RecycleLeftover(string path)
@@ -552,6 +743,7 @@ public sealed class ProgramsViewModel : ObservableObject
         }
 
         OnPropertyChanged(nameof(HasLeftovers));
+        OnPropertyChanged(nameof(ShowFindLeftovers));
     }
 
     private async Task LoadStartupAsync(CancellationToken ct)
@@ -604,5 +796,6 @@ public sealed class ProgramsViewModel : ObservableObject
         CheckUpgradesCommand.RaiseCanExecuteChanged();
         UpgradeSelectedCommand.RaiseCanExecuteChanged();
         UninstallCommand.RaiseCanExecuteChanged();
+        UninstallSelectedCommand.RaiseCanExecuteChanged();
     }
 }

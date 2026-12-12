@@ -16,12 +16,14 @@
           <TextBlock Text="{l:T ui.disk.drive}" Style="{StaticResource Caption}" Margin="0,0,0,6" />
           <ComboBox ItemsSource="{Binding Drives}" SelectedItem="{Binding SelectedDrive}" AutomationProperties.Name="{l:T ui.disk.drive}" />
         </StackPanel>
-        <StackPanel Margin="0,0,16,12" Width="140">
-          <TextBlock Text="{l:T ui.disk.depth}" Style="{StaticResource Caption}" Margin="0,0,0,6" />
-          <ComboBox ItemsSource="{Binding Depths}" SelectedItem="{Binding Depth}" AutomationProperties.Name="{l:T ui.disk.depth}" />
-        </StackPanel>
         <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" Margin="0,0,0,12">
-          <Button Content="{l:T ui.disk.start}" Command="{Binding ScanCommand}" Style="{DynamicResource AccentButtonStyle}" MinWidth="120" />
+          <Button Command="{Binding QuickScanCommand}" Style="{DynamicResource AccentButtonStyle}" MinWidth="150"
+                  ToolTip="{l:T ui.disk.quick-tip}">
+            <TextBlock Text="{l:T ui.disk.quick}" />
+          </Button>
+          <Button Command="{Binding FullScanCommand}" MinWidth="150" Margin="8,0,0,0" ToolTip="{l:T ui.disk.full-tip}">
+            <TextBlock Text="{l:T ui.disk.full}" />
+          </Button>
           <Button Content="{l:T ui.common.cancel}" Command="{Binding CancelCommand}" Margin="8,0,0,0"
                   Visibility="{Binding IsRunning, Converter={StaticResource VisibleWhen}}" />
           <Button Content="{l:T ui.disk.export}" Command="{Binding ExportCommand}" Margin="8,0,0,0"

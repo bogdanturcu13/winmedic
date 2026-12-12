@@ -217,9 +217,12 @@ public static class InventoryCollector
         return new PowerInfo(plan, battery is null ? null : battery.Int("BatteryStatus") == 1, battery?.Int("EstimatedChargeRemaining"));
     }
 
+    // Same source as the Startup tab, and only what is switched on: WMI's Win32_StartupCommand also lists entries
+    // that were turned off, so the two counts did not match.
     private static List<StartupItem> CollectStartup() =>
-        [.. Wmi.Query("SELECT Name, Command, Location FROM Win32_StartupCommand")
-            .Select(s => new StartupItem(s.Str("Name") ?? "?", s.Str("Command") ?? string.Empty, s.Str("Location") ?? string.Empty))];
+        [.. new WindowsStartupManager().List()
+            .Where(e => e.Enabled)
+            .Select(e => new StartupItem(e.Name, e.Command, e.Location.ToString()))];
 
     private static List<DriverInfo> CollectDrivers() =>
         [.. Wmi.Query("SELECT DeviceClass, DeviceName, DriverVersion, DriverDate, Manufacturer FROM Win32_PnPSignedDriver " +

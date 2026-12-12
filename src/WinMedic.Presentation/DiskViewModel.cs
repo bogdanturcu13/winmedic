@@ -23,7 +23,13 @@ public sealed class DiskViewModel : ObservableObject
     private readonly Dictionary<string, List<FolderSize>> _children = new(StringComparer.OrdinalIgnoreCase);
     private ScanResult? _scan;
     private string? _selectedDrive;
-    private int _depth = 4;
+    private int _depth = QuickDepth;
+
+    /// <summary>Folder levels measured by the quick analysis.</summary>
+    public const int QuickDepth = 5;
+
+    /// <summary>The full analysis keeps every folder level.</summary>
+    public const int FullDepth = int.MaxValue;
     private string _progressText = string.Empty;
     private string _currentPath = string.Empty;
     private string _summary = string.Empty;
@@ -40,6 +46,13 @@ public sealed class DiskViewModel : ObservableObject
         ScanCommand = new AsyncRelayCommand(ScanAsync, () => SelectedDrive is not null);
         ScanCommand.PropertyChanged += (_, _) => OnPropertyChanged(nameof(IsRunning));
         CancelCommand = new RelayCommand(ScanCommand.Cancel);
+        QuickScanCommand = new RelayCommand(() => Start(QuickDepth), () => ScanCommand.CanExecute(null));
+        FullScanCommand = new RelayCommand(() => Start(FullDepth), () => ScanCommand.CanExecute(null));
+        ScanCommand.CanExecuteChanged += (_, _) =>
+        {
+            QuickScanCommand.RaiseCanExecuteChanged();
+            FullScanCommand.RaiseCanExecuteChanged();
+        };
         UpCommand = new RelayCommand(GoUp, () => CanGoUp);
         OpenCommand = new RelayCommand<FolderItem>(Open, f => f.CanOpen);
         ShowInExplorerCommand = new RelayCommand<FolderItem>(f => _shell.OpenFolder(f.FullPath));
@@ -113,7 +126,17 @@ public sealed class DiskViewModel : ObservableObject
 
     public IReadOnlyList<string> Drives { get; }
 
-    public IReadOnlyList<int> Depths { get; } = [2, 3, 4, 5, 6];
+    /// <summary>Measures the first five folder levels: fast, enough for most drives.</summary>
+    public RelayCommand QuickScanCommand { get; }
+
+    /// <summary>Measures every folder level, so any folder can be opened. Slower.</summary>
+    public RelayCommand FullScanCommand { get; }
+
+    private void Start(int depth)
+    {
+        Depth = depth;
+        ScanCommand.Execute(null);
+    }
 
     public AsyncRelayCommand ScanCommand { get; }
 
@@ -141,7 +164,7 @@ public sealed class DiskViewModel : ObservableObject
         }
     }
 
-    /// <summary>How many folder levels to measure; deeper is slower but allows more drill-down.</summary>
+    /// <summary>How many folder levels the next analysis keeps (quick or full).</summary>
     public int Depth
     {
         get => _depth;

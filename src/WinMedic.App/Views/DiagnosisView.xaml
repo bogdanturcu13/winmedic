@@ -10,7 +10,12 @@
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="22" />
             <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
           </Grid.ColumnDefinitions>
+          <Button Grid.Column="2" Content="{Binding FixLabel}" VerticalAlignment="Center" Margin="16,0,0,0"
+                  Command="{Binding DataContext.FixCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                  CommandParameter="{Binding Fix}"
+                  Visibility="{Binding HasFix, Converter={StaticResource VisibleWhen}}" />
           <Ellipse Width="8" Height="8" Margin="0,6,0,0" VerticalAlignment="Top" HorizontalAlignment="Left"
                    Fill="{Binding Severity, Converter={StaticResource StatusBrush}}" />
           <StackPanel Grid.Column="1">
@@ -82,25 +87,31 @@
         <!-- Ranked actions: a real sequence, so numbered. -->
         <TextBlock Text="{l:T ui.diagnosis.first}" Style="{StaticResource SectionTitle}"
                    Visibility="{Binding Recommendations.Count, Converter={StaticResource VisibleWhen}}" />
+        <Border Margin="0,0,0,8" Padding="14,10" CornerRadius="4" Background="{DynamicResource SubtleFillColorSecondaryBrush}"
+                Visibility="{Binding FixText, Converter={StaticResource VisibleWhen}}">
+          <TextBlock Text="{Binding FixText}" Style="{StaticResource Body}" />
+        </Border>
         <ItemsControl ItemsSource="{Binding Recommendations}" Focusable="False">
           <ItemsControl.ItemTemplate>
             <DataTemplate>
-              <Border Style="{StaticResource Row}">
+              <Border Style="{StaticResource Row}" ToolTip="{Binding MeasureTip}">
                 <Grid>
                   <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="40" />
+                    <ColumnDefinition Width="36" />
                     <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
                   </Grid.ColumnDefinitions>
-                  <TextBlock Text="{Binding Number}" FontSize="20" FontWeight="SemiBold"
+                  <TextBlock Text="{Binding Number}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"
                              Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
-                  <StackPanel Grid.Column="1">
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
                     <TextBlock Text="{Binding Action}" Style="{StaticResource RowTitle}" />
-                    <TextBlock Text="{Binding Facts}" Style="{StaticResource Secondary}" />
-                    <TextBlock Style="{StaticResource Secondary}">
-                      <Run Text="{l:T ui.diagnosis.measure}" />
-                      <Run Text="{Binding Measure, Mode=OneWay}" />
-                    </TextBlock>
+                    <TextBlock Text="{Binding Facts}" Style="{StaticResource Caption}" Margin="0,2,0,0" />
                   </StackPanel>
+                  <Button Grid.Column="2" Content="{Binding FixLabel}" Style="{DynamicResource AccentButtonStyle}"
+                          VerticalAlignment="Center" Margin="16,0,0,0" MinWidth="120"
+                          Command="{Binding DataContext.FixCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                          CommandParameter="{Binding Fix}"
+                          Visibility="{Binding HasFix, Converter={StaticResource VisibleWhen}}" />
                 </Grid>
               </Border>
             </DataTemplate>
@@ -116,8 +127,8 @@
           <ItemsControl ItemsSource="{Binding Passed}" ItemTemplate="{StaticResource FindingRow}" Focusable="False" Margin="0,4,0,0" />
         </Expander>
 
-        <TextBlock Text="{l:T ui.diagnosis.summary}" Style="{StaticResource SectionTitle}" />
-        <ItemsControl ItemsSource="{Binding Summary}" Focusable="False" Grid.IsSharedSizeScope="True">
+        <Expander Header="{l:T ui.diagnosis.summary}" Margin="0,16,0,0" HorizontalAlignment="Stretch">
+        <ItemsControl ItemsSource="{Binding Summary}" Focusable="False" Grid.IsSharedSizeScope="True" Margin="0,4,0,0">
           <ItemsControl.ItemTemplate>
             <DataTemplate>
               <Grid Margin="0,5">
@@ -131,6 +142,7 @@
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
+        </Expander>
       </StackPanel>
     </StackPanel>
     </Grid>

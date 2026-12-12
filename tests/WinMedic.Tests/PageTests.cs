@@ -1,6 +1,7 @@
 using WinMedic.Core.Catalog;
 using WinMedic.Core.Localization;
 using WinMedic.Core.Maintenance;
+using WinMedic.Core.Programs;
 using WinMedic.Core.Storage;
 using WinMedic.Presentation;
 
@@ -75,7 +76,7 @@ internal static class PageTests
         engine.Registry.Keys.Add(@"HKLM\SYSTEM\CurrentControlSet\Services\DiagTrack"); // a service that exists on this PC
         vm.RefreshCommand.ExecuteAsync().GetAwaiter().GetResult();
         vm.UseProfileAsync("privacy").GetAwaiter().GetResult();
-        Assert.Contains("in Advanced", vm.ProfileText);
+        Assert.Contains("advanced", vm.ProfileText);
     }
 
     public static void ProfilesExportAndImport()
@@ -192,7 +193,7 @@ internal static class PageTests
         Assert.Equal("2 of 3 programs start with Windows", vm.StartupText);
 
         var spotify = vm.Startup.Single(s => s.Name == "Spotify");
-        Assert.Contains("only opens the app", spotify.Advice.ToLowerInvariant());
+        Assert.Equal("Can be turned off", spotify.Advice);
         spotify.IsEnabled = false;
         Assert.False(engine.StartupFake.Entries.Single(e => e.Name == "Spotify").Enabled, "written");
         Assert.Equal("1 of 3 programs start with Windows", vm.StartupText);
@@ -320,7 +321,7 @@ internal static class PageTests
         Assert.True(vm.ShowFirstSteps, "first run");
         Assert.Equal("essentials", vm.SelectedProfile?.Profile.Id);
         Assert.Equal("2 open when you sign in", vm.Startup.Detail);
-        Assert.Equal("Press Check to ask WinGet which programs have a new version", vm.Updates.Detail);
+        Assert.Equal("Select «Check» to look for new versions", vm.Updates.Detail);
         Assert.Equal(0, engine.ProgramsFake.Installs.Count);
         Assert.Equal("1 thing to look at", vm.Security.Detail);
         Assert.Equal("You have not applied any setting with WinMedic yet", vm.Guard.Detail);
@@ -425,7 +426,7 @@ internal static class PageTests
 
         engine.Latest = null;
         vm.CheckUpdatesCommand.ExecuteAsync().GetAwaiter().GetResult();
-        Assert.Contains("could not be checked", vm.UpdateText);
+        Assert.Contains("Could not check", vm.UpdateText);
         Assert.True(AboutViewModel.IsNewer("1.10.0", "1.9.2") && !AboutViewModel.IsNewer("1.0.0", "1.0.0") && !AboutViewModel.IsNewer("garbage", "1.0"), "versions");
     }
 
@@ -456,5 +457,135 @@ internal static class PageTests
         {
             File.Delete(file);
         }
+    }
+
+    public static void UninstallQueueRunsEachUninstallerInTurn()
+    {
+        Text.SetLanguage("en");
+        var engine = new FakeEngine();
+        engine.ProgramsFake.Programs.Add(new InstalledProgram(@"HKLM\Bar", "Bar Player", "Bar Ltd", "2.1", 0, null, @"C:\Bar\u.exe", null, null, true,
+            "\"C:\\Bar\\bar.exe\",0"));
+        var shell = new FakeShell { IsAdministrator = true };
+        var vm = new ProgramsViewModel(engine, shell);
+        vm.EnsureLoadedAsync().GetAwaiter().GetResult();
+
+        Assert.Equal("Uninstall", vm.UninstallSelectedText);
+        Assert.False(vm.UninstallSelectedCommand.CanExecute(null), "nothing checked");
+        foreach (var item in vm.Installed)
+        {
+            item.IsChecked = true;
+        }
+
+        Assert.Equal("Uninstall 2", vm.UninstallSelectedText);
+        Assert.Equal(@"C:\Bar\bar.exe", vm.Installed.Single(i => i.Name == "Bar Player").Icon!.Path);
+        vm.UninstallSelectedAsync().GetAwaiter().GetResult();
+
+        var asked = shell.Confirmations.Single();
+        Assert.Contains("Foo Editor", asked);
+        Assert.Contains("Bar Player", asked);
+        Assert.Equal(0, engine.ProgramsFake.Programs.Count);
+        Assert.True(vm.Installed.All(i => i.State == UninstallState.Done && !i.CanCheck), "both done, no longer checkable");
+        Assert.Equal("Done: 2 uninstalled.", vm.ResultText);
+        Assert.True(vm.ShowFindLeftovers, "offers to look for leftovers");
+        vm.FindLeftoversCommand.Execute(null);
+        Assert.Equal(@"C:\Foo", vm.Leftovers.Single());
+        Assert.Equal(0, vm.Installed.Count);
+    }
+
+    public static void IconLocationsAreReadFromDisplayIcon()
+    {
+        Assert.Equal(new IconLocation(@"C:\a\app.exe", 0), AppIcons.Parse("\"C:\\a\\app.exe\",0", s => s));
+        Assert.Equal(new IconLocation(@"C:\a\app.exe", -101), AppIcons.Parse(@"C:\a\app.exe,-101", s => s));
+        Assert.Equal(new IconLocation(@"C:\a\app.ico", 0), AppIcons.Parse(@"C:\a\app.ico", s => s));
+        Assert.True(AppIcons.Parse("  ", s => s) is null, "empty");
+        var programs = new[]
+        {
+            new InstalledProgram("k1", "VLC media player", null, null, 0, null, null, null, null, false, "vlc.exe"),
+            new InstalledProgram("k2", "Git", null, null, 0, null, null, null, null, false, "git.ico"),
+        };
+        Assert.Equal("k1", AppIcons.MatchByName(programs, "VLC media…")!.Key);
+        Assert.Equal("k2", AppIcons.MatchByName(programs, "git")!.Key);
+        Assert.True(AppIcons.MatchByName(programs, "Zed") is null, "no match");
+    }
+
+    public static void DiskOffersQuickAndFullAnalysis()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "wm-depth-" + Guid.NewGuid().ToString("N"));
+        var deep = Path.Combine(root, "a", "b", "c", "d", "e", "f", "g");
+        Directory.CreateDirectory(deep);
+        File.WriteAllBytes(Path.Combine(deep, "x.bin"), new byte[2000]);
+        try
+        {
+            var vm = new DiskViewModel(new FakeEngine(), new FakeShell()) { SelectedDrive = root };
+            vm.QuickScanCommand.Execute(null);
+            Wait(vm);
+            Assert.Equal(DiskViewModel.QuickDepth, vm.Depth);
+            vm.FullScanCommand.Execute(null);
+            Wait(vm);
+            Assert.Equal(DiskViewModel.FullDepth, vm.Depth);
+            Assert.True(vm.HasResult, "measured");
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+
+        static void Wait(DiskViewModel vm)
+        {
+            for (var i = 0; i < 500 && vm.IsRunning; i++)
+            {
+                Thread.Sleep(10);
+            }
+        }
+    }
+
+    public static void DiagnosisRecommendationsCarryOutTheirFix()
+    {
+        Text.SetLanguage("en");
+        var shell = new FakeShell { IsAdministrator = true };
+        var main = new MainViewModel(new FakeEngine(), shell);
+
+        main.Diagnosis.FixAsync(new Core.Findings.FixAction(Core.Findings.FixKind.Page, "programs:2", "startup")).GetAwaiter().GetResult();
+        Assert.Equal("programs", main.Selected.Key);
+        Assert.Equal(2, main.Programs.Tab);
+
+        main.Diagnosis.FixAsync(new Core.Findings.FixAction(Core.Findings.FixKind.Tweak, "power.hibernation-off", "hibernation")).GetAwaiter().GetResult();
+        Assert.Equal("tweaks", main.Selected.Key);
+        Assert.Contains("Apply", main.Diagnosis.FixText);
+
+        main.Diagnosis.FixAsync(new Core.Findings.FixAction(Core.Findings.FixKind.Repair, "trim-on", "trim")).GetAwaiter().GetResult();
+        Assert.Equal("maintenance", main.Selected.Key);
+        Assert.Contains("fsutil", shell.Confirmations[^1]);
+
+        main.Diagnosis.FixAsync(new Core.Findings.FixAction(Core.Findings.FixKind.Settings, "ms-settings:backup", "backup")).GetAwaiter().GetResult();
+        Assert.Equal("ms-settings:backup", shell.Opened[^1]);
+    }
+
+    public static void EveryFindingWithAFixHasALabel()
+    {
+        foreach (var lang in new[] { "en", "es" })
+        {
+            Text.SetLanguage(lang);
+            foreach (var id in new[]
+                     {
+                         "storage.low-space", "storage.disk-unhealthy", "storage.ssd-wear", "storage.trim-off", "storage.hibernation",
+                         "power.saver-plan", "startup.too-many", "devices.errors", "devices.old-drivers", "network.slow-dns",
+                         "network.many-vpns", "meta.not-admin",
+                     })
+            {
+                var fix = Core.Findings.Fixes.For(new Core.Findings.Finding(id, "x", Core.Findings.Severity.Warning,
+                    Core.Findings.Certainty.Confirmed, "t", "d"));
+                Assert.True(fix is not null, id);
+                Assert.True(Text.Get("fix." + fix!.Label) != "fix." + fix.Label, $"{lang}: label of {id}");
+                if (fix.Kind == Core.Findings.FixKind.Repair)
+                {
+                    Assert.True(RepairCatalog.All.Any(r => r.Id == fix.Target), "repair exists: " + fix.Target);
+                }
+            }
+        }
+
+        Assert.True(Core.Findings.Fixes.For(new Core.Findings.Finding("memory.single-channel", "m", Core.Findings.Severity.Warning,
+            Core.Findings.Certainty.Confirmed, "t", "d")) is null, "hardware advice has no button");
+        Text.SetLanguage("en");
     }
 }

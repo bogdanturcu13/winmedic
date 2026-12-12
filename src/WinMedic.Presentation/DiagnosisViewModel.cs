@@ -16,17 +16,29 @@ public enum ScreenState
     Failed,
 }
 
-public sealed record FindingItem(string Title, string Detail, string Severity, bool IsSuspected)
+public sealed record FindingItem(string Title, string Detail, string Severity, bool IsSuspected, FixAction? Fix = null)
 {
     public bool HasDetail => !string.IsNullOrWhiteSpace(Detail);
 
     public string CertaintyText => IsSuspected ? Get("ui.finding.suspected") : string.Empty;
 
-    public static FindingItem From(Finding f) =>
-        new(f.Title, f.Detail, f.Severity.ToString(), f.Certainty == Certainty.Suspected);
+    public bool HasFix => Fix is not null;
+
+    public string FixLabel => Fix is null ? string.Empty : Get("fix." + Fix.Label);
+
+    public static FindingItem From(Finding f, bool withFix = false) =>
+        new(f.Title, f.Detail, f.Severity.ToString(), f.Certainty == Certainty.Suspected, withFix ? Fixes.For(f) : null);
 }
 
-public sealed record RecommendationItem(int Number, string Action, string Facts, string Measure);
+/// <summary>A ranked recommendation, with the button that carries it out when WinMedic can.</summary>
+public sealed record RecommendationItem(int Number, string Action, string Facts, string Measure, FixAction? Fix = null)
+{
+    public bool HasFix => Fix is not null;
+
+    public string FixLabel => Fix is null ? string.Empty : Get("fix." + Fix.Label);
+
+    public string MeasureTip => string.IsNullOrWhiteSpace(Measure) ? string.Empty : Get("ui.diagnosis.measure-tip", Measure);
+}
 
 public sealed record SummaryRow(string Label, string Value);
 
@@ -43,6 +55,7 @@ public sealed class DiagnosisViewModel : ObservableObject
     private string _verdictLevel = "Good";
     private string _error = string.Empty;
     private DiagnosisResult? _result;
+    private string _fixText = string.Empty;
 
     public DiagnosisViewModel(IWinMedicEngine engine, IShell shell)
     {
@@ -52,6 +65,41 @@ public sealed class DiagnosisViewModel : ObservableObject
         AnalyzeCommand.PropertyChanged += (_, _) => OnPropertyChanged(nameof(IsRunning));
         CancelCommand = new RelayCommand(AnalyzeCommand.Cancel);
         SaveReportCommand = new RelayCommand(SaveReport, () => _result is not null);
+        FixCommand = new RelayCommand<FixAction>(f => _ = FixAsync(f));
+    }
+
+    /// <summary>Carries out a recommendation: opens the page, marks the change or starts the repair.</summary>
+    public RelayCommand<FixAction> FixCommand { get; }
+
+    /// <summary>Set by the main window: goes to pages, marks changes and runs repairs.</summary>
+    public Func<FixAction, Task<string?>>? Fixer { get; set; }
+
+    /// <summary>What the last fix did, when it needs saying (a change marked on another page).</summary>
+    public string FixText
+    {
+        get => _fixText;
+        private set => SetProperty(ref _fixText, value);
+    }
+
+    internal async Task FixAsync(FixAction fix)
+    {
+        FixText = string.Empty;
+        switch (fix.Kind)
+        {
+            case FixKind.Settings:
+                _shell.OpenSettings(fix.Target);
+                break;
+            case FixKind.Admin:
+                _shell.RestartAsAdministrator("--page=" + fix.Target);
+                break;
+            default:
+                if (Fixer is not null)
+                {
+                    FixText = await Fixer(fix).ConfigureAwait(true) ?? string.Empty;
+                }
+
+                break;
+        }
     }
 
     public AsyncRelayCommand AnalyzeCommand { get; }
@@ -189,9 +237,14 @@ public sealed class DiagnosisViewModel : ObservableObject
                 Get("impact." + f.Recommendation.Impact.ToString().ToLowerInvariant()),
                 RiskText(f.Recommendation.Risk),
                 f.Recommendation.Reversible ? Get("ui.reversible") : Get("ui.not-reversible")),
-            f.Recommendation.HowToMeasure)));
-        Replace(Problems, problems.Select(FindingItem.From));
-        Replace(Passed, passed.Select(FindingItem.From));
+            f.Recommendation.HowToMeasure,
+            Fixes.For(f))));
+
+        // A problem already in the list above keeps its button there only.
+        var ranked = result.Top.Select(f => f.Id).ToHashSet(StringComparer.Ordinal);
+        Replace(Problems, problems.Select(f => FindingItem.From(f, withFix: !ranked.Contains(f.Id))));
+        Replace(Passed, passed.Select(f => FindingItem.From(f)));
+        FixText = string.Empty;
         Replace(Summary, BuildSummary(result.Inventory));
         OnPropertyChanged(nameof(PassedHeader));
         SaveReportCommand.RaiseCanExecuteChanged();
