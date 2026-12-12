@@ -26,6 +26,8 @@ From [Releases](https://github.com/bogdanturcu13/winmedic/releases/latest):
 
 .NET does not need to be installed. Until releases are signed, Windows may show "Windows protected your PC" the first time: click "More info" and "Run anyway". You can check the file against `SHA256SUMS.txt`.
 
+Code signing: free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org) (application in progress; see the [code signing policy](CODE_SIGNING.md)). WinMedic collects no data: see the [privacy policy](PRIVACY.md).
+
 ## Quick start
 
 Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download) on Windows 10/11.
