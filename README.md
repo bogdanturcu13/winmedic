@@ -17,6 +17,15 @@ Popular debloaters flip dozens of switches. Independent tests in 2026 found that
 3. **Rank recommendations.** The top 5, each with impact, risk, reversibility and how to measure the result.
 4. **Only catalog actions.** Every tweak is a reviewed JSON file with its source, detection, change and undo. No free-form commands, ever.
 
+## Download
+
+From [Releases](https://github.com/bogdanturcu13/winmedic/releases/latest):
+
+- **`WinMedic-Setup-x64.exe`**: the installer. Double-click and it appears in the Start menu; uninstall it from Settings > Apps. It does not ask for administrator rights to install.
+- **`WinMedic-portable-x64.exe`**: the app in a single file, nothing to install.
+
+.NET does not need to be installed. Until releases are signed, Windows may show "Windows protected your PC" the first time: click "More info" and "Run anyway". You can check the file against `SHA256SUMS.txt`.
+
 ## Quick start
 
 Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download) on Windows 10/11.

@@ -32,6 +32,7 @@ jobs:
           $version = "${{ github.ref_name }}".TrimStart('v')
           $common = @('-c', 'Release', '-r', 'win-x64', '--self-contained', 'true', '-p:PublishSingleFile=true',
                       '-p:IncludeNativeLibrariesForSelfExtract=true', '-p:PublishReadyToRun=true', "-p:Version=$version")
+          $common += '-p:EnableCompressionInSingleFile=true'
           dotnet publish src/WinMedic.App @common -o out/WinMedic
           dotnet publish src/WinMedic.Cli @common -o out/WinMedic
 
@@ -58,12 +59,21 @@ jobs:
           wait-for-completion: true
           output-artifact-directory: out/WinMedic
 
-      - name: Package and checksum
+      - name: Installer, portable app and zip
         shell: pwsh
         run: |
+          $version = "${{ github.ref_name }}".TrimStart('v')
+          # Inno Setup 6 builds the installer; installed from Chocolatey if the runner image lacks it.
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          & $iscc "/DAppVersion=$version" packaging/installer/WinMedic.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Move-Item out/WinMedic-Setup-x64.exe WinMedic-Setup-x64.exe
+          # The app carries its catalog inside, so the .exe alone is the portable version.
+          Copy-Item out/WinMedic/WinMedic.exe WinMedic-portable-x64.exe
           Compress-Archive -Path out/WinMedic/* -DestinationPath WinMedic-win-x64.zip
-          $hash = (Get-FileHash WinMedic-win-x64.zip -Algorithm SHA256).Hash.ToLower()
-          "$hash  WinMedic-win-x64.zip" | Out-File -Encoding ascii SHA256SUMS.txt
+          $files = 'WinMedic-Setup-x64.exe', 'WinMedic-portable-x64.exe', 'WinMedic-win-x64.zip'
+          $files | ForEach-Object { "$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLower())  $_" } | Out-File -Encoding ascii SHA256SUMS.txt
           Get-Content SHA256SUMS.txt
 
       - name: Fill in the winget manifest
@@ -82,9 +92,12 @@ jobs:
       - name: Attest build provenance
         uses: actions/attest-build-provenance@v2
         with:
-          subject-path: WinMedic-win-x64.zip
+          subject-path: |
+            WinMedic-Setup-x64.exe
+            WinMedic-portable-x64.exe
+            WinMedic-win-x64.zip
 
       - name: Create GitHub release (draft)
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create ${{ github.ref_name }} WinMedic-win-x64.zip SHA256SUMS.txt winget-manifest.zip --title "WinMedic ${{ github.ref_name }}" --generate-notes --draft
+        run: gh release create ${{ github.ref_name }} WinMedic-Setup-x64.exe WinMedic-portable-x64.exe WinMedic-win-x64.zip SHA256SUMS.txt winget-manifest.zip --title "WinMedic ${{ github.ref_name }}" --generate-notes --draft

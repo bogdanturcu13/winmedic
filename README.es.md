@@ -8,6 +8,15 @@
 
 [English](README.md)
 
+## Descargar
+
+En [Releases](https://github.com/bogdanturcu13/winmedic/releases/latest):
+
+- **`WinMedic-Setup-x64.exe`**: el instalador. Doble clic y aparece en el menú Inicio; se desinstala desde Configuración > Aplicaciones. No pide permisos de administrador para instalarse.
+- **`WinMedic-portable-x64.exe`**: la app en un solo archivo, sin instalar nada.
+
+No hace falta tener .NET instalado. Hasta que las versiones estén firmadas, Windows puede mostrar «Windows protegió su PC» la primera vez: pulsa «Más información» y «Ejecutar de todas formas». Puedes comprobar el archivo con `SHA256SUMS.txt`.
+
 ## Uso rápido
 
 Necesitas el [SDK de .NET 10](https://dotnet.microsoft.com/download) en Windows 10/11.

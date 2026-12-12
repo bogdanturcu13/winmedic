@@ -27,5 +27,7 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="..\..\catalog\**\*.json" LinkBase="catalog" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- The same catalog inside the .exe, so the portable single file works on its own -->
+    <EmbeddedResource Include="..\..\catalog\**\*.json" LogicalName="catalog/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

@@ -19,6 +19,12 @@ public partial class App : Application
 
         DispatcherUnhandledException += OnUnhandledException;
 
+        // The portable .exe carries the catalog inside; it is unpacked once per version.
+        if (CatalogLocator.Find() is null)
+        {
+            CatalogLocator.Fallback = ExtractCatalog();
+        }
+
         var engine = new WinMedicEngine();
         try
         {
@@ -92,6 +98,38 @@ public partial class App : Application
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             // A scheduled run has nobody to tell; the next one tries again.
+        }
+    }
+
+    /// <summary>Writes the embedded catalog to %LocalAppData%\WinMedic\catalog-VERSION and returns that folder.</summary>
+    private static string? ExtractCatalog()
+    {
+        var assembly = typeof(App).Assembly;
+        var version = assembly.GetName().Version?.ToString() ?? "0";
+        var root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "WinMedic", "catalog-" + version);
+        try
+        {
+            foreach (var name in assembly.GetManifestResourceNames().Where(n => n.StartsWith("catalog/", StringComparison.Ordinal)))
+            {
+                // "catalog/tweaks\x.json" (RecursiveDir keeps Windows separators) → root\tweaks\x.json
+                var relative = name["catalog/".Length..].Replace('/', Path.DirectorySeparatorChar).Replace('\\', Path.DirectorySeparatorChar);
+                var target = Path.GetFullPath(Path.Combine(root, relative));
+                if (!target.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                using var input = assembly.GetManifestResourceStream(name)!;
+                using var output = File.Create(target);
+                input.CopyTo(output);
+            }
+
+            return root;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return null;
         }
     }
 
