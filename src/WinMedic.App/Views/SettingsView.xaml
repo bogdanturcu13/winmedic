@@ -42,6 +42,15 @@
         </Border>
 
         <Border Style="{StaticResource Row}">
+          <CheckBox IsChecked="{Binding CheckUpdatesAtStart, Mode=TwoWay}">
+            <StackPanel Margin="4,0,0,0">
+              <TextBlock Text="{l:T ui.settings.check-updates}" Style="{StaticResource RowTitle}" />
+              <TextBlock Text="{l:T ui.settings.check-updates-detail}" Style="{StaticResource Secondary}" />
+            </StackPanel>
+          </CheckBox>
+        </Border>
+
+        <Border Style="{StaticResource Row}">
           <CheckBox IsChecked="{Binding GuardAtSignIn, Mode=TwoWay}">
             <StackPanel Margin="4,0,0,0">
               <TextBlock Text="{l:T ui.settings.guard}" Style="{StaticResource RowTitle}" />

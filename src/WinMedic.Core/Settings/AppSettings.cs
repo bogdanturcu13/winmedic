@@ -20,6 +20,9 @@ public sealed class AppSettings
     /// <summary>Check at sign-in whether Windows undid any setting, and open WinMedic only if it did.</summary>
     public bool GuardAtSignIn { get; set; }
 
+    /// <summary>Ask GitHub for a newer version when WinMedic opens. Nothing about the PC is sent.</summary>
+    public bool CheckUpdatesAtStart { get; set; } = true;
+
     /// <summary>Weekly cleanup of caches and old temporary files.</summary>
     public bool ScheduledCleanup { get; set; }
 

@@ -72,6 +72,17 @@ public sealed class SettingsViewModel : ObservableObject
 
     public string ZoomText => $"{Zoom * 100:0} %";
 
+    /// <summary>Ask GitHub for a newer version when WinMedic opens.</summary>
+    public bool CheckUpdatesAtStart
+    {
+        get => _engine.Settings.Load().CheckUpdatesAtStart;
+        set
+        {
+            Update(s => s.CheckUpdatesAtStart = value);
+            OnPropertyChanged();
+        }
+    }
+
     /// <summary>Check at sign-in whether Windows undid a setting; WinMedic opens only if it did.</summary>
     public bool GuardAtSignIn
     {

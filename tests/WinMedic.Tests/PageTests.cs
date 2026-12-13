@@ -630,4 +630,28 @@ internal static class PageTests
         Assert.False(bin.HasItems, "emptied");
         Assert.Equal("The Recycle Bin is empty", bin.Text);
     }
+
+    public static void UpdatesInstallThemselves()
+    {
+        Text.SetLanguage("en");
+        var hash = new string('a', 64);
+        Assert.Equal(hash, Core.Updates.UpdateFiles.ExpectedHash($"{new string('b', 64)}  WinMedic-portable-x64.exe\n{hash} *WinMedic-Setup-x64.exe\n", "WinMedic-Setup-x64.exe"));
+        Assert.True(Core.Updates.UpdateFiles.ExpectedHash("nothing", "WinMedic-Setup-x64.exe") is null, "missing");
+
+        var engine = new FakeEngine { Latest = new ReleaseInfo("99.0.0", "https://github.com/x/y/releases/tag/v99.0.0", "https://github.com/s.exe", "https://github.com/sums") };
+        var shell = new FakeShell();
+        var about = new AboutViewModel(engine, shell);
+        about.CheckAtStartAsync().GetAwaiter().GetResult();
+        Assert.True(about.HasDownload, "newer version found at start");
+        about.UpdateCommand.ExecuteAsync().GetAwaiter().GetResult();
+        Assert.Equal(@"C:\Temp\setup.exe", shell.Installer);
+
+        engine.CanSelfUpdate = false;
+        var portable = new FakeShell();
+        var about2 = new AboutViewModel(engine, portable);
+        about2.CheckAtStartAsync().GetAwaiter().GetResult();
+        about2.UpdateCommand.ExecuteAsync().GetAwaiter().GetResult();
+        Assert.True(portable.Installer is null, "portable copy opens the page instead");
+        Assert.Contains("releases", portable.Opened[^1]);
+    }
 }

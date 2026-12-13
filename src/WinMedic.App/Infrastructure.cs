@@ -53,6 +53,16 @@ public sealed class ShellService : IShell
         }
     }
 
+    public void RunInstallerAndExit(string installer)
+    {
+        // Silent install over the running copy; the installer starts WinMedic again when it finishes.
+        Process.Start(new ProcessStartInfo(installer, "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS")
+        {
+            UseShellExecute = true,
+        });
+        Application.Current.Shutdown();
+    }
+
     public bool RestartAsAdministrator(string? arguments = null)
     {
         var exe = Environment.ProcessPath;

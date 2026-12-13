@@ -111,7 +111,8 @@
         <RowDefinition Height="*" />
       </Grid.RowDefinitions>
 
-      <Border Grid.Row="0"
+      <StackPanel Grid.Row="0">
+      <Border
               Visibility="{Binding ShowAdminNotice, Converter={StaticResource VisibleWhen}}"
               Background="{DynamicResource SystemFillColorCautionBackgroundBrush}"
               BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="0,0,0,1"
@@ -121,6 +122,19 @@
           <TextBlock Text="{l:T ui.admin.notice}" Style="{StaticResource Body}" VerticalAlignment="Center" />
         </DockPanel>
       </Border>
+      <Border
+              DataContext="{Binding About}"
+              Visibility="{Binding HasDownload, Converter={StaticResource VisibleWhen}}"
+              Background="{DynamicResource SubtleFillColorSecondaryBrush}"
+              BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="0,0,0,1"
+              Padding="44,10">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Content="{l:T ui.update-app.button}" Command="{Binding UpdateCommand}"
+                  Style="{DynamicResource AccentButtonStyle}" Margin="16,0,0,0" />
+          <TextBlock Text="{Binding UpdateText}" Style="{StaticResource Body}" VerticalAlignment="Center" />
+        </DockPanel>
+      </Border>
+      </StackPanel>
 
       <ContentControl Grid.Row="1" Content="{Binding Selected.Page}" Focusable="False" />
     </Grid>

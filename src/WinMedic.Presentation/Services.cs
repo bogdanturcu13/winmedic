@@ -29,6 +29,9 @@ public interface IShell
     /// </summary>
     bool RestartAsAdministrator(string? arguments = null);
 
+    /// <summary>Starts a downloaded WinMedic installer in silent mode and closes the app; the installer opens it again.</summary>
+    void RunInstallerAndExit(string installer);
+
     /// <summary>Restarts File Explorer so taskbar and Explorer settings show up.</summary>
     void RestartExplorer();
 
@@ -112,10 +115,16 @@ public interface IWinMedicEngine
 
     /// <summary>The newest published release of WinMedic, only when the user asks. Null if it cannot be read.</summary>
     Task<ReleaseInfo?> LatestReleaseAsync(string repository, CancellationToken ct);
+
+    /// <summary>True when WinMedic was installed with the installer (not the portable copy), so it can update itself.</summary>
+    bool CanSelfUpdate { get; }
+
+    /// <summary>Downloads a release's installer and checks it against its SHA-256. Returns its path.</summary>
+    Task<string> DownloadUpdateAsync(ReleaseInfo release, CancellationToken ct);
 }
 
 /// <summary>A published release: its version ("1.2.0") and its page.</summary>
-public sealed record ReleaseInfo(string Version, string Url);
+public sealed record ReleaseInfo(string Version, string Url, string? SetupUrl = null, string? SumsUrl = null);
 
 /// <summary>The real engine. Windows-only operations are guarded so the type is safe to construct anywhere.</summary>
 public sealed class WinMedicEngine : IWinMedicEngine
@@ -214,7 +223,48 @@ public sealed class WinMedicEngine : IWinMedicEngine
         var url = doc.RootElement.TryGetProperty("html_url", out var u) ? u.GetString() : null;
         return tag is null || url is null || !url.StartsWith("https://github.com/", StringComparison.Ordinal)
             ? null
-            : new ReleaseInfo(tag.TrimStart('v', 'V'), url);
+            : new ReleaseInfo(tag.TrimStart('v', 'V'), url, Asset(doc.RootElement, Core.Updates.UpdateFiles.Setup),
+                Asset(doc.RootElement, Core.Updates.UpdateFiles.Sums));
+    }
+
+    private static string? Asset(System.Text.Json.JsonElement release, string name) =>
+        release.TryGetProperty("assets", out var assets) && assets.ValueKind == System.Text.Json.JsonValueKind.Array
+            ? assets.EnumerateArray()
+                .Where(a => a.TryGetProperty("name", out var n) && n.GetString() == name)
+                .Select(a => a.TryGetProperty("browser_download_url", out var u) ? u.GetString() : null)
+                .FirstOrDefault(u => u is not null && u.StartsWith("https://github.com/", StringComparison.Ordinal))
+            : null;
+
+    public bool CanSelfUpdate => File.Exists(Path.Combine(AppContext.BaseDirectory, "unins000.exe"));
+
+    public async Task<string> DownloadUpdateAsync(ReleaseInfo release, CancellationToken ct)
+    {
+        if (release.SetupUrl is null || release.SumsUrl is null)
+        {
+            throw new InvalidDataException("This release has no installer.");
+        }
+
+        using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(5) };
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("WinMedic");
+        var sums = await http.GetStringAsync(new Uri(release.SumsUrl), ct).ConfigureAwait(false);
+        var expected = Core.Updates.UpdateFiles.ExpectedHash(sums, Core.Updates.UpdateFiles.Setup)
+                       ?? throw new InvalidDataException("SHA256SUMS.txt does not list the installer.");
+        var folder = Path.Combine(Path.GetTempPath(), "WinMedic-update");
+        Directory.CreateDirectory(folder);
+        var path = Path.Combine(folder, Core.Updates.UpdateFiles.Setup);
+        await using (var source = await http.GetStreamAsync(new Uri(release.SetupUrl), ct).ConfigureAwait(false))
+        await using (var target = File.Create(path))
+        {
+            await source.CopyToAsync(target, ct).ConfigureAwait(false);
+        }
+
+        if (!Core.Updates.UpdateFiles.Matches(path, expected))
+        {
+            File.Delete(path);
+            throw new InvalidDataException("The download does not match its SHA-256; nothing was installed.");
+        }
+
+        return path;
     }
 
     public string? WindowsRelease => OperatingSystem.IsWindows()

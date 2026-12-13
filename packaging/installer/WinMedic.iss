@@ -56,6 +56,8 @@ Name: "{autodesktop}\WinMedic"; Filename: "{app}\WinMedic.exe"; Tasks: desktopic
 
 [Run]
 Filename: "{app}\WinMedic.exe"; Description: "{cm:LaunchProgram,WinMedic}"; Flags: nowait postinstall skipifsilent
+; An update started from inside WinMedic installs silently and opens the app again.
+Filename: "{app}\WinMedic.exe"; Flags: nowait runasoriginaluser; Check: WizardSilent
 
 [UninstallRun]
 ; What WinMedic set up to run on its own: the weekly cleanup task and the sign-in check. Settings you changed in

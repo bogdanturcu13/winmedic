@@ -33,6 +33,10 @@ internal sealed class FakeShell : IShell
 
     public int ExplorerRestarts { get; private set; }
 
+    public string? Installer { get; private set; }
+
+    public void RunInstallerAndExit(string installer) => Installer = installer;
+
     public bool RestartAsAdministrator(string? arguments = null)
     {
         RestartArguments = arguments;
@@ -292,6 +296,10 @@ internal sealed class FakeEngine : IWinMedicEngine
     public ReleaseInfo? Latest { get; set; }
 
     public Task<ReleaseInfo?> LatestReleaseAsync(string repository, CancellationToken ct) => Task.FromResult(Latest);
+
+    public bool CanSelfUpdate { get; set; } = true;
+
+    public Task<string> DownloadUpdateAsync(ReleaseInfo release, CancellationToken ct) => Task.FromResult(@"C:\Temp\setup.exe");
 }
 
 [TestClass]
