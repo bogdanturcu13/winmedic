@@ -41,16 +41,10 @@
       <TextBlock Text="{l:T ui.diagnosis.title}" Style="{StaticResource PageTitle}" />
       <TextBlock Text="{l:T ui.diagnosis.intro}" Style="{StaticResource Lead}" />
 
-      <!-- Options and the main action -->
-      <WrapPanel>
-        <StackPanel Margin="0,0,24,12" Width="240">
-          <TextBlock Text="{l:T ui.diagnosis.plan}" Style="{StaticResource Caption}" Margin="0,0,0,6" />
-          <TextBox Text="{Binding PlanMbps, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{l:T ui.diagnosis.plan}" />
-        </StackPanel>
-        <CheckBox Content="{l:T ui.diagnosis.speedtest}" IsChecked="{Binding IncludeSpeedTest}" VerticalAlignment="Bottom" Margin="0,0,24,16" />
-      </WrapPanel>
-      <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-        <Button Content="{l:T ui.diagnosis.start}" Command="{Binding AnalyzeCommand}" Style="{DynamicResource AccentButtonStyle}" MinWidth="120" />
+      <!-- The quick check runs by itself; these run it again. -->
+      <StackPanel Orientation="Horizontal" Margin="0,0,0,0">
+        <Button Content="{l:T ui.diagnosis.again}" Command="{Binding AnalyzeCommand}" />
+        <Button Content="{l:T ui.diagnosis.full}" Command="{Binding FullAnalyzeCommand}" Margin="8,0,0,0" />
         <Button Content="{l:T ui.common.cancel}" Command="{Binding CancelCommand}" Margin="8,0,0,0"
                 Visibility="{Binding IsRunning, Converter={StaticResource VisibleWhen}}" />
         <Button Content="{l:T ui.diagnosis.save}" Command="{Binding SaveReportCommand}" Margin="8,0,0,0"
@@ -85,8 +79,11 @@
         </Grid>
 
         <!-- Ranked actions: a real sequence, so numbered. -->
-        <TextBlock Text="{l:T ui.diagnosis.first}" Style="{StaticResource SectionTitle}"
-                   Visibility="{Binding Recommendations.Count, Converter={StaticResource VisibleWhen}}" />
+        <DockPanel Visibility="{Binding Recommendations.Count, Converter={StaticResource VisibleWhen}}">
+          <Button DockPanel.Dock="Right" Content="{l:T fix.all}" Command="{Binding FixAllCommand}" Style="{DynamicResource AccentButtonStyle}"
+                  VerticalAlignment="Bottom" Margin="16,0,0,8" Visibility="{Binding HasAutoFixes, Converter={StaticResource VisibleWhen}}" />
+          <TextBlock Text="{l:T ui.diagnosis.first}" Style="{StaticResource SectionTitle}" />
+        </DockPanel>
         <Border Margin="0,0,0,8" Padding="14,10" CornerRadius="4" Background="{DynamicResource SubtleFillColorSecondaryBrush}"
                 Visibility="{Binding FixText, Converter={StaticResource VisibleWhen}}">
           <TextBlock Text="{Binding FixText}" Style="{StaticResource Body}" />
@@ -118,7 +115,9 @@
           </ItemsControl.ItemTemplate>
         </ItemsControl>
 
-        <TextBlock Text="{l:T ui.diagnosis.problems}" Style="{StaticResource SectionTitle}" />
+        <Expander Header="{l:T ui.diagnosis.details}" Margin="0,24,0,0" HorizontalAlignment="Stretch">
+        <StackPanel>
+        <TextBlock Text="{l:T ui.diagnosis.problems}" Style="{StaticResource SectionTitle}" Margin="0,12,0,8" />
         <TextBlock Text="{l:T ui.diagnosis.no-problems}" Style="{StaticResource Secondary}"
                    Visibility="{Binding Problems.Count, Converter={StaticResource VisibleWhen}, ConverterParameter=invert}" />
         <ItemsControl ItemsSource="{Binding Problems}" ItemTemplate="{StaticResource FindingRow}" Focusable="False" />
@@ -142,6 +141,8 @@
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
+        </Expander>
+        </StackPanel>
         </Expander>
       </StackPanel>
     </StackPanel>

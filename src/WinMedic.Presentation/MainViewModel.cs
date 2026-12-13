@@ -99,12 +99,14 @@ public sealed class MainViewModel : ObservableObject
         About = new AboutViewModel(engine, shell);
         Home = new HomeViewModel(engine, shell, Navigate, Tweaks.UseProfileAsync);
         Diagnosis.Fixer = FixAsync;
+        RecycleBin = new RecycleBinViewModel(engine, shell);
+        Games = new GamesViewModel(engine, shell, ApplyProfileHereAsync);
 
         Pages =
         [
-            new NavItem("home", Get("ui.nav.home"), "\uE80F", Home),
             new NavItem("diagnosis", Get("ui.nav.diagnosis"), "\uE9D9", Diagnosis),
             new NavItem("tweaks", Get("ui.nav.tweaks"), "\uEC4A", Tweaks),
+            new NavItem("games", Get("ui.nav.games"), "\uE7FC", Games),
             new NavItem("programs", Get("ui.nav.programs"), "\uE71D", Programs),
             new NavItem("cleaners", Get("ui.nav.cleaners"), "\uE74D", Cleaners),
             new NavItem("disk", Get("ui.nav.disk"), "\uEDA2", Disk),
@@ -118,7 +120,7 @@ public sealed class MainViewModel : ObservableObject
             new NavItem("about", Get("ui.nav.about"), "\uE946", About),
         ];
         _selected = Pages[0];
-        _ = Home.EnsureLoadedAsync();
+        Diagnosis.EnsureStarted();
         RestartAsAdminCommand = new RelayCommand(() => _shell.RestartAsAdministrator("--page=" + _selected.Key));
     }
 
@@ -132,6 +134,38 @@ public sealed class MainViewModel : ObservableObject
         Navigate("tweaks");
     }
 
+    /// <summary>
+    /// Applies a profile without leaving the current page: only its settings, with the same restore point as the
+    /// optimization page. Returns what happened, for the page to show.
+    /// </summary>
+    internal Task<string?> ApplyProfileHereAsync(string profileId) =>
+        ApplyHereAsync(() => Tweaks.UseProfileAsync(profileId), Get("ui.games.settings-title"), Get("ui.games.settings-button"));
+
+    private async Task<string?> ApplyHereAsync(Func<Task> mark, string title, string button)
+    {
+        if (!_shell.IsAdministrator)
+        {
+            _shell.RestartAsAdministrator("--page=" + _selected.Key);
+            return Get("ui.tweaks.need-admin");
+        }
+
+        Tweaks.DiscardCommand.Execute(null);
+        await mark().ConfigureAwait(true);
+        if (!Tweaks.HasPending)
+        {
+            return Get("ui.games.already");
+        }
+
+        if (!_shell.Confirm(title, Get("ui.games.apply-confirm", Tweaks.PendingCount), button))
+        {
+            Tweaks.DiscardCommand.Execute(null);
+            return null;
+        }
+
+        await Tweaks.ApplyCommand.ExecuteAsync().ConfigureAwait(true);
+        return Tweaks.ResultText;
+    }
+
     /// <summary>Carries out a recommendation of the diagnosis. Returns a message for the diagnosis page, or null.</summary>
     internal async Task<string?> FixAsync(FixAction fix)
     {
@@ -141,9 +175,11 @@ public sealed class MainViewModel : ObservableObject
                 Navigate(fix.Target);
                 return null;
             case FixKind.Tweak:
-                Tweaks.Preselect("+" + fix.Target);
-                Navigate("tweaks");
-                return Get("ui.fix.tweak-ready");
+                return await ApplyHereAsync(async () =>
+                {
+                    await Tweaks.EnsureLoadedAsync().ConfigureAwait(true);
+                    Tweaks.Preselect(string.Join(',', fix.Target.Split(',').Select(id => "+" + id)));
+                }, Get("fix." + fix.Label), Get("fix." + fix.Label)).ConfigureAwait(true);
             case FixKind.Repair:
                 var item = Maintenance.Repairs.FirstOrDefault(r => r.Repair.Id == fix.Target);
                 Navigate("maintenance:0");
@@ -188,6 +224,11 @@ public sealed class MainViewModel : ObservableObject
     public DiagnosisViewModel Diagnosis { get; }
 
     public DiskViewModel Disk { get; }
+
+    public GamesViewModel Games { get; }
+
+    /// <summary>Shown on the cleanup and disk pages.</summary>
+    public RecycleBinViewModel RecycleBin { get; }
 
     public CleanersViewModel Cleaners { get; }
 
@@ -239,6 +280,15 @@ public sealed class MainViewModel : ObservableObject
                     break;
                 case ChangesViewModel changes:
                     _ = changes.RefreshCommand.ExecuteAsync();
+
+                    // "Before and after" lives on the changes page.
+                    _ = Home.EnsureLoadedAsync();
+                    break;
+                case CleanersViewModel or DiskViewModel:
+                    _ = RecycleBin.RefreshAsync();
+                    break;
+                case GamesViewModel games:
+                    _ = games.EnsureLoadedAsync();
                     break;
             }
         }

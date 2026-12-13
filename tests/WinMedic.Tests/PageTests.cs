@@ -70,7 +70,7 @@ internal static class PageTests
         Assert.True(vm.Items.Single(i => i.Id == "gaming.game-mode").IsChecked, "checked");
         Assert.True(vm.HasPending, "pending, not applied");
         Assert.Equal(0, engine.RestorePoint.Created);
-        Assert.Contains("of «Gaming» are now checked", vm.ProfileText);
+        Assert.Contains("settings checked", vm.ProfileText);
 
         vm.DiscardCommand.Execute(null);
         engine.Registry.Keys.Add(@"HKLM\SYSTEM\CurrentControlSet\Services\DiagTrack"); // a service that exists on this PC
@@ -397,7 +397,7 @@ internal static class PageTests
     public static void NavigationReachesEveryPageAndTab()
     {
         var main = new MainViewModel(new FakeEngine(), new FakeShell());
-        foreach (var key in new[] { "home", "diagnosis", "tweaks", "programs", "cleaners", "disk", "maintenance", "security", "changes", "settings", "about" })
+        foreach (var key in new[] { "diagnosis", "games", "tweaks", "programs", "cleaners", "disk", "maintenance", "security", "changes", "settings", "about" })
         {
             main.Navigate(key);
             Assert.Equal(key, main.Selected.Key);
@@ -550,8 +550,8 @@ internal static class PageTests
         Assert.Equal(2, main.Programs.Tab);
 
         main.Diagnosis.FixAsync(new Core.Findings.FixAction(Core.Findings.FixKind.Tweak, "power.hibernation-off", "hibernation")).GetAwaiter().GetResult();
-        Assert.Equal("tweaks", main.Selected.Key);
-        Assert.Contains("Apply", main.Diagnosis.FixText);
+        Assert.Equal("programs", main.Selected.Key);
+        Assert.Contains("restore point", shell.Confirmations[^1]);
 
         main.Diagnosis.FixAsync(new Core.Findings.FixAction(Core.Findings.FixKind.Repair, "trim-on", "trim")).GetAwaiter().GetResult();
         Assert.Equal("maintenance", main.Selected.Key);
@@ -587,5 +587,47 @@ internal static class PageTests
         Assert.True(Core.Findings.Fixes.For(new Core.Findings.Finding("memory.single-channel", "m", Core.Findings.Severity.Warning,
             Core.Findings.Certainty.Confirmed, "t", "d")) is null, "hardware advice has no button");
         Text.SetLanguage("en");
+    }
+
+    public static void GamesListAndGraphicsCard()
+    {
+        Text.SetLanguage("en");
+        var engine = new FakeEngine();
+        engine.GamesFake.Found.Add(new Core.Games.GameEntry("Hollow Knight", @"C:\G\hk.exe", "Steam"));
+        var shell = new FakeShell { OpenPath = @"C:\G\mine.exe" };
+        var vm = new GamesViewModel(engine, shell, _ => Task.FromResult<string?>(null));
+        vm.EnsureLoadedAsync().GetAwaiter().GetResult();
+        Assert.Equal("Hollow Knight", vm.Games.Single().Name);
+        vm.Games[0].DedicatedGpu = true;
+        Assert.True(engine.GamesFake.Gpu[@"C:\G\hk.exe"], "written");
+        vm.AddGameCommand.Execute(null);
+        Assert.Equal(2, vm.Games.Count);
+        Assert.True(engine.GamesFake.Gpu[@"C:\G\mine.exe"], "added game goes to dedicated GPU");
+    }
+
+    public static void SteamAndEpicManifestsAreRead()
+    {
+        var libs = Core.Games.GameLibrary.SteamLibraries("\"libraryfolders\"\n{\n \"0\" { \"path\" \"D:\\\\SteamLibrary\" } }");
+        Assert.Equal(@"D:\SteamLibrary", libs.Single());
+        var m = Core.Games.GameLibrary.SteamManifest("\"AppState\" { \"name\" \"Celeste\" \"installdir\" \"Celeste\" }");
+        Assert.Equal("Celeste", m!.Value.Name);
+        Assert.True(Core.Games.GameLibrary.SteamManifest("\"name\" \"Steamworks Common Redistributables\" \"installdir\" \"x\"") is null, "tools skipped");
+        var epic = Core.Games.GameLibrary.EpicManifest("{\"DisplayName\":\"Fortnite\",\"InstallLocation\":\"C:\\\\F\",\"LaunchExecutable\":\"bin/f.exe\"}");
+        Assert.Equal("Fortnite", epic!.Name);
+        Assert.Equal("game.exe", Path.GetFileName(Core.Games.GameLibrary.PickExe(
+            [("UnityCrashHandler64.exe", 900L), ("game.exe", 500L), ("unins000.exe", 2000L)])!));
+    }
+
+    public static void RecycleBinCanBeEmptied()
+    {
+        Text.SetLanguage("en");
+        var engine = new FakeEngine();
+        var shell = new FakeShell();
+        var bin = new RecycleBinViewModel(engine, shell);
+        bin.RefreshAsync().GetAwaiter().GetResult();
+        Assert.True(bin.HasItems, "has items");
+        bin.EmptyCommand.ExecuteAsync().GetAwaiter().GetResult();
+        Assert.False(bin.HasItems, "emptied");
+        Assert.Equal("The Recycle Bin is empty", bin.Text);
     }
 }

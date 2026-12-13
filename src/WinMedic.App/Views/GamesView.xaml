@@ -1,0 +1,62 @@
+<UserControl x:Class="WinMedic.App.Views.GamesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:WinMedic.App">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <Grid Style="{StaticResource Page}">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MaxWidth="880" />
+      </Grid.ColumnDefinitions>
+      <StackPanel>
+        <TextBlock Text="{l:T ui.games.title}" Style="{StaticResource PageTitle}" />
+        <TextBlock Text="{l:T ui.games.intro}" Style="{StaticResource Lead}" />
+
+        <!-- Windows for gaming -->
+        <Border Padding="16,14" CornerRadius="6" Background="{DynamicResource SubtleFillColorSecondaryBrush}">
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Content="{l:T ui.games.settings-button}" Command="{Binding GamingSettingsCommand}"
+                    Style="{DynamicResource AccentButtonStyle}" VerticalAlignment="Center" Margin="16,0,0,0" MinWidth="140" />
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="{l:T ui.games.settings-title}" Style="{StaticResource RowTitle}" />
+              <TextBlock Text="{l:T ui.games.settings-intro}" Style="{StaticResource Secondary}" TextWrapping="Wrap" />
+            </StackPanel>
+          </DockPanel>
+        </Border>
+
+        <!-- Graphics card per game -->
+        <DockPanel Margin="0,28,0,0">
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom">
+            <Button Content="{l:T ui.games.add}" Command="{Binding AddGameCommand}" />
+            <Button Content="{l:T ui.games.all}" Command="{Binding AllDedicatedCommand}" Margin="8,0,0,0" />
+          </StackPanel>
+          <StackPanel>
+            <TextBlock Text="{l:T ui.games.gpu-title}" Style="{StaticResource SectionTitle}" Margin="0" />
+            <TextBlock Text="{l:T ui.games.gpu-intro}" Style="{StaticResource Secondary}" />
+          </StackPanel>
+        </DockPanel>
+        <Border Margin="0,12,0,0" Padding="14,10" CornerRadius="4" Background="{DynamicResource SubtleFillColorSecondaryBrush}"
+                Visibility="{Binding Status, Converter={StaticResource VisibleWhen}}">
+          <TextBlock Text="{Binding Status}" Style="{StaticResource Body}" />
+        </Border>
+        <ProgressBar IsIndeterminate="True" Margin="0,12,0,0" Visibility="{Binding IsLoading, Converter={StaticResource VisibleWhen}}" />
+        <ItemsControl ItemsSource="{Binding Games}" Focusable="False" Margin="0,8,0,0">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border Style="{StaticResource Row}" Padding="0,8">
+                <DockPanel>
+                  <CheckBox DockPanel.Dock="Right" IsChecked="{Binding DedicatedGpu, Mode=TwoWay}" Content="{l:T ui.games.dedicated}"
+                            VerticalAlignment="Center" Margin="16,0,0,0" AutomationProperties.Name="{Binding Name}" />
+                  <l:AppIcon DockPanel.Dock="Left" Icon="{Binding Icon}" Label="{Binding Name}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Name}" Style="{StaticResource RowTitle}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Store}" Style="{StaticResource Caption}" />
+                  </StackPanel>
+                </DockPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </Grid>
+  </ScrollViewer>
+</UserControl>

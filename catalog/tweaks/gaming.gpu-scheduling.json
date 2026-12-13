@@ -1,0 +1,47 @@
+{
+  "id": "gaming.gpu-scheduling",
+  "title": {
+    "en": "Turn on hardware-accelerated GPU scheduling",
+    "es": "Activar la programación de GPU acelerada por hardware"
+  },
+  "description": {
+    "en": "The graphics card manages its own memory, which lowers latency in games. Needs a recent GPU driver.",
+    "es": "La gráfica gestiona su propia memoria y baja la latencia en juegos. Necesita un driver de gráfica reciente."
+  },
+  "module": "gaming",
+  "risk": 1,
+  "recommended": false,
+  "restart": "reboot",
+  "source": "https://devblogs.microsoft.com/directx/hardware-accelerated-gpu-scheduling/",
+  "documented": true,
+  "requires": {
+    "minBuild": 19041,
+    "admin": true
+  },
+  "detect": [
+    {
+      "hive": "HKLM",
+      "path": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers",
+      "name": "HwSchMode",
+      "equals": 2
+    }
+  ],
+  "apply": [
+    {
+      "type": "registry.set",
+      "hive": "HKLM",
+      "path": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers",
+      "name": "HwSchMode",
+      "kind": "dword",
+      "value": 2
+    }
+  ],
+  "defaults": [
+    {
+      "type": "registry.delete",
+      "hive": "HKLM",
+      "path": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers",
+      "name": "HwSchMode"
+    }
+  ]
+}

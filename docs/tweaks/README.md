@@ -54,6 +54,7 @@
 | [Show This PC on the desktop](explorer.this-pc-desktop.md) | explorer | 1 |  |
 | [Turn off background game recording](gaming.background-recording-off.md) | gaming | 1 |  |
 | [Turn on Game Mode](gaming.game-mode.md) | gaming | 1 | yes |
+| [Turn on hardware-accelerated GPU scheduling](gaming.gpu-scheduling.md) | gaming | 1 |  |
 | [Turn off mouse acceleration](gaming.mouse-acceleration-off.md) | gaming | 1 |  |
 | [No Sticky Keys prompt when pressing Shift five times](gaming.sticky-keys-off.md) | gaming | 1 |  |
 | [Turn off window animations](performance.animations-off.md) | performance | 1 |  |

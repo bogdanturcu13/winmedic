@@ -49,7 +49,8 @@ public sealed class DiagnosisViewModel : ObservableObject
     private ScreenState _state = ScreenState.Idle;
     private string _step = string.Empty;
     private string _planMbps = string.Empty;
-    private bool _includeSpeedTest = true;
+    private bool _includeSpeedTest;
+    private bool _started;
     private string _verdict = string.Empty;
     private string _verdictDetail = string.Empty;
     private string _verdictLevel = "Good";
@@ -66,6 +67,67 @@ public sealed class DiagnosisViewModel : ObservableObject
         CancelCommand = new RelayCommand(AnalyzeCommand.Cancel);
         SaveReportCommand = new RelayCommand(SaveReport, () => _result is not null);
         FixCommand = new RelayCommand<FixAction>(f => _ = FixAsync(f));
+        FixAllCommand = new RelayCommand(() => _ = FixAllAsync(), () => AutoFixes.Count > 0 && !IsRunning);
+        FullAnalyzeCommand = new RelayCommand(() =>
+        {
+            // The options are read when the analysis starts, before its first await.
+            IncludeSpeedTest = true;
+            AnalyzeCommand.Execute(null);
+            IncludeSpeedTest = false;
+        }, () => !IsRunning);
+        AnalyzeCommand.PropertyChanged += (_, _) =>
+        {
+            FixAllCommand.RaiseCanExecuteChanged();
+            FullAnalyzeCommand.RaiseCanExecuteChanged();
+        };
+    }
+
+    /// <summary>Changes and repairs WinMedic can make without leaving the page, from every problem found.</summary>
+    public IReadOnlyList<FixAction> AutoFixes { get; private set; } = [];
+
+    public bool HasAutoFixes => AutoFixes.Count > 0;
+
+    /// <summary>Applies every change and runs every repair the analysis recommends, then checks again.</summary>
+    public RelayCommand FixAllCommand { get; }
+
+    /// <summary>The analysis with the download speed test (about 15 seconds more).</summary>
+    public RelayCommand FullAnalyzeCommand { get; }
+
+    /// <summary>The quick analysis runs by itself the first time the page is shown.</summary>
+    public void EnsureStarted()
+    {
+        if (_started)
+        {
+            return;
+        }
+
+        _started = true;
+        if (_result is null && !IsRunning)
+        {
+            AnalyzeCommand.Execute(null);
+        }
+    }
+
+    private async Task FixAllAsync()
+    {
+        var tweaks = AutoFixes.Where(f => f.Kind == FixKind.Tweak).Select(f => f.Target).ToList();
+        var fixes = AutoFixes.Where(f => f.Kind != FixKind.Tweak).ToList();
+        if (tweaks.Count > 0)
+        {
+            fixes.Insert(0, new FixAction(FixKind.Tweak, string.Join(',', tweaks), "all"));
+        }
+
+        var said = new List<string>();
+        foreach (var fix in fixes)
+        {
+            if (Fixer is not null && await Fixer(fix).ConfigureAwait(true) is { Length: > 0 } text)
+            {
+                said.Add(text);
+            }
+        }
+
+        FixText = string.Join(" ", said);
+        await AnalyzeCommand.ExecuteAsync().ConfigureAwait(true);
     }
 
     /// <summary>Carries out a recommendation: opens the page, marks the change or starts the repair.</summary>
@@ -95,7 +157,13 @@ public sealed class DiagnosisViewModel : ObservableObject
             default:
                 if (Fixer is not null)
                 {
-                    FixText = await Fixer(fix).ConfigureAwait(true) ?? string.Empty;
+                    var text = await Fixer(fix).ConfigureAwait(true) ?? string.Empty;
+                    if (fix.Kind is FixKind.Tweak or FixKind.Repair)
+                    {
+                        await AnalyzeCommand.ExecuteAsync().ConfigureAwait(true);
+                    }
+
+                    FixText = text;
                 }
 
                 break;
@@ -244,6 +312,10 @@ public sealed class DiagnosisViewModel : ObservableObject
         var ranked = result.Top.Select(f => f.Id).ToHashSet(StringComparer.Ordinal);
         Replace(Problems, problems.Select(f => FindingItem.From(f, withFix: !ranked.Contains(f.Id))));
         Replace(Passed, passed.Select(f => FindingItem.From(f)));
+        AutoFixes = [.. problems.Select(Fixes.For).OfType<FixAction>().Where(f => f.Kind is FixKind.Tweak or FixKind.Repair).Distinct()];
+        OnPropertyChanged(nameof(AutoFixes));
+        OnPropertyChanged(nameof(HasAutoFixes));
+        FixAllCommand.RaiseCanExecuteChanged();
         FixText = string.Empty;
         Replace(Summary, BuildSummary(result.Inventory));
         OnPropertyChanged(nameof(PassedHeader));

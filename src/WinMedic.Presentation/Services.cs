@@ -85,6 +85,10 @@ public interface IWinMedicEngine
 
     IStartupManager Startup { get; }
 
+    Core.Games.IGameManager Games { get; }
+
+    Core.Games.IRecycleBin RecycleBin { get; }
+
     IRepairRunner Repairs { get; }
 
     IProgramManager Programs { get; }
@@ -168,6 +172,10 @@ public sealed class WinMedicEngine : IWinMedicEngine
     public IScheduler Scheduler => OperatingSystem.IsWindows() ? new WindowsScheduler() : new MemoryScheduler();
 
     public IStartupManager Startup => OperatingSystem.IsWindows() ? new WindowsStartupManager() : throw new PlatformNotSupportedException("Windows only");
+
+    public Core.Games.IGameManager Games => OperatingSystem.IsWindows() ? new WindowsGameManager() : throw new PlatformNotSupportedException("Windows only");
+
+    public Core.Games.IRecycleBin RecycleBin => OperatingSystem.IsWindows() ? new WindowsRecycleBin() : throw new PlatformNotSupportedException("Windows only");
 
     public IRepairRunner Repairs => OperatingSystem.IsWindows() ? new WindowsRepairRunner() : throw new PlatformNotSupportedException("Windows only");
 

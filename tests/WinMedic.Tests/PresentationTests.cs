@@ -61,6 +61,30 @@ internal sealed class FakeShell : IShell
     }
 }
 
+internal sealed class FakeGames : Core.Games.IGameManager
+{
+    public List<Core.Games.GameEntry> Found { get; } = [];
+
+    public Dictionary<string, bool> Gpu { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    public IReadOnlyList<Core.Games.GameEntry> Find() => Found;
+
+    public bool UsesDedicatedGpu(string exe) => Gpu.GetValueOrDefault(exe);
+
+    public void SetDedicatedGpu(string exe, bool on) => Gpu[exe] = on;
+
+    public IReadOnlyList<string> DedicatedGpuPrograms() => [.. Gpu.Where(g => g.Value).Select(g => g.Key)];
+}
+
+internal sealed class FakeRecycleBin : Core.Games.IRecycleBin
+{
+    public long Bytes { get; set; } = 5_000_000;
+
+    public (long Bytes, long Items) Measure() => (Bytes, Bytes > 0 ? 3 : 0);
+
+    public void Empty() => Bytes = 0;
+}
+
 internal sealed class FakeStartup : IStartupManager
 {
     public List<StartupEntry> Entries { get; } =
@@ -228,6 +252,14 @@ internal sealed class FakeEngine : IWinMedicEngine
     public FakeStartup StartupFake { get; } = new();
 
     public IStartupManager Startup => StartupFake;
+
+    public FakeGames GamesFake { get; } = new();
+
+    public Core.Games.IGameManager Games => GamesFake;
+
+    public FakeRecycleBin RecycleBinFake { get; } = new();
+
+    public Core.Games.IRecycleBin RecycleBin => RecycleBinFake;
 
     public FakeRepairs RepairsFake { get; } = new();
 
@@ -559,7 +591,7 @@ public static class PresentationTests
     {
         var main = new MainViewModel(new FakeEngine(), new FakeShell());
         main.Selected = null!;
-        Assert.Equal("home", main.Selected.Key);
+        Assert.Equal("diagnosis", main.Selected.Key);
     }
 
     public static void SizesAreHumanReadable()

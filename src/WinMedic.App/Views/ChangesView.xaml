@@ -18,6 +18,51 @@
             <TextBlock Text="{l:T ui.changes.admin}" Style="{StaticResource Body}" VerticalAlignment="Center" />
           </DockPanel>
         </Border>
+        <StackPanel Margin="0,0,0,24" DataContext="{Binding DataContext.Home, RelativeSource={RelativeSource AncestorType=Window}}">
+          <!-- Before and after -->
+          <DockPanel Margin="0,0,0,0">
+            <Button DockPanel.Dock="Right" Content="{l:T ui.home.measure}" Command="{Binding MeasureCommand}" VerticalAlignment="Bottom" Margin="16,0,0,8" />
+            <TextBlock Text="{l:T ui.home.measure-title}" Style="{StaticResource SectionTitle}" />
+          </DockPanel>
+          <TextBlock Text="{l:T ui.home.measure-intro}" Style="{StaticResource Secondary}" MaxWidth="640" HorizontalAlignment="Left" />
+          <TextBlock Text="{Binding MeasureHint}" Style="{StaticResource Body}" Margin="0,12,0,0"
+                     Visibility="{Binding MeasureHint, Converter={StaticResource VisibleWhen}}" />
+          <StackPanel Margin="0,16,0,0" Visibility="{Binding HasMetrics, Converter={StaticResource VisibleWhen}}">
+            <TextBlock Text="{Binding ComparisonTitle}" Style="{StaticResource Caption}" Margin="0,0,0,8" />
+            <Grid Margin="0,0,0,4">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="120" />
+                <ColumnDefinition Width="120" />
+                <ColumnDefinition Width="120" />
+              </Grid.ColumnDefinitions>
+              <TextBlock Grid.Column="1" Text="{l:T ui.home.before}" Style="{StaticResource Caption}" TextAlignment="Right" />
+              <TextBlock Grid.Column="2" Text="{l:T ui.home.after}" Style="{StaticResource Caption}" TextAlignment="Right" />
+              <TextBlock Grid.Column="3" Text="{l:T ui.home.difference}" Style="{StaticResource Caption}" TextAlignment="Right" />
+            </Grid>
+            <ItemsControl ItemsSource="{Binding Metrics}" Focusable="False">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Style="{StaticResource Row}" Padding="0,10">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="120" />
+                        <ColumnDefinition Width="120" />
+                        <ColumnDefinition Width="120" />
+                      </Grid.ColumnDefinitions>
+                      <TextBlock Text="{Binding Name}" Style="{StaticResource Body}" />
+                      <TextBlock Grid.Column="1" Text="{Binding Before}" Style="{StaticResource Body}" TextAlignment="Right" />
+                      <TextBlock Grid.Column="2" Text="{Binding After}" Style="{StaticResource Body}" TextAlignment="Right" />
+                      <TextBlock Grid.Column="3" Text="{Binding Difference}" Style="{StaticResource Body}" TextAlignment="Right" FontWeight="SemiBold"
+                                 Foreground="{Binding Kind, Converter={StaticResource StatusBrush}}" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </StackPanel>
         <Border Margin="0,0,0,16" Padding="14,12" CornerRadius="4" Background="{DynamicResource SubtleFillColorSecondaryBrush}"
                 Visibility="{Binding ResultText, Converter={StaticResource VisibleWhen}}">
           <TextBlock Text="{Binding ResultText}" Style="{StaticResource Body}" />
