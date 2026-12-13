@@ -97,7 +97,16 @@ jobs:
             WinMedic-portable-x64.exe
             WinMedic-win-x64.zip
 
-      - name: Create GitHub release (draft)
+      - name: Create GitHub release (draft), or add the files to the one already made by hand
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create ${{ github.ref_name }} WinMedic-Setup-x64.exe WinMedic-portable-x64.exe WinMedic-win-x64.zip SHA256SUMS.txt winget-manifest.zip --title "WinMedic ${{ github.ref_name }}" --generate-notes --draft
+        shell: pwsh
+        run: |
+          $files = 'WinMedic-Setup-x64.exe','WinMedic-portable-x64.exe','WinMedic-win-x64.zip','SHA256SUMS.txt','winget-manifest.zip'
+          gh release view ${{ github.ref_name }} *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload ${{ github.ref_name }} @files --clobber
+          } else {
+            gh release create ${{ github.ref_name }} @files --title "WinMedic ${{ github.ref_name }}" --generate-notes --draft
+          }
+          exit $LASTEXITCODE
