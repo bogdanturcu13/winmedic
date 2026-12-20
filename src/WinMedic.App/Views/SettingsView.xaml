@@ -23,47 +23,10 @@
         </Border>
 
         <Border Style="{StaticResource Row}">
-          <DockPanel>
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-              <Button Width="32" Height="32" Padding="0" Command="{Binding ZoomOutCommand}" ToolTip="Ctrl −" AutomationProperties.Name="{l:T ui.settings.zoom-out}">
-                <TextBlock Text="&#xE71F;" Style="{StaticResource Icon}" FontSize="14" />
-              </Button>
-              <TextBlock Text="{Binding ZoomText}" Style="{StaticResource Body}" Width="64" TextAlignment="Center" VerticalAlignment="Center" />
-              <Button Width="32" Height="32" Padding="0" Command="{Binding ZoomInCommand}" ToolTip="Ctrl +" AutomationProperties.Name="{l:T ui.settings.zoom-in}">
-                <TextBlock Text="&#xE8A3;" Style="{StaticResource Icon}" FontSize="14" />
-              </Button>
-              <Button Content="{l:T ui.settings.zoom-reset}" Command="{Binding ZoomResetCommand}" Margin="8,0,0,0" ToolTip="Ctrl 0" />
-            </StackPanel>
-            <StackPanel>
-              <TextBlock Text="{l:T ui.settings.zoom}" Style="{StaticResource RowTitle}" />
-              <TextBlock Text="{l:T ui.settings.zoom-detail}" Style="{StaticResource Secondary}" />
-            </StackPanel>
-          </DockPanel>
-        </Border>
-
-        <Border Style="{StaticResource Row}">
           <CheckBox IsChecked="{Binding CheckUpdatesAtStart, Mode=TwoWay}">
             <StackPanel Margin="4,0,0,0">
               <TextBlock Text="{l:T ui.settings.check-updates}" Style="{StaticResource RowTitle}" />
               <TextBlock Text="{l:T ui.settings.check-updates-detail}" Style="{StaticResource Secondary}" />
-            </StackPanel>
-          </CheckBox>
-        </Border>
-
-        <Border Style="{StaticResource Row}">
-          <CheckBox IsChecked="{Binding GuardAtSignIn, Mode=TwoWay}">
-            <StackPanel Margin="4,0,0,0">
-              <TextBlock Text="{l:T ui.settings.guard}" Style="{StaticResource RowTitle}" />
-              <TextBlock Text="{l:T ui.settings.guard-detail}" Style="{StaticResource Secondary}" />
-            </StackPanel>
-          </CheckBox>
-        </Border>
-
-        <Border Style="{StaticResource Row}">
-          <CheckBox IsChecked="{Binding MeasureBeforeApply, Mode=TwoWay}">
-            <StackPanel Margin="4,0,0,0">
-              <TextBlock Text="{l:T ui.settings.measure}" Style="{StaticResource RowTitle}" />
-              <TextBlock Text="{l:T ui.settings.measure-detail}" Style="{StaticResource Secondary}" />
             </StackPanel>
           </CheckBox>
         </Border>
@@ -77,6 +40,32 @@
             </StackPanel>
           </DockPanel>
         </Border>
+
+        <!-- About -->
+        <StackPanel Margin="0,32,0,0" DataContext="{Binding DataContext.About, RelativeSource={RelativeSource AncestorType=Window}}">
+          <TextBlock Text="{l:T ui.about.title}" Style="{StaticResource SectionTitle}" />
+          <TextBlock Style="{StaticResource Secondary}" Margin="0,6,0,0">
+            <Run Text="{l:T ui.about.version}" />
+            <Run Text="{Binding Version, Mode=OneWay}" />
+          </TextBlock>
+
+          <TextBlock Text="{l:T ui.about.body}" Style="{StaticResource Body}" MaxWidth="640" HorizontalAlignment="Left" Margin="0,28,0,0" />
+          <TextBlock Text="{l:T ui.about.privacy}" Style="{StaticResource Body}" MaxWidth="640" HorizontalAlignment="Left" Margin="0,12,0,0" />
+          <TextBlock Text="{l:T ui.about.license}" Style="{StaticResource Body}" MaxWidth="640" HorizontalAlignment="Left" Margin="0,12,0,0" />
+
+          <StackPanel Orientation="Horizontal" Margin="0,28,0,0">
+            <Button Content="{l:T ui.about.code}" Command="{Binding OpenUrlCommand}"
+                    CommandParameter="{Binding RepositoryUrl}" Margin="0,0,8,0" />
+            <Button Content="{l:T ui.about.report}" Command="{Binding OpenUrlCommand}"
+                    CommandParameter="{Binding IssuesUrl}" Margin="0,0,8,0" />
+            <Button Content="{l:T ui.about.check}" Command="{Binding CheckUpdatesCommand}" />
+          </StackPanel>
+          <DockPanel Margin="0,16,0,0" Visibility="{Binding UpdateText, Converter={StaticResource VisibleWhen}}">
+            <Button DockPanel.Dock="Right" Content="{l:T ui.about.download}" Command="{Binding DownloadCommand}" Margin="16,0,0,0"
+                    Style="{DynamicResource AccentButtonStyle}" Visibility="{Binding HasDownload, Converter={StaticResource VisibleWhen}}" />
+            <TextBlock Text="{Binding UpdateText}" Style="{StaticResource Body}" VerticalAlignment="Center" />
+          </DockPanel>
+        </StackPanel>
 
         <TextBlock Text="{Binding Message}" Style="{StaticResource Body}" Margin="0,16,0,0"
                    Visibility="{Binding Message, Converter={StaticResource VisibleWhen}}" />

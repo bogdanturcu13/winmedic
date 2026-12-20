@@ -192,7 +192,7 @@ public sealed class TweaksViewModel : ObservableObject
 {
     /// <summary>Order of the groups on the page, from what most people want to the specialised.</summary>
     private static readonly string[] ModuleOrder =
-        ["privacy", "start", "ai", "edge", "search", "explorer", "performance", "gaming", "power", "storage", "update", "network", "startup", "debloat"];
+        ["privacy", "start", "ai", "edge", "search", "explorer", "personalization", "performance", "gaming", "power", "storage", "update", "network", "startup", "debloat"];
 
     private readonly IWinMedicEngine _engine;
     private readonly IShell _shell;
@@ -233,8 +233,6 @@ public sealed class TweaksViewModel : ObservableObject
         ReapplyDriftCommand = new AsyncRelayCommand(_ => ReapplyDriftAsync(), () => Drift.Count > 0 && _shell.IsAdministrator && !_isBusy);
         DismissDriftCommand = new RelayCommand(DismissDrift);
         UseProfileCommand = new RelayCommand<ProfileItem>(p => UseProfile(p.Profile.Tweaks, p.Name));
-        ExportCommand = new RelayCommand(Export);
-        ImportCommand = new RelayCommand(Import);
     }
 
     public AsyncRelayCommand ReapplyDriftCommand { get; }
@@ -242,10 +240,6 @@ public sealed class TweaksViewModel : ObservableObject
     public RelayCommand DismissDriftCommand { get; }
 
     public RelayCommand<ProfileItem> UseProfileCommand { get; }
-
-    public RelayCommand ExportCommand { get; }
-
-    public RelayCommand ImportCommand { get; }
 
     /// <summary>Settings Windows undid (usually after a feature update).</summary>
     public ObservableCollection<DriftEntry> Drift { get; } = [];
@@ -745,50 +739,6 @@ public sealed class TweaksViewModel : ObservableObject
         }
     }
 
-    /// <summary>Saves the settings that are applied or checked, to load them on another PC or after reinstalling.</summary>
-    private void Export()
-    {
-        var path = _shell.AskSavePath("winmedic-profile.json", Get("ui.profiles.filter"));
-        if (path is null)
-        {
-            return;
-        }
-
-        var ids = _items.Where(i => i.IsChecked).Select(i => i.Id).ToList();
-        try
-        {
-            File.WriteAllText(path, ProfileCatalog.Export(ids, Environment.MachineName));
-            ProfileText = Get("ui.profiles.exported", ids.Count, Path.GetFileName(path));
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            ProfileText = Get("ui.profiles.export-failed", ex.Message);
-        }
-    }
-
-    private void Import()
-    {
-        var path = _shell.AskOpenPath(Get("ui.profiles.filter"));
-        if (path is null)
-        {
-            return;
-        }
-
-        try
-        {
-            var import = ProfileCatalog.Import(File.ReadAllText(path), _engine.LoadTweaks().Tweaks.Select(t => t.Id).ToHashSet());
-            UseProfile(import.Known, Path.GetFileNameWithoutExtension(path));
-            if (import.Unknown.Count > 0)
-            {
-                ProfileText += " " + Get("ui.profiles.unknown", import.Unknown.Count);
-            }
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
-        {
-            ProfileText = Get("ui.profiles.import-failed", ex.Message);
-        }
-    }
-
     /// <summary>Applies again the settings Windows undid, with a restore point first.</summary>
     private async Task ReapplyDriftAsync()
     {
@@ -839,11 +789,6 @@ public sealed class TweaksViewModel : ObservableObject
     {
         try
         {
-            if (!_engine.Settings.Load().MeasureBeforeApply)
-            {
-                return;
-            }
-
             var measurement = _engine.Measurements.Measure(SystemLabels.BeforeChanges);
             _engine.MeasurementHistory.Save([.. _engine.MeasurementHistory.Load(), measurement]);
         }

@@ -25,8 +25,6 @@
 
           <StackPanel Orientation="Horizontal">
             <Button Content="{l:T ui.cleaners.start}" Command="{Binding MeasureCommand}" Style="{DynamicResource AccentButtonStyle}" MinWidth="120" />
-            <CheckBox IsChecked="{Binding ScheduledCleanup, Mode=TwoWay}" Content="{l:T ui.cleaners.scheduled}" Margin="20,0,0,0"
-                      VerticalAlignment="Center" ToolTip="{l:T ui.cleaners.scheduled-detail}" />
           </StackPanel>
           <TextBlock Text="{l:T ui.cleaners.empty}" Style="{StaticResource Secondary}" Margin="0,16,0,0"
                      Visibility="{Binding IsIdle, Converter={StaticResource VisibleWhen}}" />

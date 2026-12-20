@@ -145,6 +145,51 @@
         </StackPanel>
         </Expander>
       </StackPanel>
+      <!-- Security: Windows protections, from the former security page. -->
+      <Expander Margin="0,24,0,0" HorizontalAlignment="Stretch"
+                DataContext="{Binding DataContext.Security, RelativeSource={RelativeSource AncestorType=Window}}"
+                IsExpanded="{Binding HasProblems, Mode=OneWay}">
+        <Expander.Header>
+          <TextBlock>
+            <Run Text="{l:T ui.security.title}" FontWeight="SemiBold" />
+            <Run Text="  ·  " />
+            <Run Text="{Binding Summary, Mode=OneWay}" />
+          </TextBlock>
+        </Expander.Header>
+        <StackPanel Margin="0,4,0,0">
+          <TextBlock Text="{l:T ui.security.admin-note}" Style="{StaticResource Caption}" Margin="0,0,0,8"
+                     Visibility="{Binding NeedsAdmin, Converter={StaticResource VisibleWhen}}" />
+            <ItemsControl ItemsSource="{Binding Items}" Focusable="False">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Style="{StaticResource Row}">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="24" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                      </Grid.ColumnDefinitions>
+                      <Ellipse Width="10" Height="10" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="0,6,0,0"
+                               Fill="{Binding StatusKind, Converter={StaticResource StatusBrush}}" />
+                      <StackPanel Grid.Column="1">
+                        <DockPanel>
+                          <TextBlock DockPanel.Dock="Right" Text="{Binding StateText}" Style="{StaticResource Secondary}" Margin="16,0,0,0" />
+                          <TextBlock Text="{Binding Title}" Style="{StaticResource RowTitle}" />
+                        </DockPanel>
+                        <TextBlock Text="{Binding Description}" Style="{StaticResource Secondary}" />
+                        <TextBlock Text="{Binding Advice}" Style="{StaticResource Body}" Margin="0,6,0,0"
+                                   Visibility="{Binding Advice, Converter={StaticResource VisibleWhen}}" />
+                      </StackPanel>
+                      <Button Grid.Column="2" Content="{l:T ui.security.open}" VerticalAlignment="Center" Margin="16,0,0,0"
+                              Command="{Binding DataContext.OpenCommand, RelativeSource={RelativeSource AncestorType=Expander}}"
+                              CommandParameter="{Binding}" AutomationProperties.Name="{Binding Title}" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+      </Expander>
     </StackPanel>
     </Grid>
   </ScrollViewer>

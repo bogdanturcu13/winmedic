@@ -8,7 +8,7 @@
     "en": "Replaces the search box with an icon and frees space on the taskbar.",
     "es": "Cambia el cuadro de búsqueda por un icono y deja más sitio en la barra de tareas."
   },
-  "module": "explorer",
+  "module": "personalization",
   "risk": 1,
   "recommended": false,
   "restart": "explorer",

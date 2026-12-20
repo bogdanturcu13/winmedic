@@ -16,8 +16,6 @@ public sealed class SettingsViewModel : ObservableObject
     private readonly AppSettings _settings;
     private LanguageOption _language;
     private string _message = string.Empty;
-    private bool? _guard;
-
     public SettingsViewModel(IWinMedicEngine engine, IShell shell)
     {
         _engine = engine;
@@ -79,54 +77,6 @@ public sealed class SettingsViewModel : ObservableObject
         set
         {
             Update(s => s.CheckUpdatesAtStart = value);
-            OnPropertyChanged();
-        }
-    }
-
-    /// <summary>Check at sign-in whether Windows undid a setting; WinMedic opens only if it did.</summary>
-    public bool GuardAtSignIn
-    {
-        get
-        {
-            if (_guard is null)
-            {
-                try
-                {
-                    _guard = _engine.Scheduler.GuardEnabled;
-                }
-                catch (Exception ex) when (ex is not OutOfMemoryException)
-                {
-                    _guard = false;
-                }
-            }
-
-            return _guard.Value;
-        }
-
-        set
-        {
-            try
-            {
-                _engine.Scheduler.SetGuard(value);
-                _guard = value;
-                Update(s => s.GuardAtSignIn = value);
-                Message = string.Empty;
-            }
-            catch (Exception ex) when (ex is not OutOfMemoryException)
-            {
-                Message = ex.Message;
-            }
-
-            OnPropertyChanged();
-        }
-    }
-
-    public bool MeasureBeforeApply
-    {
-        get => _settings.MeasureBeforeApply;
-        set
-        {
-            Update(s => s.MeasureBeforeApply = value);
             OnPropertyChanged();
         }
     }

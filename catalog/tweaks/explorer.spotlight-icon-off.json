@@ -8,7 +8,7 @@
     "en": "Hides the icon Windows Spotlight adds to the desktop.",
     "es": "Oculta el icono que Windows destacado pone en el escritorio."
   },
-  "module": "explorer",
+  "module": "personalization",
   "risk": 1,
   "recommended": false,
   "restart": "explorer",

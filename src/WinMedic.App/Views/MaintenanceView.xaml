@@ -71,45 +71,6 @@
             </StackPanel>
           </TabItem>
 
-          <!-- Windows Update -->
-          <TabItem Header="{l:T ui.maintenance.tab-update}">
-            <StackPanel Margin="0,16,0,0" MaxWidth="640" HorizontalAlignment="Left">
-              <TextBlock Text="{Binding UpdateState}" Style="{StaticResource RowTitle}" />
-              <TextBlock Text="{l:T ui.update.intro}" Style="{StaticResource Secondary}" Margin="0,4,0,0" />
-
-              <TextBlock Text="{l:T ui.update.feature}" Style="{StaticResource RowTitle}" Margin="0,24,0,0" />
-              <TextBlock Text="{l:T ui.update.feature-detail}" Style="{StaticResource Secondary}" />
-              <ComboBox ItemsSource="{Binding FeatureOptions}" SelectedItem="{Binding FeatureDelay, Mode=TwoWay}" DisplayMemberPath="Text"
-                        Width="240" HorizontalAlignment="Left" Margin="0,8,0,0" AutomationProperties.Name="{l:T ui.update.feature}" />
-
-              <TextBlock Text="{l:T ui.update.quality}" Style="{StaticResource RowTitle}" Margin="0,20,0,0" />
-              <TextBlock Text="{l:T ui.update.quality-detail}" Style="{StaticResource Secondary}" />
-              <ComboBox ItemsSource="{Binding QualityOptions}" SelectedItem="{Binding QualityDelay, Mode=TwoWay}" DisplayMemberPath="Text"
-                        Width="240" HorizontalAlignment="Left" Margin="0,8,0,0" AutomationProperties.Name="{l:T ui.update.quality}" />
-
-              <CheckBox IsChecked="{Binding StayOnRelease, Mode=TwoWay}" IsEnabled="{Binding CanStayOnRelease}" Margin="0,20,0,0">
-                <StackPanel Margin="4,0,0,0">
-                  <TextBlock Text="{Binding StayText}" Style="{StaticResource RowTitle}" />
-                  <TextBlock Text="{l:T ui.update.stay-detail}" Style="{StaticResource Secondary}" />
-                </StackPanel>
-              </CheckBox>
-
-              <TextBlock Text="{l:T ui.update.pause}" Style="{StaticResource RowTitle}" Margin="0,20,0,0" />
-              <TextBlock Text="{l:T ui.update.pause-detail}" Style="{StaticResource Secondary}" />
-              <ComboBox ItemsSource="{Binding PauseOptions}" SelectedItem="{Binding Pause, Mode=TwoWay}" DisplayMemberPath="Text"
-                        Width="240" HorizontalAlignment="Left" Margin="0,8,0,0" AutomationProperties.Name="{l:T ui.update.pause}" />
-
-              <TextBlock Text="{l:T ui.update.edition-note}" Style="{StaticResource Caption}" Margin="0,20,0,0" />
-              <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
-                <Button Content="{l:T ui.update.save}" Command="{Binding ApplyUpdateCommand}" Style="{DynamicResource AccentButtonStyle}" Margin="0,0,8,0" />
-                <Button Content="{l:T ui.update.restore}" Command="{Binding RestoreUpdateCommand}" Margin="0,0,8,0" />
-                <Button Content="{l:T ui.update.open}" Command="{Binding OpenUpdateSettingsCommand}" />
-              </StackPanel>
-              <TextBlock Text="{Binding UpdateResult}" Style="{StaticResource Body}" Margin="0,12,0,0"
-                         Visibility="{Binding UpdateResult, Converter={StaticResource VisibleWhen}}" />
-            </StackPanel>
-          </TabItem>
-
           <!-- DNS -->
           <TabItem Header="{l:T ui.maintenance.tab-dns}">
             <StackPanel Margin="0,16,0,0">

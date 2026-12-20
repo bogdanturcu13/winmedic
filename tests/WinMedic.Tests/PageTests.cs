@@ -79,32 +79,6 @@ internal static class PageTests
         Assert.Contains("advanced", vm.ProfileText);
     }
 
-    public static void ProfilesExportAndImport()
-    {
-        var file = Path.Combine(Path.GetTempPath(), "wm-profile-" + Guid.NewGuid().ToString("N") + ".json");
-        try
-        {
-            var (vm, _, shell) = Tweaks();
-            vm.Items.Single(i => i.Id == "privacy.advertising-id").IsChecked = true;
-            shell.SavePath = file;
-            vm.ExportCommand.Execute(null);
-            Assert.Contains("privacy.advertising-id", File.ReadAllText(file));
-
-            var (other, _, otherShell) = Tweaks();
-            otherShell.OpenPath = file;
-            other.ImportCommand.Execute(null);
-            Assert.True(other.Items.Single(i => i.Id == "privacy.advertising-id").IsChecked, "imported");
-
-            File.WriteAllText(file, "garbage");
-            other.ImportCommand.Execute(null);
-            Assert.Contains("could not be loaded", other.ProfileText);
-        }
-        finally
-        {
-            File.Delete(file);
-        }
-    }
-
     public static void ChangesPageListsAndUndoesEachChange()
     {
         var (tweaks, engine, shell) = Tweaks();
@@ -244,9 +218,6 @@ internal static class PageTests
             Assert.False(File.Exists(Path.Combine(root, "cache", "big.bin")), "deleted");
             Assert.True(File.Exists(Path.Combine(root, "data", "mine.bin")), "kept");
             Assert.Contains("Freed 3 MB", vm.ResultText);
-
-            vm.ScheduledCleanup = true;
-            Assert.True(engine.Scheduler.CleanupEnabled, "weekly task");
         }
         finally
         {
@@ -254,26 +225,16 @@ internal static class PageTests
         }
     }
 
-    public static void MaintenanceRunsRepairsUpdateAndDns()
+    public static void MaintenanceRunsRepairsAndDns()
     {
         Text.SetLanguage("en");
         var engine = new FakeEngine();
         var vm = new MaintenanceViewModel(engine, new FakeShell { IsAdministrator = true });
         vm.EnsureLoaded();
-        Assert.Equal("Windows Update works as Windows sets it up.", vm.UpdateState);
 
         vm.RunRepairCommand.ExecuteAsync(vm.Repairs.Single(r => r.Repair.Id == "dns-flush")).GetAwaiter().GetResult();
         Assert.Equal("dns-flush", engine.RepairsFake.Ran.Single());
         Assert.Equal("Clear the DNS cache: finished.", vm.RepairResult);
-
-        vm.FeatureDelay = vm.FeatureOptions.Single(o => o.Days == 180);
-        vm.StayOnRelease = true;
-        vm.ApplyUpdateCommand.Execute(null);
-        Assert.Equal(180, engine.Registry.GetValue("HKLM", UpdatePolicy.PolicyPath, "DeferFeatureUpdatesPeriodInDays"));
-        Assert.Equal("25H2", engine.Registry.GetValue("HKLM", UpdatePolicy.PolicyPath, "TargetReleaseVersionInfo"));
-        Assert.Contains("Staying on version 25H2", vm.UpdateState);
-        vm.RestoreUpdateCommand.Execute(null);
-        Assert.Equal(0, engine.Registry.Values.Count);
 
         Assert.Equal("Now: the router's (192.168.1.1)", vm.CurrentDns);
         vm.MeasureDnsCommand.ExecuteAsync().GetAwaiter().GetResult();
@@ -289,7 +250,6 @@ internal static class PageTests
         vm.EnsureLoaded();
         Assert.False(vm.RunRepairCommand.CanExecute(vm.Repairs.Single(r => r.Repair.Id == "sfc")), "sfc needs admin");
         Assert.True(vm.RunRepairCommand.CanExecute(vm.Repairs.Single(r => r.Repair.Id == "dns-flush")), "DNS cache does not");
-        Assert.False(vm.ApplyUpdateCommand.CanExecute(null), "update needs admin");
         Assert.False(vm.ApplyDnsCommand.CanExecute(null), "dns needs admin");
     }
 
@@ -306,45 +266,11 @@ internal static class PageTests
         Assert.Equal("windowsdefender://coreisolation", shell.Opened.Single());
     }
 
-    public static void HomeShowsStateAndFirstSteps()
+    public static void ChangesComparesBeforeAndAfter()
     {
         Text.SetLanguage("en");
         var engine = new FakeEngine();
-        var navigated = new List<string>();
-        string? profile = null;
-        var vm = new HomeViewModel(engine, new FakeShell(), navigated.Add, p =>
-        {
-            profile = p;
-            return Task.CompletedTask;
-        });
-        vm.EnsureLoadedAsync().GetAwaiter().GetResult();
-        Assert.True(vm.ShowFirstSteps, "first run");
-        Assert.Equal("essentials", vm.SelectedProfile?.Profile.Id);
-        Assert.Equal("2 open when you sign in", vm.Startup.Detail);
-        Assert.Equal("Select «Check» to look for new versions", vm.Updates.Detail);
-        Assert.Equal(0, engine.ProgramsFake.Installs.Count);
-        Assert.Equal("1 thing to look at", vm.Security.Detail);
-        Assert.Equal("You have not applied any setting with WinMedic yet", vm.Guard.Detail);
-
-        vm.SelectedProfile = vm.Profiles.Single(p => p.Profile.Id == "laptop");
-        vm.StartProfileCommand.ExecuteAsync().GetAwaiter().GetResult();
-        Assert.Equal("laptop", profile);
-        Assert.Equal("tweaks", navigated.Single());
-        Assert.False(vm.ShowFirstSteps, "done");
-        Assert.True(engine.Settings.Load().FirstRunDone, "remembered");
-
-        ((AsyncRelayCommand)vm.Updates.Command).ExecuteAsync().GetAwaiter().GetResult();
-        Assert.Equal("2 programs have an update", vm.Updates.Detail);
-        Assert.Equal("Update", vm.Updates.ActionText);
-        ((AsyncRelayCommand)vm.Updates.Command).ExecuteAsync().GetAwaiter().GetResult();
-        Assert.Equal("programs:1", navigated[^1]);
-    }
-
-    public static void HomeComparesBeforeAndAfter()
-    {
-        Text.SetLanguage("en");
-        var engine = new FakeEngine();
-        var vm = new HomeViewModel(engine, new FakeShell(), _ => { }, _ => Task.CompletedTask);
+        var vm = new MeasurementsViewModel(engine);
         vm.LoadComparison();
         Assert.Contains("no measurements", vm.MeasureHint);
 
@@ -360,17 +286,11 @@ internal static class PageTests
         Assert.Equal("Ok", processes.Kind);
     }
 
-    public static void ApplyingMeasuresBeforeWhenAsked()
+    public static void ApplyingMeasuresBefore()
     {
         var (vm, engine, _) = Tweaks();
         Apply(vm, "privacy.advertising-id");
         Assert.Equal(SystemLabels.BeforeChanges, engine.MeasurementHistory.Load().Single().Label);
-
-        var settings = engine.Settings.Load();
-        settings.MeasureBeforeApply = false;
-        engine.Settings.Save(settings);
-        Apply(vm, "privacy.feedback-requests");
-        Assert.Equal(1, engine.MeasurementHistory.Load().Count);
     }
 
     public static void SettingsKeepOtherPagesChanges()
@@ -388,8 +308,6 @@ internal static class PageTests
         Assert.Equal("x@1", engine.Settings.Load().GuardDismissed.Single());
         Assert.Equal(1.5, engine.Settings.Load().Zoom);
 
-        vm.GuardAtSignIn = true;
-        Assert.True(engine.Scheduler.GuardEnabled, "sign-in check registered");
         vm.Language = vm.Languages.Single(l => l.Code == "es");
         Assert.Equal("es", engine.Settings.Load().Language);
     }
@@ -397,14 +315,18 @@ internal static class PageTests
     public static void NavigationReachesEveryPageAndTab()
     {
         var main = new MainViewModel(new FakeEngine(), new FakeShell());
-        foreach (var key in new[] { "diagnosis", "games", "tweaks", "programs", "cleaners", "disk", "maintenance", "security", "changes", "settings", "about" })
+        foreach (var key in new[] { "diagnosis", "games", "tweaks", "programs", "space", "maintenance", "changes", "settings" })
         {
             main.Navigate(key);
             Assert.Equal(key, main.Selected.Key);
         }
 
-        main.Navigate("maintenance:2");
-        Assert.Equal(2, main.Maintenance.Tab);
+        main.Navigate("disk");
+        Assert.Equal(1, main.Space.Tab);
+        main.Navigate("about");
+        Assert.Equal("settings", main.Selected.Key);
+        main.Navigate("maintenance:1");
+        Assert.Equal(1, main.Maintenance.Tab);
         main.Navigate("programs:3");
         main.Programs.EnsureLoadedAsync().GetAwaiter().GetResult();
         Assert.Equal(3, main.Programs.Tab);
@@ -428,35 +350,6 @@ internal static class PageTests
         vm.CheckUpdatesCommand.ExecuteAsync().GetAwaiter().GetResult();
         Assert.Contains("Could not check", vm.UpdateText);
         Assert.True(AboutViewModel.IsNewer("1.10.0", "1.9.2") && !AboutViewModel.IsNewer("1.0.0", "1.0.0") && !AboutViewModel.IsNewer("garbage", "1.0"), "versions");
-    }
-
-    public static void DiskFindsDuplicatesAndExportsCsv()
-    {
-        Text.SetLanguage("en");
-        var file = Path.Combine(Path.GetTempPath(), "wm-disk-" + Guid.NewGuid().ToString("N") + ".csv");
-        try
-        {
-            var shell = new FakeShell { SavePath = file };
-            var vm = new DiskViewModel(new FakeEngine(), shell);
-            var when = new DateTime(2026, 1, 2, 3, 4, 0);
-            vm.Load(new ScanResult(@"C:\",
-                [new FolderSize(@"C:\Users", 1, 5000)],
-                [new LargeFile("C:/a/setup.iso", 4096, when), new LargeFile("C:/b/SETUP.iso", 4096, when), new LargeFile("C:/c/other.zip", 9000, when)],
-                20000, 3, 2, 0, 0, TimeSpan.FromSeconds(1)));
-            var dup = vm.Duplicates.Single();
-            Assert.Equal("2 copies", dup.CopiesText);
-            Assert.Equal(4096L, dup.Wasted);
-
-            vm.ExportCommand.Execute(null);
-            var lines = File.ReadAllLines(file);
-            Assert.Equal("type,path,bytes,modified", lines[0]);
-            Assert.Equal("folder,\"C:\\Users\",5000,", lines[1]);
-            Assert.Equal(5, lines.Length);
-        }
-        finally
-        {
-            File.Delete(file);
-        }
     }
 
     public static void UninstallQueueRunsEachUninstallerInTurn()

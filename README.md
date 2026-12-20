@@ -43,14 +43,12 @@ The desktop app follows your Windows light/dark mode and accent colour, and zoom
 
 | Page | What it does |
 | --- | --- |
-| **Home** | The state of the PC in five lines, first steps with profiles, and before/after measurements of your changes |
-| **Diagnosis** | Hardware, storage, drivers, network and Wi-Fi, with recommendations ranked by impact |
-| **Optimization** | 99 settings for privacy, ads, AI, Edge, File Explorer, performance and gaming, preinstalled apps and six profiles. Warns when Windows undoes one after an update and puts it back in one click |
-| **Programs** | Install and update with WinGet, uninstall with a safe leftover scan, and choose what starts with Windows |
-| **Cleanup** | File-by-file preview, deletes only what you check, optional weekly cleanup |
-| **Disk** | Block map, folder list, repeated large files and CSV export |
-| **Maintenance** | Ten explained Windows repairs (network, Windows Update, SFC, DISM…), Windows Update delays and pause, and encrypted DNS |
-| **Security** | Antivirus, firewall, Secure Boot, memory integrity, encryption and updates, each with a link to its setting |
+| **Diagnosis** | Checks the PC by itself when the app opens and shows only what is worth fixing, each with a button, plus "Fix everything". Also the state of Windows protections |
+| **Optimization** | 100 settings for privacy, ads, AI, Edge, File Explorer, performance, gaming and personalization, and six profiles. Warns when Windows undoes one after an update and puts it back in one click |
+| **Games** | Finds Steam and Epic games, puts each on the dedicated graphics card and sets Windows up for gaming in one click |
+| **Programs** | Uninstall several programs in a queue, update and install with WinGet, and choose what starts with Windows |
+| **Space** | Cleanup with a file-by-file preview, and a disk analysis with a block map; empties the Recycle Bin |
+| **Maintenance** | Explained Windows repairs (network, Windows Update, SFC, DISM, TRIM…) and encrypted DNS |
 | **Changes** | Everything WinMedic changed with its value before and after, and undo for each change |
 
 For SSD temperature and system settings, use **Restart as administrator** in the app, or run the terminal as administrator.
@@ -88,7 +86,7 @@ Add `--lang es` or `--lang en` to force the language (default: your Windows lang
 ## Design principles
 
 - **Zero dependencies** in the core: only the .NET base library. Easier to audit, smaller supply-chain risk.
-- **Zero telemetry.** The only network traffic is what you ask for: network tests, WinGet, and the update check in About.
+- **Zero telemetry.** The only network traffic is what you ask for: network tests, WinGet, and and the update check when the app opens (can be turned off in Settings).
 - **Read-only by default**, dry run before any change, restore point before every batch, undo per change.
 - **No kernel drivers.** (The WinRing0 driver used by many monitoring tools is flagged as vulnerable by Microsoft Defender.)
 - **Pinned releases** with SHA-256 hashes and build provenance, signed once SignPath approves the project. Never `irm | iex` to "latest".

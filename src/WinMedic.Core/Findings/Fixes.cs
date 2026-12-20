@@ -33,7 +33,7 @@ public static class Fixes
         "power.saver-plan" => new(FixKind.Settings, "ms-settings:powersleep", "power"),
         "startup.too-many" => new(FixKind.Page, "programs:2", "startup"),
         "devices.errors" or "devices.old-drivers" => new(FixKind.Settings, "ms-settings:windowsupdate-optionalupdates", "drivers"),
-        "network.slow-dns" => new(FixKind.Page, "maintenance:2", "dns"),
+        "network.slow-dns" => new(FixKind.Page, "maintenance:1", "dns"),
         "network.many-vpns" => new(FixKind.Page, "programs:0", "vpn"),
         "meta.not-admin" => new(FixKind.Admin, "diagnosis", "admin"),
         _ => null,

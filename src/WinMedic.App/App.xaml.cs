@@ -1,6 +1,7 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Threading;
+using WinMedic.Windows;
 using WinMedic.Core.Catalog;
 using WinMedic.Core.Localization;
 using WinMedic.Presentation;
@@ -35,18 +36,9 @@ public partial class App : Application
             // Defaults: the language of Windows.
         }
 
-        // Weekly cleanup from the scheduled task: no window at all.
-        if (e.Args.Contains("--clean"))
-        {
-            ShutdownMode = ShutdownMode.OnExplicitShutdown;
-            RunScheduledCleanup(engine);
-            Shutdown();
-            return;
-        }
-
-        // Sign-in check: open only when Windows undid something.
-        var guard = e.Args.Contains("--guard");
-        if (guard && !HasDrift(engine))
+        // Earlier versions could add a weekly cleanup task and a sign-in check. Both are gone: remove what they left.
+        RemoveOldSchedules();
+        if (e.Args.Contains("--clean") || e.Args.Contains("--guard"))
         {
             Shutdown();
             return;
@@ -64,40 +56,9 @@ public partial class App : Application
         {
             main.OpenTweaks(tweaks["--tweaks=".Length..]);
         }
-        else if (guard)
-        {
-            main.Navigate("tweaks");
-        }
         else if (page is not null)
         {
             main.Navigate(page["--page=".Length..]);
-        }
-    }
-
-    private static bool HasDrift(WinMedicEngine engine)
-    {
-        try
-        {
-            var catalog = engine.LoadTweaks().Tweaks.ToDictionary(t => t.Id);
-            return TweakGuard.FindDrift(engine.TweakHistory.Load(), catalog, engine.CreateTweakEngine(), engine.Settings.Load().GuardDismissed).Count > 0;
-        }
-        catch (Exception ex) when (ex is not OutOfMemoryException)
-        {
-            return false;
-        }
-    }
-
-    /// <summary>Caches that rebuild themselves and temporary files older than a day; never anything else.</summary>
-    private static void RunScheduledCleanup(WinMedicEngine engine)
-    {
-        try
-        {
-            var (cleaners, _) = engine.LoadCleaners();
-            engine.Clean(cleaners.Where(c => c.Deletable), progress: null, CancellationToken.None);
-        }
-        catch (Exception ex) when (ex is not OutOfMemoryException)
-        {
-            // A scheduled run has nobody to tell; the next one tries again.
         }
     }
 
@@ -137,5 +98,26 @@ public partial class App : Application
     {
         MessageBox.Show(e.Exception.Message, "WinMedic", MessageBoxButton.OK, MessageBoxImage.Error);
         e.Handled = true;
+    }
+
+    private static void RemoveOldSchedules()
+    {
+        try
+        {
+            var scheduler = new WindowsScheduler();
+            if (scheduler.GuardEnabled)
+            {
+                scheduler.SetGuard(false);
+            }
+
+            if (scheduler.CleanupEnabled)
+            {
+                scheduler.SetCleanup(false);
+            }
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            // Nothing to remove, or no rights to: harmless either way.
+        }
     }
 }

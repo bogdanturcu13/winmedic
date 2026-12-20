@@ -8,7 +8,7 @@
     "en": "Uses slightly more power on laptops.",
     "es": "Gasta un poco más de batería en portátiles."
   },
-  "module": "explorer",
+  "module": "personalization",
   "risk": 1,
   "recommended": false,
   "restart": "explorer",

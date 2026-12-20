@@ -16,20 +16,8 @@
     <DataTemplate DataType="{x:Type vm:DiagnosisViewModel}">
       <v:DiagnosisView />
     </DataTemplate>
-    <DataTemplate DataType="{x:Type vm:DiskViewModel}">
-      <v:DiskView />
-    </DataTemplate>
-    <DataTemplate DataType="{x:Type vm:CleanersViewModel}">
-      <v:CleanersView />
-    </DataTemplate>
     <DataTemplate DataType="{x:Type vm:TweaksViewModel}">
       <v:TweaksView />
-    </DataTemplate>
-    <DataTemplate DataType="{x:Type vm:AboutViewModel}">
-      <v:AboutView />
-    </DataTemplate>
-    <DataTemplate DataType="{x:Type vm:HomeViewModel}">
-      <v:HomeView />
     </DataTemplate>
     <DataTemplate DataType="{x:Type vm:ProgramsViewModel}">
       <v:ProgramsView />
@@ -37,8 +25,8 @@
     <DataTemplate DataType="{x:Type vm:MaintenanceViewModel}">
       <v:MaintenanceView />
     </DataTemplate>
-    <DataTemplate DataType="{x:Type vm:SecurityViewModel}">
-      <v:SecurityView />
+    <DataTemplate DataType="{x:Type vm:SpaceViewModel}">
+      <v:SpaceView />
     </DataTemplate>
     <DataTemplate DataType="{x:Type vm:GamesViewModel}">
       <v:GamesView />

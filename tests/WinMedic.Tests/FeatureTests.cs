@@ -102,32 +102,6 @@ internal static class FeatureTests
         Assert.False(profiles.Single(p => p.Id == "laptop").Tweaks.Contains("power.hibernation-off"), "laptops keep hibernation");
     }
 
-    public static void ProfilesRoundTripThroughAFile()
-    {
-        var known = new HashSet<string> { "a.one", "b.two" };
-        var json = ProfileCatalog.Export(["b.two", "a.one", "a.one"], "PC");
-        var import = ProfileCatalog.Import(json, known);
-        Assert.Equal("a.one,b.two", string.Join(",", import.Known));
-
-        var foreign = ProfileCatalog.Import("""{"format":"winmedic-profile","version":1,"tweaks":["a.one","gone.away"]}""", known);
-        Assert.Equal("gone.away", Assert.Single(foreign.Unknown, _ => true, "unknown"));
-
-        foreach (var bad in new[] { "not json", """{"format":"other","tweaks":[]}""", """{"format":"winmedic-profile","version":9,"tweaks":[]}""" })
-        {
-            var threw = false;
-            try
-            {
-                ProfileCatalog.Import(bad, known);
-            }
-            catch (InvalidDataException)
-            {
-                threw = true;
-            }
-
-            Assert.True(threw, "rejects " + bad);
-        }
-    }
-
     public static void StartupApprovedValuesMatchTaskManager()
     {
         Assert.True(StartupRules.IsEnabled(null), "no value: enabled");
@@ -254,41 +228,6 @@ internal static class FeatureTests
 
         Assert.True(RepairCatalog.All.Single(r => r.Id == "windows-update-reset").Steps.OfType<RenameFolderStep>().Count() == 2, "renames, never deletes");
         Text.SetLanguage("en");
-    }
-
-    public static void WindowsUpdatePolicyRoundTrip()
-    {
-        var registry = new InMemoryRegistry();
-        var policy = new UpdatePolicy(registry);
-        Assert.Equal(new UpdateSettings(0, 0, null, null), policy.Read());
-
-        policy.SetFeatureDeferral(90);
-        policy.SetQualityDeferral(400); // clamped to 30
-        policy.SetTargetRelease("25h2");
-        var now = new DateTimeOffset(2026, 12, 12, 12, 0, 0, TimeSpan.Zero);
-        policy.Pause(14, now);
-        var read = policy.Read(now);
-        Assert.Equal(90, read.FeatureDeferDays);
-        Assert.Equal(30, read.QualityDeferDays);
-        Assert.Equal("25H2", read.TargetRelease);
-        Assert.Equal(now.AddDays(14), read.PausedUntil);
-        Assert.Equal("2026-12-26T12:00:00Z", registry.GetValue("HKLM", UpdatePolicy.UxPath, "PauseUpdatesExpiryTime"));
-        Assert.Equal(null, policy.Read(now.AddDays(20)).PausedUntil);
-
-        policy.RestoreDefaults();
-        Assert.Equal(0, registry.Values.Count);
-
-        var threw = false;
-        try
-        {
-            policy.SetTargetRelease("latest; rm");
-        }
-        catch (ArgumentException)
-        {
-            threw = true;
-        }
-
-        Assert.True(threw, "only release names like 25H2");
     }
 
     public static void WinGetUpgradeTableIsParsedInAnyLanguage()
@@ -450,7 +389,7 @@ internal static class FeatureTests
             store.Save(new AppSettings { Zoom = 1.3, GuardDismissed = ["a@1"] });
             Assert.Equal(1.3, store.Load().Zoom);
             File.WriteAllText(path, "{ broken");
-            Assert.False(store.Load().FirstRunDone, "defaults after damage");
+            Assert.Equal(1.0, store.Load().Zoom);
             Assert.True(File.Exists(path + ".bad"), "damaged copy kept");
         }
         finally

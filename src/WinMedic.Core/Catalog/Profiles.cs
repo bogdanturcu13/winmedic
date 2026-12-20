@@ -17,22 +17,6 @@ public sealed record TweakProfile
     public int Order { get; init; }
 }
 
-/// <summary>A selection saved by the user to a file, to reuse on this PC after a reinstall or on another PC.</summary>
-public sealed record ProfileFile
-{
-    public const string FormatName = "winmedic-profile";
-
-    public string Format { get; init; } = FormatName;
-    public int Version { get; init; } = 1;
-    public string? Name { get; init; }
-    public DateTimeOffset Created { get; init; } = DateTimeOffset.Now;
-
-    /// <summary>Settings to have applied.</summary>
-    public IReadOnlyList<string> Tweaks { get; init; } = [];
-}
-
-public sealed record ProfileImport(IReadOnlyList<string> Known, IReadOnlyList<string> Unknown);
-
 public static class ProfileCatalog
 {
     private static readonly JsonSerializerOptions FileOptions = new()
@@ -79,33 +63,4 @@ public static class ProfileCatalog
         return ([.. profiles.OrderBy(p => p.Order)], errors);
     }
 
-    public static string Export(IEnumerable<string> tweakIds, string? name = null) =>
-        JsonSerializer.Serialize(new ProfileFile { Name = name, Tweaks = [.. tweakIds.Distinct().Order(StringComparer.Ordinal)] }, FileOptions);
-
-    /// <summary>Reads a profile file. Throws <see cref="InvalidDataException"/> with a readable message when it is not one.</summary>
-    public static ProfileImport Import(string json, IReadOnlyCollection<string> knownTweaks)
-    {
-        ProfileFile? file;
-        try
-        {
-            file = JsonSerializer.Deserialize<ProfileFile>(json, FileOptions);
-        }
-        catch (JsonException ex)
-        {
-            throw new InvalidDataException(ex.Message, ex);
-        }
-
-        if (file is null || file.Format != ProfileFile.FormatName)
-        {
-            throw new InvalidDataException("not a WinMedic profile");
-        }
-
-        if (file.Version > 1)
-        {
-            throw new InvalidDataException($"profile version {file.Version} is newer than this WinMedic");
-        }
-
-        var ids = file.Tweaks.Distinct().ToList();
-        return new ProfileImport([.. ids.Where(knownTweaks.Contains)], [.. ids.Where(i => !knownTweaks.Contains(i))]);
-    }
 }

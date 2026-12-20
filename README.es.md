@@ -33,14 +33,12 @@ La aplicación sigue el modo claro u oscuro y el color de acento de tu Windows, 
 
 | Página | Qué hace |
 | --- | --- |
-| **Inicio** | El estado del PC en cinco líneas, primeros pasos con perfiles y la comparación antes/después de tus cambios |
-| **Diagnóstico** | Hardware, disco, drivers, red y wifi, con las recomendaciones ordenadas por impacto |
-| **Optimización** | 99 ajustes de privacidad, anuncios, IA, Edge, Explorador, rendimiento y juegos, apps preinstaladas y seis perfiles. Avisa si Windows deshace alguno tras una actualización y lo repone con un clic |
-| **Programas** | Instala y actualiza con WinGet, desinstala buscando restos en modo seguro y decide qué se abre al iniciar Windows |
-| **Limpieza** | Vista previa archivo por archivo, borra solo lo marcado y limpieza semanal opcional |
-| **Disco** | Mapa de bloques, lista de carpetas, archivos grandes repetidos y exportación a CSV |
-| **Mantenimiento** | Diez reparaciones de Windows explicadas (red, Windows Update, SFC, DISM…), retrasos y pausa de Windows Update y cambio de DNS con cifrado |
-| **Seguridad** | Antivirus, firewall, arranque seguro, integridad de memoria, cifrado y actualizaciones, con enlace a cada ajuste |
+| **Diagnóstico** | Revisa el PC solo al abrir la app y muestra únicamente lo que conviene arreglar, cada cosa con su botón, más «Arreglar todo». También el estado de las protecciones de Windows |
+| **Optimización** | 100 ajustes de privacidad, anuncios, IA, Edge, Explorador, rendimiento, juegos y personalización, y seis perfiles. Avisa si Windows deshace alguno tras una actualización y lo repone con un clic |
+| **Juegos** | Encuentra los juegos de Steam y Epic, pone cada uno en la gráfica dedicada y prepara Windows para jugar con un clic |
+| **Programas** | Desinstala varios programas en cola, actualiza e instala con WinGet y decide qué se abre al iniciar Windows |
+| **Espacio** | Limpieza con vista previa archivo por archivo y análisis de disco con mapa de bloques; vacía la papelera |
+| **Mantenimiento** | Reparaciones de Windows explicadas (red, Windows Update, SFC, DISM, TRIM…) y cambio de DNS con cifrado |
 | **Cambios** | Todo lo que ha cambiado WinMedic con el valor de antes y el de después, y deshacer cambio a cambio |
 
 Para leer la temperatura del SSD y cambiar ajustes del sistema, usa **Reiniciar como administrador** dentro de la app.

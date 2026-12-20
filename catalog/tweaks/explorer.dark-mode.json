@@ -8,7 +8,7 @@
     "en": "Windows and the apps that follow it use dark colours.",
     "es": "Windows y las apps que lo siguen usan colores oscuros."
   },
-  "module": "explorer",
+  "module": "personalization",
   "risk": 1,
   "recommended": false,
   "restart": "explorer",

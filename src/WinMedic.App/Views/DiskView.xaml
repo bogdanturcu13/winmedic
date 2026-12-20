@@ -33,8 +33,6 @@
           </Button>
           <Button Content="{l:T ui.common.cancel}" Command="{Binding CancelCommand}" Margin="8,0,0,0"
                   Visibility="{Binding IsRunning, Converter={StaticResource VisibleWhen}}" />
-          <Button Content="{l:T ui.disk.export}" Command="{Binding ExportCommand}" Margin="8,0,0,0"
-                  Visibility="{Binding HasResult, Converter={StaticResource VisibleWhen}}" />
         </StackPanel>
       </WrapPanel>
 
@@ -48,8 +46,6 @@
       <StackPanel Visibility="{Binding HasResult, Converter={StaticResource VisibleWhen}}" Margin="0,28,0,0">
         <TextBlock Text="{Binding Summary}" Style="{StaticResource Secondary}" />
         <TextBlock Text="{Binding EngineNote}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
-        <TextBlock Text="{Binding ExportText}" Style="{StaticResource Caption}" Margin="0,4,0,0"
-                   Visibility="{Binding ExportText, Converter={StaticResource VisibleWhen}}" />
 
         <!-- Where we are, and the way back up -->
         <DockPanel Margin="0,20,0,8">
@@ -151,40 +147,6 @@
           </ItemsControl.ItemTemplate>
         </ItemsControl>
 
-        <!-- Large files that exist more than once -->
-        <StackPanel Visibility="{Binding HasDuplicates, Converter={StaticResource VisibleWhen}}">
-          <TextBlock Text="{l:T ui.disk.duplicates}" Style="{StaticResource SectionTitle}" />
-          <TextBlock Text="{Binding DuplicatesText}" Style="{StaticResource Secondary}" />
-          <TextBlock Text="{l:T ui.disk.duplicates-note}" Style="{StaticResource Caption}" Margin="0,2,0,8" />
-          <ItemsControl ItemsSource="{Binding Duplicates}" Focusable="False">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate>
-                <Border Style="{StaticResource Row}" Padding="0,10">
-                  <StackPanel>
-                    <DockPanel>
-                      <TextBlock DockPanel.Dock="Right" Style="{StaticResource Secondary}">
-                        <Run Text="{Binding CopiesText, Mode=OneWay}" /><Run Text="  ·  " /><Run Text="{Binding SizeText, Mode=OneWay}" />
-                      </TextBlock>
-                      <TextBlock Text="{Binding Name}" Style="{StaticResource RowTitle}" TextTrimming="CharacterEllipsis" />
-                    </DockPanel>
-                    <ItemsControl ItemsSource="{Binding Paths}" Focusable="False" Margin="0,4,0,0">
-                      <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                          <TextBlock Style="{StaticResource Caption}" Margin="0,1">
-                            <Hyperlink Command="{Binding DataContext.ShowPathCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                       CommandParameter="{Binding}">
-                              <Run Text="{Binding Mode=OneWay}" />
-                            </Hyperlink>
-                          </TextBlock>
-                        </DataTemplate>
-                      </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                  </StackPanel>
-                </Border>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-        </StackPanel>
       </StackPanel>
     </StackPanel>
     </Grid>

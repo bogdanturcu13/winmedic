@@ -251,8 +251,6 @@ internal sealed class FakeEngine : IWinMedicEngine
 
     public ISettingsStore Settings { get; } = new MemorySettingsStore();
 
-    public IScheduler Scheduler { get; } = new MemoryScheduler();
-
     public FakeStartup StartupFake { get; } = new();
 
     public IStartupManager Startup => StartupFake;

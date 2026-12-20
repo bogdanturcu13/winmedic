@@ -95,9 +95,6 @@ public sealed class CleanersViewModel : ObservableObject
     private string _resultText = string.Empty;
     private string _busyText = string.Empty;
     private bool _isCleaning;
-    private bool _scheduled;
-    private bool _scheduledLoaded;
-
     public CleanersViewModel(IWinMedicEngine engine, IShell shell)
     {
         _engine = engine;
@@ -160,44 +157,6 @@ public sealed class CleanersViewModel : ObservableObject
     public long SelectedBytes => _items.Where(i => i.IsChecked).Sum(i => i.Bytes);
 
     public string CleanText => Get("ui.cleaners.clean", Loc.Size(SelectedBytes));
-
-    /// <summary>Weekly cleanup through a scheduled task of the user.</summary>
-    public bool ScheduledCleanup
-    {
-        get
-        {
-            if (!_scheduledLoaded)
-            {
-                _scheduledLoaded = true;
-                try
-                {
-                    _scheduled = _engine.Scheduler.CleanupEnabled;
-                }
-                catch (Exception ex) when (ex is not OutOfMemoryException)
-                {
-                    _scheduled = false;
-                }
-            }
-
-            return _scheduled;
-        }
-
-        set
-        {
-            try
-            {
-                _engine.Scheduler.SetCleanup(value);
-                _scheduled = value;
-                ResultText = value ? Get("ui.cleaners.scheduled-on") : Get("ui.cleaners.scheduled-off");
-            }
-            catch (Exception ex) when (ex is not OutOfMemoryException)
-            {
-                ResultText = Get("ui.cleaners.scheduled-failed", ex.Message);
-            }
-
-            OnPropertyChanged();
-        }
-    }
 
     public ObservableCollection<CleanerGroup> Groups { get; } = [];
 

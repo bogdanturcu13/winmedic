@@ -22,9 +22,6 @@ public sealed record RepairItem(RepairDefinition Repair)
     }.Where(s => s is not null));
 }
 
-/// <summary>A choice of a combo box: a number of days and how it reads.</summary>
-public sealed record DaysOption(int Days, string Text);
-
 public sealed class DnsChoice(DnsProvider provider) : ObservableObject
 {
     private string _latency = string.Empty;
@@ -44,21 +41,15 @@ public sealed class DnsChoice(DnsProvider provider) : ObservableObject
     }
 }
 
-/// <summary>Repairs, Windows Update options and DNS servers.</summary>
+/// <summary>Repairs and DNS servers.</summary>
 public sealed class MaintenanceViewModel : ObservableObject
 {
     private readonly IWinMedicEngine _engine;
     private readonly IShell _shell;
     private RepairItem? _running;
     private string _repairResult = string.Empty;
-    private string _updateResult = string.Empty;
     private string _dnsResult = string.Empty;
     private int _tab;
-    private DaysOption _feature;
-    private DaysOption _quality;
-    private DaysOption _pause;
-    private bool _stayOnRelease;
-    private string _updateState = string.Empty;
     private DnsAdapter? _adapter;
     private DnsChoice? _dnsChoice;
     private bool _encrypted = true;
@@ -69,18 +60,9 @@ public sealed class MaintenanceViewModel : ObservableObject
         _engine = engine;
         _shell = shell;
         Repairs = [.. RepairCatalog.All.Select(r => new RepairItem(r))];
-        FeatureOptions = [.. new[] { 0, 30, 60, 90, 180, 365 }.Select(d => new DaysOption(d, d == 0 ? Get("ui.update.no-delay") : Get("ui.update.days", d)))];
-        QualityOptions = [.. new[] { 0, 3, 7, 14, 30 }.Select(d => new DaysOption(d, d == 0 ? Get("ui.update.no-delay") : Get("ui.update.days", d)))];
-        PauseOptions = [.. new[] { 0, 7, 14, 21, 35 }.Select(d => new DaysOption(d, d == 0 ? Get("ui.update.not-paused") : Get("ui.update.weeks", d / 7)))];
-        _feature = FeatureOptions[0];
-        _quality = QualityOptions[0];
-        _pause = PauseOptions[0];
         DnsChoices = [.. DnsProviders.All.Select(p => new DnsChoice(p))];
         _dnsChoice = DnsChoices[0];
         RunRepairCommand = new AsyncRelayCommand<RepairItem>(RunRepairAsync, r => _running is null && (!r.Repair.NeedsAdmin || _shell.IsAdministrator));
-        ApplyUpdateCommand = new RelayCommand(ApplyUpdate, () => _shell.IsAdministrator);
-        RestoreUpdateCommand = new RelayCommand(RestoreUpdate, () => _shell.IsAdministrator);
-        OpenUpdateSettingsCommand = new RelayCommand(() => _shell.OpenSettings("ms-settings:windowsupdate"));
         MeasureDnsCommand = new AsyncRelayCommand(MeasureDnsAsync);
         ApplyDnsCommand = new RelayCommand(ApplyDns, () => _shell.IsAdministrator && _adapter is not null && _dnsChoice is not null);
         ResetDnsCommand = new RelayCommand(ResetDns, () => _shell.IsAdministrator && _adapter is not null);
@@ -89,12 +71,6 @@ public sealed class MaintenanceViewModel : ObservableObject
 
     public IReadOnlyList<RepairItem> Repairs { get; }
 
-    public IReadOnlyList<DaysOption> FeatureOptions { get; }
-
-    public IReadOnlyList<DaysOption> QualityOptions { get; }
-
-    public IReadOnlyList<DaysOption> PauseOptions { get; }
-
     public IReadOnlyList<DnsChoice> DnsChoices { get; }
 
     public ObservableCollection<DnsAdapter> Adapters { get; } = [];
@@ -102,12 +78,6 @@ public sealed class MaintenanceViewModel : ObservableObject
     public ObservableCollection<string> Output { get; } = [];
 
     public AsyncRelayCommand<RepairItem> RunRepairCommand { get; }
-
-    public RelayCommand ApplyUpdateCommand { get; }
-
-    public RelayCommand RestoreUpdateCommand { get; }
-
-    public RelayCommand OpenUpdateSettingsCommand { get; }
 
     public AsyncRelayCommand MeasureDnsCommand { get; }
 
@@ -119,7 +89,7 @@ public sealed class MaintenanceViewModel : ObservableObject
 
     public bool NeedsAdmin => !_shell.IsAdministrator;
 
-    /// <summary>0 repairs, 1 Windows Update, 2 DNS.</summary>
+    /// <summary>0 repairs, 1 DNS.</summary>
     public int Tab
     {
         get => _tab;
@@ -137,48 +107,6 @@ public sealed class MaintenanceViewModel : ObservableObject
     }
 
     public bool HasOutput => Output.Count > 0;
-
-    public DaysOption FeatureDelay
-    {
-        get => _feature;
-        set => SetProperty(ref _feature, value);
-    }
-
-    public DaysOption QualityDelay
-    {
-        get => _quality;
-        set => SetProperty(ref _quality, value);
-    }
-
-    public DaysOption Pause
-    {
-        get => _pause;
-        set => SetProperty(ref _pause, value);
-    }
-
-    public bool StayOnRelease
-    {
-        get => _stayOnRelease;
-        set => SetProperty(ref _stayOnRelease, value);
-    }
-
-    public string Release => _engine.WindowsRelease ?? string.Empty;
-
-    public bool CanStayOnRelease => UpdatePolicy.IsRelease(Release);
-
-    public string StayText => Get("ui.update.stay", Release);
-
-    public string UpdateState
-    {
-        get => _updateState;
-        private set => SetProperty(ref _updateState, value);
-    }
-
-    public string UpdateResult
-    {
-        get => _updateResult;
-        private set => SetProperty(ref _updateResult, value);
-    }
 
     public DnsAdapter? Adapter
     {
@@ -221,7 +149,7 @@ public sealed class MaintenanceViewModel : ObservableObject
         private set => SetProperty(ref _dnsResult, value);
     }
 
-    /// <summary>Reads Windows Update and network settings the first time the page opens.</summary>
+    /// <summary>Reads the network settings the first time the page opens.</summary>
     public void EnsureLoaded()
     {
         if (_loaded)
@@ -230,7 +158,6 @@ public sealed class MaintenanceViewModel : ObservableObject
         }
 
         _loaded = true;
-        ReadUpdate();
         ReadAdapters();
     }
 
@@ -280,77 +207,6 @@ public sealed class MaintenanceViewModel : ObservableObject
             OnPropertyChanged(nameof(HasOutput));
             RunRepairCommand.RaiseCanExecuteChanged();
         }
-    }
-
-    private void ReadUpdate()
-    {
-        try
-        {
-            var current = new UpdatePolicy(_engine.Registry).Read();
-            FeatureDelay = Closest(FeatureOptions, current.FeatureDeferDays);
-            QualityDelay = Closest(QualityOptions, current.QualityDeferDays);
-            StayOnRelease = current.TargetRelease is not null;
-            Pause = PauseOptions[0];
-            var parts = new List<string>();
-            if (current.PausedUntil is DateTimeOffset until)
-            {
-                parts.Add(Get("ui.update.paused-until", until.ToLocalTime().ToString("D", CultureInfo.CurrentCulture)));
-            }
-
-            if (current.TargetRelease is string release)
-            {
-                parts.Add(Get("ui.update.staying", release));
-            }
-
-            if (current.FeatureDeferDays > 0 || current.QualityDeferDays > 0)
-            {
-                parts.Add(Get("ui.update.delayed", current.FeatureDeferDays, current.QualityDeferDays));
-            }
-
-            UpdateState = parts.Count == 0 ? Get("ui.update.default") : string.Join(" ", parts);
-        }
-        catch (Exception ex) when (ex is not OutOfMemoryException)
-        {
-            UpdateState = Get("ui.update.read-failed", ex.Message);
-        }
-    }
-
-    private void ApplyUpdate()
-    {
-        try
-        {
-            var policy = new UpdatePolicy(_engine.Registry);
-            policy.SetFeatureDeferral(FeatureDelay.Days);
-            policy.SetQualityDeferral(QualityDelay.Days);
-            policy.SetTargetRelease(StayOnRelease && CanStayOnRelease ? Release : null);
-            if (Pause.Days > 0)
-            {
-                policy.Pause(Pause.Days);
-            }
-
-            UpdateResult = Get("ui.update.saved");
-        }
-        catch (Exception ex) when (ex is not OutOfMemoryException)
-        {
-            UpdateResult = Get("ui.update.save-failed", ex.Message);
-        }
-
-        ReadUpdate();
-    }
-
-    private void RestoreUpdate()
-    {
-        try
-        {
-            new UpdatePolicy(_engine.Registry).RestoreDefaults();
-            UpdateResult = Get("ui.update.restored");
-        }
-        catch (Exception ex) when (ex is not OutOfMemoryException)
-        {
-            UpdateResult = Get("ui.update.save-failed", ex.Message);
-        }
-
-        ReadUpdate();
     }
 
     private void ReadAdapters()
@@ -408,6 +264,4 @@ public sealed class MaintenanceViewModel : ObservableObject
         ReadAdapters();
     }
 
-    private static DaysOption Closest(IReadOnlyList<DaysOption> options, int days) =>
-        options.OrderBy(o => Math.Abs(o.Days - days)).First();
 }

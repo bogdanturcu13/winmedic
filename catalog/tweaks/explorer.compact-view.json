@@ -8,7 +8,7 @@
     "en": "Less space between files, as in Windows 10.",
     "es": "Menos espacio entre archivos, como en Windows 10."
   },
-  "module": "explorer",
+  "module": "personalization",
   "risk": 1,
   "recommended": false,
   "restart": "explorer",

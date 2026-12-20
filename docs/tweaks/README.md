@@ -38,20 +38,11 @@
 | [Turn off shopping in Edge](edge.shopping-off.md) | edge | 1 | yes |
 | [Hide the Edge sidebar and its Copilot button](edge.sidebar-off.md) | edge | 1 |  |
 | [Turn off Edge startup boost](edge.startup-boost-off.md) | edge | 1 | yes |
-| [Classic right-click menu](explorer.classic-context-menu.md) | explorer | 1 |  |
-| [Show seconds on the taskbar clock](explorer.clock-seconds.md) | explorer | 1 |  |
-| [Compact view in File Explorer](explorer.compact-view.md) | explorer | 1 |  |
-| [Dark mode](explorer.dark-mode.md) | explorer | 1 |  |
 | [Add "End task" to the taskbar](explorer.end-task.md) | explorer | 1 |  |
 | [Open File Explorer in This PC](explorer.open-this-pc.md) | explorer | 1 |  |
 | [Hide recent files in File Explorer](explorer.recent-files-off.md) | explorer | 1 |  |
-| [Only a search icon on the taskbar](explorer.search-icon.md) | explorer | 1 |  |
 | [Show file extensions](explorer.show-file-extensions.md) | explorer | 1 | yes |
 | [Show hidden files](explorer.show-hidden.md) | explorer | 1 |  |
-| [Remove «Learn about this picture» from the desktop](explorer.spotlight-icon-off.md) | explorer | 1 |  |
-| [Remove the Task View button](explorer.task-view-button.md) | explorer | 1 |  |
-| [Align the taskbar to the left](explorer.taskbar-left.md) | explorer | 1 |  |
-| [Show This PC on the desktop](explorer.this-pc-desktop.md) | explorer | 1 |  |
 | [Turn off background game recording](gaming.background-recording-off.md) | gaming | 1 |  |
 | [Turn on Game Mode](gaming.game-mode.md) | gaming | 1 | yes |
 | [Turn on hardware-accelerated GPU scheduling](gaming.gpu-scheduling.md) | gaming | 1 |  |
@@ -65,6 +56,15 @@
 | [Turn off the retail demo service](performance.service-retaildemo.md) | performance | 2 |  |
 | [No delay for startup programs](performance.startup-delay-off.md) | performance | 1 |  |
 | [Turn off transparency effects](performance.transparency-off.md) | performance | 1 |  |
+| [Classic right-click menu](explorer.classic-context-menu.md) | personalization | 1 |  |
+| [Show seconds on the taskbar clock](explorer.clock-seconds.md) | personalization | 1 |  |
+| [Compact view in File Explorer](explorer.compact-view.md) | personalization | 1 |  |
+| [Dark mode](explorer.dark-mode.md) | personalization | 1 |  |
+| [Only a search icon on the taskbar](explorer.search-icon.md) | personalization | 1 |  |
+| [Remove «Learn about this picture» from the desktop](explorer.spotlight-icon-off.md) | personalization | 1 |  |
+| [Remove the Task View button](explorer.task-view-button.md) | personalization | 1 |  |
+| [Align the taskbar to the left](explorer.taskbar-left.md) | personalization | 1 |  |
+| [Show This PC on the desktop](explorer.this-pc-desktop.md) | personalization | 1 |  |
 | [Turn off Fast Startup](power.fast-startup-off.md) | power | 1 |  |
 | [Turn off hibernation](power.hibernation-off.md) | power | 1 |  |
 | [High performance power plan](power.high-performance.md) | power | 2 |  |

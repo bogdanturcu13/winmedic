@@ -8,7 +8,7 @@
     "en": "One icon less on the taskbar. Win+Tab still works.",
     "es": "Un icono menos en la barra de tareas. Win+Tab sigue funcionando."
   },
-  "module": "explorer",
+  "module": "personalization",
   "risk": 1,
   "recommended": false,
   "restart": "explorer",

@@ -84,8 +84,6 @@ public interface IWinMedicEngine
 
     ISettingsStore Settings { get; }
 
-    IScheduler Scheduler { get; }
-
     IStartupManager Startup { get; }
 
     Core.Games.IGameManager Games { get; }
@@ -178,17 +176,25 @@ public sealed class WinMedicEngine : IWinMedicEngine
 
     public ISettingsStore Settings { get; } = new JsonSettingsStore(JsonSettingsStore.DefaultPath);
 
-    public IScheduler Scheduler => OperatingSystem.IsWindows() ? new WindowsScheduler() : new MemoryScheduler();
+    private IStartupManager? _startup;
 
-    public IStartupManager Startup => OperatingSystem.IsWindows() ? new WindowsStartupManager() : throw new PlatformNotSupportedException("Windows only");
+    public IStartupManager Startup => _startup ??= OperatingSystem.IsWindows() ? new WindowsStartupManager() : throw new PlatformNotSupportedException("Windows only");
 
-    public Core.Games.IGameManager Games => OperatingSystem.IsWindows() ? new WindowsGameManager() : throw new PlatformNotSupportedException("Windows only");
+    private Core.Games.IGameManager? _games;
 
-    public Core.Games.IRecycleBin RecycleBin => OperatingSystem.IsWindows() ? new WindowsRecycleBin() : throw new PlatformNotSupportedException("Windows only");
+    public Core.Games.IGameManager Games => _games ??= OperatingSystem.IsWindows() ? new WindowsGameManager() : throw new PlatformNotSupportedException("Windows only");
 
-    public IRepairRunner Repairs => OperatingSystem.IsWindows() ? new WindowsRepairRunner() : throw new PlatformNotSupportedException("Windows only");
+    private Core.Games.IRecycleBin? _recycleBin;
 
-    public IProgramManager Programs => OperatingSystem.IsWindows() ? new WindowsProgramManager() : throw new PlatformNotSupportedException("Windows only");
+    public Core.Games.IRecycleBin RecycleBin => _recycleBin ??= OperatingSystem.IsWindows() ? new WindowsRecycleBin() : throw new PlatformNotSupportedException("Windows only");
+
+    private IRepairRunner? _repairs;
+
+    public IRepairRunner Repairs => _repairs ??= OperatingSystem.IsWindows() ? new WindowsRepairRunner() : throw new PlatformNotSupportedException("Windows only");
+
+    private IProgramManager? _programs;
+
+    public IProgramManager Programs => _programs ??= OperatingSystem.IsWindows() ? new WindowsProgramManager() : throw new PlatformNotSupportedException("Windows only");
 
     public IMeasurementSource Measurements =>
         OperatingSystem.IsWindows() ? new WindowsMeasurementSource(new WindowsStartupManager()) : throw new PlatformNotSupportedException("Windows only");
@@ -196,11 +202,17 @@ public sealed class WinMedicEngine : IWinMedicEngine
     public IMeasurementStore MeasurementHistory { get; } =
         new JsonMeasurementStore(Path.Combine(JsonSettingsStore.DataFolder, "measurements.json"));
 
-    public ISecuritySource Security => OperatingSystem.IsWindows() ? new WindowsSecuritySource() : throw new PlatformNotSupportedException("Windows only");
+    private ISecuritySource? _security;
 
-    public IDnsManager Dns => OperatingSystem.IsWindows() ? new WindowsDnsManager() : throw new PlatformNotSupportedException("Windows only");
+    public ISecuritySource Security => _security ??= OperatingSystem.IsWindows() ? new WindowsSecuritySource() : throw new PlatformNotSupportedException("Windows only");
 
-    public IRegistryAccess Registry => OperatingSystem.IsWindows() ? new WindowsRegistry() : throw new PlatformNotSupportedException("Windows only");
+    private IDnsManager? _dns;
+
+    public IDnsManager Dns => _dns ??= OperatingSystem.IsWindows() ? new WindowsDnsManager() : throw new PlatformNotSupportedException("Windows only");
+
+    private IRegistryAccess? _registry;
+
+    public IRegistryAccess Registry => _registry ??= OperatingSystem.IsWindows() ? new WindowsRegistry() : throw new PlatformNotSupportedException("Windows only");
 
     public async Task<double?> TimeDnsAsync(string server, CancellationToken ct) =>
         (await WinMedic.Core.Network.DnsProbe.TimeServerAsync(server, isCurrent: false, ct: ct).ConfigureAwait(false)).AverageMs;

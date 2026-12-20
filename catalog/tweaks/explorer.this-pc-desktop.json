@@ -8,7 +8,7 @@
     "en": "Adds the This PC icon to the desktop.",
     "es": "Añade el icono de «Este equipo» al escritorio."
   },
-  "module": "explorer",
+  "module": "personalization",
   "risk": 1,
   "recommended": false,
   "restart": "explorer",

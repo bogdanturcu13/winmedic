@@ -59,6 +59,8 @@ public sealed class SecurityViewModel : ObservableObject
         private set => SetProperty(ref _summary, value);
     }
 
+    public bool HasProblems => Problems > 0;
+
     public int Problems => Items.Count(i => i.Check.Status is SecurityStatus.Critical or SecurityStatus.Warning);
 
     public Task EnsureLoadedAsync()

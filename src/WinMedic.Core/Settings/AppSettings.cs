@@ -5,9 +5,6 @@ namespace WinMedic.Core.Settings;
 /// <summary>Preferences of the app, saved in %LocalAppData%\WinMedic\settings.json.</summary>
 public sealed class AppSettings
 {
-    /// <summary>The first-steps panel on the home page was finished or closed.</summary>
-    public bool FirstRunDone { get; set; }
-
     /// <summary>Interface zoom, 0.8 to 1.6.</summary>
     public double Zoom { get; set; } = 1.0;
 
@@ -17,17 +14,9 @@ public sealed class AppSettings
     /// <summary>Drift warnings the user chose to leave as they are ("tweakId@appliedAt ticks").</summary>
     public List<string> GuardDismissed { get; set; } = [];
 
-    /// <summary>Check at sign-in whether Windows undid any setting, and open WinMedic only if it did.</summary>
-    public bool GuardAtSignIn { get; set; }
-
     /// <summary>Ask GitHub for a newer version when WinMedic opens. Nothing about the PC is sent.</summary>
     public bool CheckUpdatesAtStart { get; set; } = true;
 
-    /// <summary>Weekly cleanup of caches and old temporary files.</summary>
-    public bool ScheduledCleanup { get; set; }
-
-    /// <summary>Take a before measurement automatically each time changes are applied.</summary>
-    public bool MeasureBeforeApply { get; set; } = true;
 }
 
 public interface ISettingsStore
@@ -92,13 +81,3 @@ public interface IScheduler
     void SetCleanup(bool enabled);
 }
 
-public sealed class MemoryScheduler : IScheduler
-{
-    public bool GuardEnabled { get; private set; }
-
-    public bool CleanupEnabled { get; private set; }
-
-    public void SetGuard(bool enabled) => GuardEnabled = enabled;
-
-    public void SetCleanup(bool enabled) => CleanupEnabled = enabled;
-}

@@ -26,7 +26,7 @@ public static partial class CatalogLoader
     private static readonly HashSet<string> Kinds = new(StringComparer.Ordinal) { "dword", "qword", "string" };
     private static readonly HashSet<string> Modules = new(StringComparer.Ordinal)
     {
-        "privacy", "debloat", "ai", "edge", "search", "start", "explorer", "power", "storage", "network", "performance", "gaming", "startup", "update",
+        "privacy", "debloat", "ai", "edge", "search", "start", "explorer", "personalization", "power", "storage", "network", "performance", "gaming", "startup", "update",
     };
 
     private static readonly HashSet<string> Restarts = new(StringComparer.Ordinal) { "none", "explorer", "signout", "reboot" };

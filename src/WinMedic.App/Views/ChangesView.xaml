@@ -18,7 +18,7 @@
             <TextBlock Text="{l:T ui.changes.admin}" Style="{StaticResource Body}" VerticalAlignment="Center" />
           </DockPanel>
         </Border>
-        <StackPanel Margin="0,0,0,24" DataContext="{Binding DataContext.Home, RelativeSource={RelativeSource AncestorType=Window}}">
+        <StackPanel Margin="0,0,0,24" DataContext="{Binding DataContext.Measurements, RelativeSource={RelativeSource AncestorType=Window}}">
           <!-- Before and after -->
           <DockPanel Margin="0,0,0,0">
             <Button DockPanel.Dock="Right" Content="{l:T ui.home.measure}" Command="{Binding MeasureCommand}" VerticalAlignment="Bottom" Margin="16,0,0,8" />

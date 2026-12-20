@@ -8,7 +8,7 @@
     "en": "Start and the apps move to the left, as in Windows 10.",
     "es": "Inicio y las apps pasan a la izquierda, como en Windows 10."
   },
-  "module": "explorer",
+  "module": "personalization",
   "risk": 1,
   "recommended": false,
   "restart": "explorer",

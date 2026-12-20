@@ -8,7 +8,7 @@
     "en": "Right-click shows every option, without \"Show more options\".",
     "es": "El clic derecho muestra todas las opciones, sin «Mostrar más opciones»."
   },
-  "module": "explorer",
+  "module": "personalization",
   "risk": 1,
   "recommended": false,
   "restart": "explorer",
