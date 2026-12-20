@@ -296,7 +296,8 @@ internal static class PageTests
     public static void SettingsKeepOtherPagesChanges()
     {
         var engine = new FakeEngine();
-        var vm = new SettingsViewModel(engine, new FakeShell());
+        var shell = new FakeShell();
+        var vm = new SettingsViewModel(engine, shell);
         var saved = engine.Settings.Load();
         saved.GuardDismissed = ["x@1"];
         engine.Settings.Save(saved);
@@ -310,6 +311,7 @@ internal static class PageTests
 
         vm.Language = vm.Languages.Single(l => l.Code == "es");
         Assert.Equal("es", engine.Settings.Load().Language);
+        Assert.Equal("es", shell.Language);
     }
 
     public static void NavigationReachesEveryPageAndTab()
@@ -321,7 +323,7 @@ internal static class PageTests
             Assert.Equal(key, main.Selected.Key);
         }
 
-        main.Navigate("disk");
+        main.Navigate("cleaners");
         Assert.Equal(1, main.Space.Tab);
         main.Navigate("about");
         Assert.Equal("settings", main.Selected.Key);
@@ -342,7 +344,7 @@ internal static class PageTests
         var vm = new AboutViewModel(engine, shell);
         Assert.Equal(string.Empty, vm.UpdateText);
         vm.CheckUpdatesCommand.ExecuteAsync().GetAwaiter().GetResult();
-        Assert.Contains("Version 99.0.0 is available", vm.UpdateText);
+        Assert.Contains("Update to 99.0.0", vm.UpdateText);
         vm.DownloadCommand.Execute(null);
         Assert.Equal("https://github.com/x/y/releases/tag/v99.0.0", shell.Opened.Single());
 
@@ -546,5 +548,20 @@ internal static class PageTests
         about2.UpdateCommand.ExecuteAsync().GetAwaiter().GetResult();
         Assert.True(portable.Installer is null, "portable copy opens the page instead");
         Assert.Contains("releases", portable.Opened[^1]);
+    }
+
+    public static void ThemeChangesAtOnce()
+    {
+        Text.SetLanguage("en");
+        var engine = new FakeEngine();
+        var shell = new FakeShell();
+        var vm = new SettingsViewModel(engine, shell);
+        Assert.Equal("fluent", vm.Theme.Code);
+        vm.Theme = vm.Themes.Single(t => t.Code == "clinic");
+        Assert.Equal("clinic", engine.Settings.Load().Theme);
+        Assert.Equal("clinic", shell.Theme);
+        vm.Mode = vm.Modes.Single(m => m.Code == "dark");
+        Assert.Equal("dark", engine.Settings.Load().Mode);
+        Assert.Equal("dark", shell.Mode);
     }
 }

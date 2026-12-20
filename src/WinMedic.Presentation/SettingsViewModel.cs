@@ -39,6 +39,48 @@ public sealed class SettingsViewModel : ObservableObject
 
     public RelayCommand OpenDataCommand { get; }
 
+    public IReadOnlyList<LanguageOption> Themes { get; } =
+        [
+            new("fluent", Get("ui.settings.theme-fluent")),
+            new("clinic", Get("ui.settings.theme-clinic")),
+            new("minimal", Get("ui.settings.theme-minimal")),
+            new("anime", Get("ui.settings.theme-anime")),
+            new("cyberpunk", Get("ui.settings.theme-cyberpunk")),
+        ];
+
+    /// <summary>The look of the app; changes at once.</summary>
+    public LanguageOption Theme
+    {
+        get => Themes.FirstOrDefault(t => t.Code == _engine.Settings.Load().Theme) ?? Themes[0];
+        set
+        {
+            if (value?.Code is { } code && code != _engine.Settings.Load().Theme)
+            {
+                Update(s => s.Theme = code);
+                OnPropertyChanged();
+                _shell.ApplyTheme(code, _engine.Settings.Load().Mode);
+            }
+        }
+    }
+
+    public IReadOnlyList<LanguageOption> Modes { get; } =
+        [new("system", Get("ui.settings.mode-system")), new("light", Get("ui.settings.mode-light")), new("dark", Get("ui.settings.mode-dark"))];
+
+    /// <summary>Light or dark, for whichever theme is chosen; changes at once.</summary>
+    public LanguageOption Mode
+    {
+        get => Modes.FirstOrDefault(m => m.Code == _engine.Settings.Load().Mode) ?? Modes[0];
+        set
+        {
+            if (value?.Code is { } code && code != _engine.Settings.Load().Mode)
+            {
+                Update(s => s.Mode = code);
+                OnPropertyChanged();
+                _shell.ApplyTheme(_engine.Settings.Load().Theme, code);
+            }
+        }
+    }
+
     public LanguageOption Language
     {
         get => _language;
@@ -47,7 +89,7 @@ public sealed class SettingsViewModel : ObservableObject
             if (value is not null && SetProperty(ref _language, value))
             {
                 Update(s => s.Language = value.Code);
-                Message = Get("ui.settings.language-restart");
+                _shell.ApplyLanguage(value.Code);
             }
         }
     }

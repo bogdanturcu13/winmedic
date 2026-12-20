@@ -3,24 +3,16 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:l="clr-namespace:WinMedic.App">
   <ScrollViewer VerticalScrollBarVisibility="Auto">
-    <Grid Style="{StaticResource Page}">
+    <Grid Style="{DynamicResource Page}">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*" MaxWidth="880" />
       </Grid.ColumnDefinitions>
     <StackPanel>
-      <TextBlock Text="{l:T ui.disk.title}" Style="{StaticResource PageTitle}" />
-      <TextBlock Text="{l:T ui.disk.intro}" Style="{StaticResource Lead}" />
-        <Border Margin="0,0,0,16" Padding="14,8" CornerRadius="4" Background="{DynamicResource SubtleFillColorSecondaryBrush}"
-                DataContext="{Binding DataContext.RecycleBin, RelativeSource={RelativeSource AncestorType=Window}}">
-          <DockPanel>
-            <Button DockPanel.Dock="Right" Content="{l:T ui.recycle.button}" Command="{Binding EmptyCommand}" Margin="16,0,0,0" />
-            <TextBlock Text="{Binding Text}" Style="{StaticResource Body}" VerticalAlignment="Center" />
-          </DockPanel>
-        </Border>
+      <TextBlock Text="{l:T ui.disk.title}" Style="{DynamicResource PageTitle}" />
 
       <WrapPanel>
         <StackPanel Margin="0,0,16,12" Width="140">
-          <TextBlock Text="{l:T ui.disk.drive}" Style="{StaticResource Caption}" Margin="0,0,0,6" />
+          <TextBlock Text="{l:T ui.disk.drive}" Style="{DynamicResource Caption}" Margin="0,0,0,6" />
           <ComboBox ItemsSource="{Binding Drives}" SelectedItem="{Binding SelectedDrive}" AutomationProperties.Name="{l:T ui.disk.drive}" />
         </StackPanel>
         <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" Margin="0,0,0,12">
@@ -36,16 +28,16 @@
         </StackPanel>
       </WrapPanel>
 
-      <TextBlock Text="{l:T ui.disk.empty}" Style="{StaticResource Secondary}" Margin="0,4,0,0"
+      <TextBlock Text="{l:T ui.disk.empty}" Style="{DynamicResource Secondary}" Margin="0,4,0,0"
                  Visibility="{Binding IsIdle, Converter={StaticResource VisibleWhen}}" />
       <StackPanel Margin="0,12,0,0" Visibility="{Binding IsRunning, Converter={StaticResource VisibleWhen}}">
         <ProgressBar IsIndeterminate="True" Width="320" HorizontalAlignment="Left" />
-        <TextBlock Text="{Binding ProgressText}" Style="{StaticResource Secondary}" Margin="0,8,0,0" />
+        <TextBlock Text="{Binding ProgressText}" Style="{DynamicResource Secondary}" Margin="0,8,0,0" />
       </StackPanel>
 
       <StackPanel Visibility="{Binding HasResult, Converter={StaticResource VisibleWhen}}" Margin="0,28,0,0">
-        <TextBlock Text="{Binding Summary}" Style="{StaticResource Secondary}" />
-        <TextBlock Text="{Binding EngineNote}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+        <TextBlock Text="{Binding Summary}" Style="{DynamicResource Secondary}" />
+        <TextBlock Text="{Binding EngineNote}" Style="{DynamicResource Caption}" Margin="0,4,0,0" />
 
         <!-- Where we are, and the way back up -->
         <DockPanel Margin="0,20,0,8">
@@ -64,7 +56,7 @@
         <ItemsControl ItemsSource="{Binding Folders}" Focusable="False">
           <ItemsControl.ItemTemplate>
             <DataTemplate>
-              <Border Style="{StaticResource Row}" Padding="0,8" Background="Transparent">
+              <Border Style="{DynamicResource Row}" Padding="0,8" Background="Transparent">
                 <Border.InputBindings>
                   <MouseBinding Gesture="LeftDoubleClick"
                                 Command="{Binding DataContext.OpenCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
@@ -78,7 +70,7 @@
                     <ColumnDefinition Width="Auto" />
                   </Grid.ColumnDefinitions>
 
-                  <TextBlock Text="{Binding Name}" Style="{StaticResource Body}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
+                  <TextBlock Text="{Binding Name}" Style="{DynamicResource Body}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
                              VerticalAlignment="Center" Margin="0,0,16,0" ToolTip="{Binding FullPath}" />
 
                   <!-- Size relative to the largest folder at this level -->
@@ -93,7 +85,7 @@
                     </Grid>
                   </Border>
 
-                  <TextBlock Grid.Column="2" Text="{Binding SizeText}" Style="{StaticResource Body}" TextAlignment="Right"
+                  <TextBlock Grid.Column="2" Text="{Binding SizeText}" Style="{DynamicResource Body}" TextAlignment="Right"
                              VerticalAlignment="Center" Margin="0,0,12,0" />
 
                   <StackPanel Grid.Column="3" Orientation="Horizontal">
@@ -116,12 +108,12 @@
           </ItemsControl.ItemTemplate>
         </ItemsControl>
 
-        <TextBlock Text="{l:T ui.disk.large}" Style="{StaticResource SectionTitle}"
+        <TextBlock Text="{l:T ui.disk.large}" Style="{DynamicResource SectionTitle}"
                    Visibility="{Binding LargeFiles.Count, Converter={StaticResource VisibleWhen}}" />
         <ItemsControl ItemsSource="{Binding LargeFiles}" Focusable="False">
           <ItemsControl.ItemTemplate>
             <DataTemplate>
-              <Border Style="{StaticResource Row}" Padding="0,10">
+              <Border Style="{DynamicResource Row}" Padding="0,10">
                 <Grid>
                   <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -130,11 +122,11 @@
                     <ColumnDefinition Width="Auto" />
                   </Grid.ColumnDefinitions>
                   <StackPanel Margin="0,0,16,0">
-                    <TextBlock Text="{Binding Name}" Style="{StaticResource Body}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
-                    <TextBlock Text="{Binding Folder}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                    <TextBlock Text="{Binding Name}" Style="{DynamicResource Body}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                    <TextBlock Text="{Binding Folder}" Style="{DynamicResource Caption}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
                   </StackPanel>
-                  <TextBlock Grid.Column="1" Text="{Binding Date}" Style="{StaticResource Secondary}" VerticalAlignment="Center" />
-                  <TextBlock Grid.Column="2" Text="{Binding SizeText}" Style="{StaticResource Body}" TextAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0" />
+                  <TextBlock Grid.Column="1" Text="{Binding Date}" Style="{DynamicResource Secondary}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="2" Text="{Binding SizeText}" Style="{DynamicResource Body}" TextAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0" />
                   <Button Grid.Column="3" Width="32" Height="32" Padding="0" VerticalAlignment="Center"
                           Command="{Binding DataContext.ShowFileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                           CommandParameter="{Binding}"

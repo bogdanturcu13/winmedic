@@ -2,9 +2,9 @@
 
 # WinMedic
 
-**Un técnico de Windows, no un panel de interruptores.** WinMedic diagnostica primero tu PC y tu red, explica lo que encuentra, ordena los pocos cambios que importan y aplica los ajustes de Windows que elijas con punto de restauración y un deshacer probado.
+WinMedic diagnostica primero tu PC y tu red, explica lo que encuentra, ordena los pocos cambios que importan y aplica los ajustes de Windows que elijas con punto de restauración y un deshacer probado.
 
-> Estado: **0.7.** Todo lo que cambia el PC enseña antes qué va a hacer, pide confirmación y se puede deshacer. Pendiente para la 1.0: la firma de código y la publicación en winget y Microsoft Store.
+> Estado: **0.10.** Todo lo que cambia el PC enseña antes qué va a hacer y pide confirmación. Cada ajuste de Windows que aplica se puede deshacer. Pendiente para la 1.0: la firma de código y la publicación en winget y Microsoft Store.
 
 [English](README.md)
 
@@ -51,9 +51,9 @@ Para leer la temperatura del SSD y cambiar ajustes del sistema, usa **Reiniciar 
 | `winmedic-cli disk [RUTA] [--depth 3] [--top 20]` | Qué llena una unidad, por carpetas, con archivos grandes y cachés conocidas |
 | `winmedic-cli cleaners` | Tamaño de cachés, temporales y cachés de paquetes, y qué se puede borrar sin riesgo |
 | `winmedic-cli tweaks list \| status \| plan [ids…]` | Tweaks del catálogo, su estado actual y una simulación del cambio |
-| `winmedic-cli tweaks apply <ids… \| recommended>` · `revert <ids…>` · `undo` | Aplica o revierte con punto de restauración antes (terminal de administrador); `undo` deshace el último lote |
+| `winmedic-cli tweaks apply <ids… \| recommended>`, `revert <ids…>`, `undo` | Aplica o revierte con punto de restauración antes (terminal de administrador); `undo` deshace el último lote |
 | `winmedic-cli clean [--yes]` | Enseña qué se borraría; con `--yes` lo borra |
-| `winmedic-cli catalog validate [carpeta]` · `catalog docs [salida]` | Valida el catálogo (lo usa la CI) y genera la ficha pública de cada ajuste ([docs/tweaks](docs/tweaks/README.md)) |
+| `winmedic-cli catalog validate [carpeta]`, `catalog docs [salida]` | Valida el catálogo (lo usa la CI) y genera la ficha pública de cada ajuste ([docs/tweaks](docs/tweaks/README.md)) |
 | `winmedic-cli selftest --ci` | Aplica y revierte cada ajuste de registro en una máquina de pruebas desechable |
 
 `--lang es` o `--lang en` fuerzan el idioma (por defecto, el de Windows).

@@ -5,7 +5,7 @@
   <UserControl.Resources>
     <!-- One setting: check box with title and one line of description; status and details on the right. -->
     <DataTemplate x:Key="TweakRow">
-      <Border Style="{StaticResource Row}" Padding="0,10">
+      <Border Style="{DynamicResource Row}" Padding="0,10">
         <StackPanel>
           <Grid>
             <Grid.ColumnDefinitions>
@@ -17,9 +17,9 @@
                       VerticalAlignment="Top" VerticalContentAlignment="Top"
                       AutomationProperties.Name="{Binding Title}" AutomationProperties.HelpText="{Binding Description}">
               <StackPanel Margin="4,0,0,0">
-                <TextBlock Text="{Binding Title}" Style="{StaticResource RowTitle}" />
-                <TextBlock Text="{Binding Description}" Style="{StaticResource Secondary}" />
-                <TextBlock Text="{Binding Tags}" Style="{StaticResource Caption}" Margin="0,4,0,0"
+                <TextBlock Text="{Binding Title}" Style="{DynamicResource RowTitle}" />
+                <TextBlock Text="{Binding Description}" Style="{DynamicResource Secondary}" />
+                <TextBlock Text="{Binding Tags}" Style="{DynamicResource Caption}" Margin="0,4,0,0"
                            Visibility="{Binding Tags, Converter={StaticResource VisibleWhen}}" />
               </StackPanel>
             </CheckBox>
@@ -28,7 +28,7 @@
               <Ellipse Width="8" Height="8" VerticalAlignment="Center" Margin="0,0,6,0"
                        Fill="{Binding StatusKind, Converter={StaticResource StatusBrush}}"
                        Visibility="{Binding StatusText, Converter={StaticResource VisibleWhen}}" />
-              <TextBlock Text="{Binding StatusText}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,8,0"
+              <TextBlock Text="{Binding StatusText}" Style="{DynamicResource Caption}" VerticalAlignment="Center" Margin="0,0,8,0"
                          Visibility="{Binding StatusText, Converter={StaticResource VisibleWhen}}" />
               <Button Width="32" Height="32" Padding="0"
                       Command="{Binding DataContext.ToggleDetailsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
@@ -39,7 +39,7 @@
             </StackPanel>
           </Grid>
 
-          <TextBlock Style="{StaticResource Caption}" Margin="32,4,0,0"
+          <TextBlock Style="{DynamicResource Caption}" Margin="32,4,0,0"
                      Visibility="{Binding ShowReinstall, Converter={StaticResource VisibleWhen}}">
             <Hyperlink Command="{Binding DataContext.ReinstallCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                        CommandParameter="{Binding}">
@@ -52,7 +52,7 @@
                   Background="{DynamicResource SubtleFillColorSecondaryBrush}"
                   Visibility="{Binding IsDetailsOpen, Converter={StaticResource VisibleWhen}}">
             <StackPanel>
-              <TextBlock Style="{StaticResource Caption}">
+              <TextBlock Style="{DynamicResource Caption}">
                 <Run Text="{Binding Facts, Mode=OneWay}" />
                 <Run Text="  " />
                 <Hyperlink Command="{Binding DataContext.OpenSourceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
@@ -60,7 +60,7 @@
                   <Run Text="{l:T ui.tweaks.source}" />
                 </Hyperlink>
               </TextBlock>
-              <TextBlock Text="{l:T ui.tweaks.changes}" Style="{StaticResource Caption}" FontWeight="SemiBold" Margin="0,8,0,2" />
+              <TextBlock Text="{l:T ui.tweaks.changes}" Style="{DynamicResource Caption}" FontWeight="SemiBold" Margin="0,8,0,2" />
               <ItemsControl ItemsSource="{Binding Changes}" Focusable="False">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate>
@@ -83,22 +83,21 @@
     </Grid.RowDefinitions>
 
     <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
-      <Grid Style="{StaticResource Page}">
+      <Grid Style="{DynamicResource Page}">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="*" MaxWidth="880" />
         </Grid.ColumnDefinitions>
         <StackPanel>
-          <TextBlock Text="{l:T ui.tweaks.title}" Style="{StaticResource PageTitle}" />
-          <TextBlock Text="{l:T ui.tweaks.intro}" Style="{StaticResource Lead}" />
+          <TextBlock Text="{l:T ui.tweaks.title}" Style="{DynamicResource PageTitle}" />
 
           <!-- Settings Windows undid after an update -->
           <Border Margin="0,0,0,20" Padding="16,14" CornerRadius="4"
                   Background="{DynamicResource SystemFillColorCautionBackgroundBrush}"
                   Visibility="{Binding HasDrift, Converter={StaticResource VisibleWhen}}">
             <StackPanel>
-              <TextBlock Text="{Binding DriftText}" Style="{StaticResource RowTitle}" />
-              <TextBlock Text="{l:T ui.guard.detail}" Style="{StaticResource Secondary}" />
-              <TextBlock Text="{Binding DriftList}" Style="{StaticResource Caption}" Margin="0,6,0,0" />
+              <TextBlock Text="{Binding DriftText}" Style="{DynamicResource RowTitle}" />
+              <TextBlock Text="{l:T ui.guard.detail}" Style="{DynamicResource Secondary}" />
+              <TextBlock Text="{Binding DriftList}" Style="{DynamicResource Caption}" Margin="0,6,0,0" />
               <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
                 <Button Content="{l:T ui.guard.reapply}" Command="{Binding ReapplyDriftCommand}" Style="{DynamicResource AccentButtonStyle}"
                         Margin="0,0,8,0" Visibility="{Binding NeedsAdmin, Converter={StaticResource VisibleWhen}, ConverterParameter=invert}" />
@@ -145,25 +144,19 @@
               <Button Content="{l:T ui.tweaks.undo-last}" Command="{Binding UndoLastCommand}"
                       ToolTip="{l:T ui.tweaks.undo-admin}" ToolTipService.ShowOnDisabled="True" />
             </StackPanel>
-            <TextBlock Text="{Binding Counts}" Style="{StaticResource Secondary}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding Counts}" Style="{DynamicResource Secondary}" HorizontalAlignment="Right" VerticalAlignment="Center" />
           </DockPanel>
 
-          <TextBlock Text="{Binding ProfileText}" Style="{StaticResource Secondary}" Margin="0,10,0,0"
+          <TextBlock Text="{Binding ProfileText}" Style="{DynamicResource Secondary}" Margin="0,10,0,0"
                      Visibility="{Binding ProfileText, Converter={StaticResource VisibleWhen}}" />
-
-          <Border Margin="0,16,0,0" Padding="14,10" CornerRadius="4"
-                  Background="{DynamicResource SystemFillColorCautionBackgroundBrush}"
-                  Visibility="{Binding ShowAdvancedNote, Converter={StaticResource VisibleWhen}}">
-            <TextBlock Text="{l:T ui.tweaks.advanced-note}" Style="{StaticResource Body}" />
-          </Border>
 
           <!-- Working -->
           <StackPanel Margin="0,16,0,0" Visibility="{Binding IsBusy, Converter={StaticResource VisibleWhen}}">
             <ProgressBar IsIndeterminate="True" Width="320" HorizontalAlignment="Left" />
-            <TextBlock Text="{Binding BusyText}" Style="{StaticResource Secondary}" Margin="0,8,0,0" />
+            <TextBlock Text="{Binding BusyText}" Style="{DynamicResource Secondary}" Margin="0,8,0,0" />
           </StackPanel>
 
-          <TextBlock Text="{Binding LoadError}" Style="{StaticResource Body}" Margin="0,16,0,0"
+          <TextBlock Text="{Binding LoadError}" Style="{DynamicResource Body}" Margin="0,16,0,0"
                      Foreground="{DynamicResource SystemFillColorCriticalBrush}"
                      Visibility="{Binding LoadError, Converter={StaticResource VisibleWhen}}" />
 
@@ -172,11 +165,11 @@
                   Background="{DynamicResource SubtleFillColorSecondaryBrush}"
                   Visibility="{Binding ResultText, Converter={StaticResource VisibleWhen}}">
             <StackPanel>
-              <TextBlock Text="{Binding ResultText}" Style="{StaticResource Body}" />
+              <TextBlock Text="{Binding ResultText}" Style="{DynamicResource Body}" />
               <ItemsControl ItemsSource="{Binding ResultErrors}" Focusable="False" Margin="0,4,0,0">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate>
-                    <TextBlock Text="{Binding}" Style="{StaticResource Secondary}" Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
+                    <TextBlock Text="{Binding}" Style="{DynamicResource Secondary}" Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
@@ -189,7 +182,7 @@
             </StackPanel>
           </Border>
 
-          <TextBlock Text="{Binding NoResultsText}" Style="{StaticResource Secondary}" Margin="0,24,0,0"
+          <TextBlock Text="{Binding NoResultsText}" Style="{DynamicResource Secondary}" Margin="0,24,0,0"
                      Visibility="{Binding NoResultsText, Converter={StaticResource VisibleWhen}}" />
 
           <!-- Groups -->
@@ -198,9 +191,9 @@
               <DataTemplate>
                 <StackPanel>
                   <DockPanel>
-                    <TextBlock DockPanel.Dock="Right" Text="{Binding CountText}" Style="{StaticResource Secondary}"
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding CountText}" Style="{DynamicResource Secondary}"
                                VerticalAlignment="Bottom" Margin="0,0,0,10" />
-                    <TextBlock Text="{Binding Title}" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="{Binding Title}" Style="{DynamicResource SectionTitle}" />
                   </DockPanel>
                   <ItemsControl ItemsSource="{Binding Items}" ItemTemplate="{StaticResource TweakRow}" Focusable="False" />
                 </StackPanel>
@@ -211,7 +204,7 @@
           <ItemsControl ItemsSource="{Binding Errors}" Focusable="False" Margin="0,16,0,0">
             <ItemsControl.ItemTemplate>
               <DataTemplate>
-                <TextBlock Text="{Binding}" Style="{StaticResource Secondary}" Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
+                <TextBlock Text="{Binding}" Style="{DynamicResource Secondary}" Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
@@ -233,13 +226,13 @@
                   Visibility="{Binding NeedsAdmin, Converter={StaticResource VisibleWhen}}" />
         </StackPanel>
         <StackPanel VerticalAlignment="Center">
-          <TextBlock Text="{Binding PendingText}" Style="{StaticResource RowTitle}"
+          <TextBlock Text="{Binding PendingText}" Style="{DynamicResource RowTitle}"
                      Visibility="{Binding IsBusy, Converter={StaticResource VisibleWhen}, ConverterParameter=invert}" />
-          <TextBlock Text="{Binding BusyText}" Style="{StaticResource RowTitle}"
+          <TextBlock Text="{Binding BusyText}" Style="{DynamicResource RowTitle}"
                      Visibility="{Binding IsBusy, Converter={StaticResource VisibleWhen}}" />
-          <TextBlock Text="{Binding PendingDetail}" Style="{StaticResource Secondary}"
+          <TextBlock Text="{Binding PendingDetail}" Style="{DynamicResource Secondary}"
                      Visibility="{Binding NeedsAdmin, Converter={StaticResource VisibleWhen}, ConverterParameter=invert}" />
-          <TextBlock Text="{l:T ui.tweaks.need-admin}" Style="{StaticResource Secondary}"
+          <TextBlock Text="{l:T ui.tweaks.need-admin}" Style="{DynamicResource Secondary}"
                      Visibility="{Binding NeedsAdmin, Converter={StaticResource VisibleWhen}}" />
         </StackPanel>
       </DockPanel>

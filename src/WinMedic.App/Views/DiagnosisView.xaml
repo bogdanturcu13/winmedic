@@ -5,7 +5,7 @@
   <UserControl.Resources>
     <!-- A finding: status dot, title, optional "not confirmed", detail. -->
     <DataTemplate x:Key="FindingRow">
-      <Border Style="{StaticResource Row}">
+      <Border Style="{DynamicResource Row}">
         <Grid>
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="22" />
@@ -20,11 +20,11 @@
                    Fill="{Binding Severity, Converter={StaticResource StatusBrush}}" />
           <StackPanel Grid.Column="1">
             <WrapPanel>
-              <TextBlock Text="{Binding Title}" Style="{StaticResource RowTitle}" Margin="0,0,10,0" />
-              <TextBlock Text="{Binding CertaintyText}" Style="{StaticResource Caption}" VerticalAlignment="Center"
+              <TextBlock Text="{Binding Title}" Style="{DynamicResource RowTitle}" Margin="0,0,10,0" />
+              <TextBlock Text="{Binding CertaintyText}" Style="{DynamicResource Caption}" VerticalAlignment="Center"
                          Visibility="{Binding IsSuspected, Converter={StaticResource VisibleWhen}}" />
             </WrapPanel>
-            <TextBlock Text="{Binding Detail}" Style="{StaticResource Secondary}"
+            <TextBlock Text="{Binding Detail}" Style="{DynamicResource Secondary}"
                        Visibility="{Binding HasDetail, Converter={StaticResource VisibleWhen}}" />
           </StackPanel>
         </Grid>
@@ -33,13 +33,12 @@
   </UserControl.Resources>
 
   <ScrollViewer VerticalScrollBarVisibility="Auto">
-    <Grid Style="{StaticResource Page}">
+    <Grid Style="{DynamicResource Page}">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*" MaxWidth="880" />
       </Grid.ColumnDefinitions>
     <StackPanel>
-      <TextBlock Text="{l:T ui.diagnosis.title}" Style="{StaticResource PageTitle}" />
-      <TextBlock Text="{l:T ui.diagnosis.intro}" Style="{StaticResource Lead}" />
+      <TextBlock Text="{l:T ui.diagnosis.title}" Style="{DynamicResource PageTitle}" />
 
       <!-- The quick check runs by itself; these run it again. -->
       <StackPanel Orientation="Horizontal" Margin="0,0,0,0">
@@ -52,13 +51,13 @@
       </StackPanel>
 
       <!-- Idle / running / failed -->
-      <TextBlock Text="{l:T ui.diagnosis.empty}" Style="{StaticResource Secondary}" Margin="0,16,0,0"
+      <TextBlock Text="{l:T ui.diagnosis.empty}" Style="{DynamicResource Secondary}" Margin="0,16,0,0"
                  Visibility="{Binding IsIdle, Converter={StaticResource VisibleWhen}}" />
       <StackPanel Margin="0,20,0,0" Visibility="{Binding IsRunning, Converter={StaticResource VisibleWhen}}">
         <ProgressBar IsIndeterminate="True" Width="320" HorizontalAlignment="Left" />
-        <TextBlock Text="{Binding Step}" Style="{StaticResource Secondary}" Margin="0,8,0,0" />
+        <TextBlock Text="{Binding Step}" Style="{DynamicResource Secondary}" Margin="0,8,0,0" />
       </StackPanel>
-      <TextBlock Text="{Binding Error}" Style="{StaticResource Body}" Margin="0,20,0,0"
+      <TextBlock Text="{Binding Error}" Style="{DynamicResource Body}" Margin="0,20,0,0"
                  Foreground="{DynamicResource SystemFillColorCriticalBrush}"
                  Visibility="{Binding HasFailed, Converter={StaticResource VisibleWhen}}" />
 
@@ -74,7 +73,7 @@
           <StackPanel Grid.Column="1" Margin="18,2,0,2">
             <TextBlock Text="{Binding Verdict}" FontSize="32" FontWeight="SemiBold" TextWrapping="Wrap"
                        Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
-            <TextBlock Text="{Binding VerdictDetail}" Style="{StaticResource Secondary}" Margin="0,6,0,0" />
+            <TextBlock Text="{Binding VerdictDetail}" Style="{DynamicResource Secondary}" Margin="0,6,0,0" />
           </StackPanel>
         </Grid>
 
@@ -82,16 +81,16 @@
         <DockPanel Visibility="{Binding Recommendations.Count, Converter={StaticResource VisibleWhen}}">
           <Button DockPanel.Dock="Right" Content="{l:T fix.all}" Command="{Binding FixAllCommand}" Style="{DynamicResource AccentButtonStyle}"
                   VerticalAlignment="Bottom" Margin="16,0,0,8" Visibility="{Binding HasAutoFixes, Converter={StaticResource VisibleWhen}}" />
-          <TextBlock Text="{l:T ui.diagnosis.first}" Style="{StaticResource SectionTitle}" />
+          <TextBlock Text="{l:T ui.diagnosis.first}" Style="{DynamicResource SectionTitle}" />
         </DockPanel>
         <Border Margin="0,0,0,8" Padding="14,10" CornerRadius="4" Background="{DynamicResource SubtleFillColorSecondaryBrush}"
                 Visibility="{Binding FixText, Converter={StaticResource VisibleWhen}}">
-          <TextBlock Text="{Binding FixText}" Style="{StaticResource Body}" />
+          <TextBlock Text="{Binding FixText}" Style="{DynamicResource Body}" />
         </Border>
         <ItemsControl ItemsSource="{Binding Recommendations}" Focusable="False">
           <ItemsControl.ItemTemplate>
             <DataTemplate>
-              <Border Style="{StaticResource Row}" ToolTip="{Binding MeasureTip}">
+              <Border Style="{DynamicResource Row}" ToolTip="{Binding MeasureTip}">
                 <Grid>
                   <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="36" />
@@ -101,8 +100,8 @@
                   <TextBlock Text="{Binding Number}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"
                              Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
                   <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Action}" Style="{StaticResource RowTitle}" />
-                    <TextBlock Text="{Binding Facts}" Style="{StaticResource Caption}" Margin="0,2,0,0" />
+                    <TextBlock Text="{Binding Action}" Style="{DynamicResource RowTitle}" />
+                    <TextBlock Text="{Binding Facts}" Style="{DynamicResource Caption}" Margin="0,2,0,0" />
                   </StackPanel>
                   <Button Grid.Column="2" Content="{Binding FixLabel}" Style="{DynamicResource AccentButtonStyle}"
                           VerticalAlignment="Center" Margin="16,0,0,0" MinWidth="120"
@@ -117,8 +116,8 @@
 
         <Expander Header="{l:T ui.diagnosis.details}" Margin="0,24,0,0" HorizontalAlignment="Stretch">
         <StackPanel>
-        <TextBlock Text="{l:T ui.diagnosis.problems}" Style="{StaticResource SectionTitle}" Margin="0,12,0,8" />
-        <TextBlock Text="{l:T ui.diagnosis.no-problems}" Style="{StaticResource Secondary}"
+        <TextBlock Text="{l:T ui.diagnosis.problems}" Style="{DynamicResource SectionTitle}" Margin="0,12,0,8" />
+        <TextBlock Text="{l:T ui.diagnosis.no-problems}" Style="{DynamicResource Secondary}"
                    Visibility="{Binding Problems.Count, Converter={StaticResource VisibleWhen}, ConverterParameter=invert}" />
         <ItemsControl ItemsSource="{Binding Problems}" ItemTemplate="{StaticResource FindingRow}" Focusable="False" />
 
@@ -135,8 +134,8 @@
                   <ColumnDefinition Width="Auto" SharedSizeGroup="Label" MinWidth="140" />
                   <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="{Binding Label}" Style="{StaticResource Secondary}" Margin="0,0,24,0" />
-                <TextBlock Grid.Column="1" Text="{Binding Value}" Style="{StaticResource Body}" />
+                <TextBlock Text="{Binding Label}" Style="{DynamicResource Secondary}" Margin="0,0,24,0" />
+                <TextBlock Grid.Column="1" Text="{Binding Value}" Style="{DynamicResource Body}" />
               </Grid>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
@@ -152,17 +151,17 @@
         <Expander.Header>
           <TextBlock>
             <Run Text="{l:T ui.security.title}" FontWeight="SemiBold" />
-            <Run Text="  ·  " />
+            <Run Text=": " />
             <Run Text="{Binding Summary, Mode=OneWay}" />
           </TextBlock>
         </Expander.Header>
         <StackPanel Margin="0,4,0,0">
-          <TextBlock Text="{l:T ui.security.admin-note}" Style="{StaticResource Caption}" Margin="0,0,0,8"
+          <TextBlock Text="{l:T ui.security.admin-note}" Style="{DynamicResource Caption}" Margin="0,0,0,8"
                      Visibility="{Binding NeedsAdmin, Converter={StaticResource VisibleWhen}}" />
             <ItemsControl ItemsSource="{Binding Items}" Focusable="False">
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                  <Border Style="{StaticResource Row}">
+                  <Border Style="{DynamicResource Row}">
                     <Grid>
                       <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="24" />
@@ -173,11 +172,11 @@
                                Fill="{Binding StatusKind, Converter={StaticResource StatusBrush}}" />
                       <StackPanel Grid.Column="1">
                         <DockPanel>
-                          <TextBlock DockPanel.Dock="Right" Text="{Binding StateText}" Style="{StaticResource Secondary}" Margin="16,0,0,0" />
-                          <TextBlock Text="{Binding Title}" Style="{StaticResource RowTitle}" />
+                          <TextBlock DockPanel.Dock="Right" Text="{Binding StateText}" Style="{DynamicResource Secondary}" Margin="16,0,0,0" />
+                          <TextBlock Text="{Binding Title}" Style="{DynamicResource RowTitle}" />
                         </DockPanel>
-                        <TextBlock Text="{Binding Description}" Style="{StaticResource Secondary}" />
-                        <TextBlock Text="{Binding Advice}" Style="{StaticResource Body}" Margin="0,6,0,0"
+                        <TextBlock Text="{Binding Description}" Style="{DynamicResource Secondary}" />
+                        <TextBlock Text="{Binding Advice}" Style="{DynamicResource Body}" Margin="0,6,0,0"
                                    Visibility="{Binding Advice, Converter={StaticResource VisibleWhen}}" />
                       </StackPanel>
                       <Button Grid.Column="2" Content="{l:T ui.security.open}" VerticalAlignment="Center" Margin="16,0,0,0"

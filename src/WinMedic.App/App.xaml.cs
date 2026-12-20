@@ -29,7 +29,9 @@ public partial class App : Application
         var engine = new WinMedicEngine();
         try
         {
-            Text.SetLanguage(engine.Settings.Load().Language);
+            var settings = engine.Settings.Load();
+            Text.SetLanguage(settings.Language);
+            ApplyTheme(settings.Theme, settings.Mode);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -44,6 +46,7 @@ public partial class App : Application
             return;
         }
 
+        _engine = engine;
         var main = new MainViewModel(engine, new ShellService());
         var window = new MainWindow { DataContext = main };
         MainWindow = window;
@@ -119,5 +122,79 @@ public partial class App : Application
         {
             // Nothing to remove, or no rights to: harmless either way.
         }
+    }
+
+    /// <summary>Themes with their own look. Any other value is the Windows 11 theme.</summary>
+    private static readonly Dictionary<string, string> Themes = new(StringComparer.Ordinal)
+    {
+        ["clinic"] = "Clinic",
+        ["anime"] = "Anime",
+        ["cyberpunk"] = "Cyberpunk",
+        ["minimal"] = "Minimal",
+    };
+
+    /// <summary>Switches the look of the app while it is open. Mode: "system", "light" or "dark".</summary>
+    internal static void ApplyTheme(string? theme, string? mode)
+    {
+        var app = Current;
+        var dark = mode switch
+        {
+            "dark" => true,
+            "light" => false,
+            _ => SystemUsesDark(),
+        };
+        app.ThemeMode = mode switch
+        {
+            "dark" => ThemeMode.Dark,
+            "light" => ThemeMode.Light,
+            _ => ThemeMode.System,
+        };
+
+        var dictionaries = app.Resources.MergedDictionaries;
+        foreach (var old in dictionaries.Where(d => d.Source?.OriginalString is { } s &&
+                     (s.StartsWith("Theme/Look.", StringComparison.Ordinal) || s.StartsWith("Theme/Palette.", StringComparison.Ordinal))).ToList())
+        {
+            dictionaries.Remove(old);
+        }
+
+        if (theme is not null && Themes.TryGetValue(theme, out var look))
+        {
+            dictionaries.Add(new ResourceDictionary { Source = new Uri($"Theme/Palette.{look}.{(dark ? "Dark" : "Light")}.xaml", UriKind.Relative) });
+            dictionaries.Add(new ResourceDictionary { Source = new Uri($"Theme/Look.{look}.xaml", UriKind.Relative) });
+        }
+    }
+
+    private static bool SystemUsesDark()
+    {
+        using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
+        return key?.GetValue("AppsUseLightTheme") is int light && light == 0;
+    }
+
+    private static WinMedicEngine? _engine;
+
+    /// <summary>Changes the language at once: the window is built again in place, on the settings page.</summary>
+    internal static void ApplyLanguage(string? code)
+    {
+        Text.SetLanguage(code);
+        if (_engine is null || Current.MainWindow is not { } old)
+        {
+            return;
+        }
+
+        var main = new MainViewModel(_engine, new ShellService());
+        var window = new MainWindow
+        {
+            DataContext = main,
+            WindowStartupLocation = WindowStartupLocation.Manual,
+            Left = old.Left,
+            Top = old.Top,
+            Width = old.Width,
+            Height = old.Height,
+        };
+        main.Navigate("settings");
+        Current.MainWindow = window;
+        window.Show();
+        window.WindowState = old.WindowState;
+        old.Close();
     }
 }

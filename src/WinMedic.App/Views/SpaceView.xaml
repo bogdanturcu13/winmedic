@@ -3,12 +3,25 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:l="clr-namespace:WinMedic.App"
              xmlns:v="clr-namespace:WinMedic.App.Views">
-  <TabControl SelectedIndex="{Binding Tab, Mode=TwoWay}" Margin="44,20,0,0" Background="Transparent" BorderThickness="0">
-    <TabItem Header="{l:T ui.space.tab-clean}">
-      <v:CleanersView DataContext="{Binding Cleaners}" Margin="-44,-16,0,0" />
-    </TabItem>
-    <TabItem Header="{l:T ui.space.tab-disk}">
-      <v:DiskView DataContext="{Binding Disk}" Margin="-44,-16,0,0" />
-    </TabItem>
-  </TabControl>
+  <Grid>
+    <TabControl SelectedIndex="{Binding Tab, Mode=TwoWay}" Margin="44,20,0,0" Background="Transparent" BorderThickness="0">
+      <TabItem Header="{l:T ui.space.tab-disk}">
+        <v:DiskView DataContext="{Binding Disk}" Margin="-44,-16,0,0" />
+      </TabItem>
+      <TabItem Header="{l:T ui.space.tab-clean}">
+        <v:CleanersView DataContext="{Binding Cleaners}" Margin="-44,-16,0,0" />
+      </TabItem>
+    </TabControl>
+
+    <!-- Empty the Recycle Bin: small, out of the way, its size in the tooltip. -->
+    <Button HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,20,44,0" Padding="10,5"
+            DataContext="{Binding DataContext.RecycleBin, RelativeSource={RelativeSource AncestorType=Window}}"
+            Command="{Binding EmptyCommand}" ToolTip="{Binding Text}" ToolTipService.ShowOnDisabled="True"
+            AutomationProperties.Name="{l:T ui.recycle.button}">
+      <StackPanel Orientation="Horizontal">
+        <TextBlock Text="&#xE74D;" FontFamily="{StaticResource IconFont}" FontSize="14" VerticalAlignment="Center" />
+        <TextBlock Text="{l:T ui.recycle.button}" Margin="8,0,0,0" VerticalAlignment="Center" />
+      </StackPanel>
+    </Button>
+  </Grid>
 </UserControl>

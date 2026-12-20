@@ -9,7 +9,7 @@ public sealed class SpaceViewModel(CleanersViewModel cleaners, DiskViewModel dis
 
     public DiskViewModel Disk { get; } = disk;
 
-    /// <summary>0 cleanup, 1 disk analysis.</summary>
+    /// <summary>0 disk analysis, 1 cleanup.</summary>
     public int Tab
     {
         get => _tab;

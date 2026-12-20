@@ -8,52 +8,43 @@
       <RowDefinition Height="Auto" />
     </Grid.RowDefinitions>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-      <Grid Style="{StaticResource Page}">
+      <Grid Style="{DynamicResource Page}">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="*" MaxWidth="880" />
         </Grid.ColumnDefinitions>
         <StackPanel>
-          <TextBlock Text="{l:T ui.cleaners.title}" Style="{StaticResource PageTitle}" />
-          <TextBlock Text="{l:T ui.cleaners.intro}" Style="{StaticResource Lead}" />
-        <Border Margin="0,0,0,16" Padding="14,8" CornerRadius="4" Background="{DynamicResource SubtleFillColorSecondaryBrush}"
-                DataContext="{Binding DataContext.RecycleBin, RelativeSource={RelativeSource AncestorType=Window}}">
-          <DockPanel>
-            <Button DockPanel.Dock="Right" Content="{l:T ui.recycle.button}" Command="{Binding EmptyCommand}" Margin="16,0,0,0" />
-            <TextBlock Text="{Binding Text}" Style="{StaticResource Body}" VerticalAlignment="Center" />
-          </DockPanel>
-        </Border>
+          <TextBlock Text="{l:T ui.cleaners.title}" Style="{DynamicResource PageTitle}" />
 
           <StackPanel Orientation="Horizontal">
             <Button Content="{l:T ui.cleaners.start}" Command="{Binding MeasureCommand}" Style="{DynamicResource AccentButtonStyle}" MinWidth="120" />
           </StackPanel>
-          <TextBlock Text="{l:T ui.cleaners.empty}" Style="{StaticResource Secondary}" Margin="0,16,0,0"
+          <TextBlock Text="{l:T ui.cleaners.empty}" Style="{DynamicResource Secondary}" Margin="0,16,0,0"
                      Visibility="{Binding IsIdle, Converter={StaticResource VisibleWhen}}" />
           <StackPanel Margin="0,20,0,0" Visibility="{Binding IsRunning, Converter={StaticResource VisibleWhen}}">
             <ProgressBar IsIndeterminate="True" Width="320" HorizontalAlignment="Left" />
-            <TextBlock Text="{Binding BusyText}" Style="{StaticResource Secondary}" Margin="0,8,0,0" />
+            <TextBlock Text="{Binding BusyText}" Style="{DynamicResource Secondary}" Margin="0,8,0,0" />
           </StackPanel>
           <Border Margin="0,16,0,0" Padding="14,12" CornerRadius="4" Background="{DynamicResource SubtleFillColorSecondaryBrush}"
                   Visibility="{Binding ResultText, Converter={StaticResource VisibleWhen}}">
-            <TextBlock Text="{Binding ResultText}" Style="{StaticResource Body}" />
+            <TextBlock Text="{Binding ResultText}" Style="{DynamicResource Body}" />
           </Border>
 
           <StackPanel Visibility="{Binding HasResult, Converter={StaticResource VisibleWhen}}" Margin="0,32,0,0">
             <TextBlock Text="{Binding Total}" FontSize="28" FontWeight="SemiBold" TextWrapping="Wrap"
                        Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
-            <TextBlock Text="{l:T ui.cleaners.how}" Style="{StaticResource Secondary}" MaxWidth="640" HorizontalAlignment="Left" Margin="0,4,0,0" />
 
             <ItemsControl ItemsSource="{Binding Groups}" Focusable="False" IsEnabled="{Binding IsRunning, Converter={StaticResource Not}}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
                   <StackPanel>
                     <DockPanel Margin="0,32,0,4">
-                      <TextBlock DockPanel.Dock="Right" Text="{Binding TotalText}" Style="{StaticResource Secondary}" VerticalAlignment="Bottom" />
+                      <TextBlock DockPanel.Dock="Right" Text="{Binding TotalText}" Style="{DynamicResource Secondary}" VerticalAlignment="Bottom" />
                       <TextBlock Text="{Binding Title}" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
                     </DockPanel>
                     <ItemsControl ItemsSource="{Binding Items}" Focusable="False">
                       <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                          <Border Style="{StaticResource Row}" Padding="0,10">
+                          <Border Style="{DynamicResource Row}" Padding="0,10">
                             <StackPanel>
                               <Grid>
                                 <Grid.ColumnDefinitions>
@@ -64,15 +55,15 @@
                                 <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" IsEnabled="{Binding CanCheck}" VerticalContentAlignment="Top"
                                           AutomationProperties.Name="{Binding Name}" Margin="0,0,16,0">
                                   <StackPanel Margin="4,0,0,0">
-                                    <TextBlock Text="{Binding Name}" Style="{StaticResource RowTitle}" />
-                                    <TextBlock Text="{Binding SafetyText}" Style="{StaticResource Caption}" Margin="0,2,0,0"
+                                    <TextBlock Text="{Binding Name}" Style="{DynamicResource RowTitle}" />
+                                    <TextBlock Text="{Binding SafetyText}" Style="{DynamicResource Caption}" Margin="0,2,0,0"
                                                Foreground="{Binding Deletable, Converter={StaticResource StatusBrush}}"
                                                Visibility="{Binding Deletable, Converter={StaticResource VisibleWhen}, ConverterParameter=invert}" />
-                                    <TextBlock Text="{Binding Notes}" Style="{StaticResource Secondary}"
+                                    <TextBlock Text="{Binding Notes}" Style="{DynamicResource Secondary}"
                                                Visibility="{Binding HasNotes, Converter={StaticResource VisibleWhen}}" />
                                   </StackPanel>
                                 </CheckBox>
-                                <TextBlock Grid.Column="1" Text="{Binding SizeText}" Style="{StaticResource Body}" TextAlignment="Right"
+                                <TextBlock Grid.Column="1" Text="{Binding SizeText}" Style="{DynamicResource Body}" TextAlignment="Right"
                                            VerticalAlignment="Top" Margin="0,0,12,0" />
                                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top">
                                   <Button Width="32" Height="32" Padding="0" Margin="0,0,4,0"
@@ -93,14 +84,14 @@
                               <Border Margin="28,10,0,0" Padding="12,10" CornerRadius="4" Background="{DynamicResource SubtleFillColorSecondaryBrush}"
                                       Visibility="{Binding IsOpen, Converter={StaticResource VisibleWhen}}">
                                 <StackPanel>
-                                  <TextBlock Text="{Binding PreviewText}" Style="{StaticResource Caption}" FontWeight="SemiBold" />
-                                  <TextBlock Text="{l:T ui.cleaners.preview-largest}" Style="{StaticResource Caption}" Margin="0,4,0,4"
+                                  <TextBlock Text="{Binding PreviewText}" Style="{DynamicResource Caption}" FontWeight="SemiBold" />
+                                  <TextBlock Text="{l:T ui.cleaners.preview-largest}" Style="{DynamicResource Caption}" Margin="0,4,0,4"
                                              Visibility="{Binding HasPreview, Converter={StaticResource VisibleWhen}}" />
                                   <ItemsControl ItemsSource="{Binding PreviewFiles}" Focusable="False">
                                     <ItemsControl.ItemTemplate>
                                       <DataTemplate>
                                         <DockPanel Margin="0,2">
-                                          <TextBlock DockPanel.Dock="Right" Text="{Binding SizeText}" Style="{StaticResource Caption}" Margin="12,0,0,0" />
+                                          <TextBlock DockPanel.Dock="Right" Text="{Binding SizeText}" Style="{DynamicResource Caption}" Margin="12,0,0,0" />
                                           <TextBlock Text="{Binding FullPath}" FontFamily="{StaticResource CodeFont}" FontSize="12"
                                                      TextTrimming="CharacterEllipsis" ToolTip="{Binding FullPath}"
                                                      Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
@@ -131,7 +122,6 @@
             Visibility="{Binding HasResult, Converter={StaticResource VisibleWhen}}">
       <DockPanel>
         <Button DockPanel.Dock="Right" Content="{Binding CleanText}" Command="{Binding CleanCommand}" Style="{DynamicResource AccentButtonStyle}" MinWidth="160" />
-        <TextBlock Text="{l:T ui.cleaners.bar}" Style="{StaticResource Secondary}" VerticalAlignment="Center" Margin="0,0,16,0" />
       </DockPanel>
     </Border>
   </Grid>

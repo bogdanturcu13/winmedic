@@ -5,6 +5,12 @@ namespace WinMedic.Core.Settings;
 /// <summary>Preferences of the app, saved in %LocalAppData%\WinMedic\settings.json.</summary>
 public sealed class AppSettings
 {
+    /// <summary>"fluent" (Windows 11, follows light/dark and the accent colour) or "clinic".</summary>
+    public string Theme { get; set; } = "fluent";
+
+    /// <summary>"system", "light" or "dark", for every theme.</summary>
+    public string Mode { get; set; } = "system";
+
     /// <summary>Interface zoom, 0.8 to 1.6.</summary>
     public double Zoom { get; set; } = 1.0;
 

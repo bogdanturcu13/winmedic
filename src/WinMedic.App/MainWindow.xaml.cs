@@ -7,7 +7,23 @@ namespace WinMedic.App;
 
 public partial class MainWindow : Window
 {
-    public MainWindow() => InitializeComponent();
+    public MainWindow()
+    {
+        InitializeComponent();
+
+        // Each theme can animate the page as it opens (PageEnter in its resources).
+        System.ComponentModel.DependencyPropertyDescriptor
+            .FromProperty(ContentControl.ContentProperty, typeof(ContentControl))
+            .AddValueChanged(PageHost, (_, _) => PlayPageEnter());
+    }
+
+    private void PlayPageEnter()
+    {
+        if (TryFindResource("PageEnter") is System.Windows.Media.Animation.Storyboard story)
+        {
+            story.Begin(PageHost, true);
+        }
+    }
 
     /// <summary>
     /// The pages and the footer (About) are two lists but one navigation: selecting in one clears the other,

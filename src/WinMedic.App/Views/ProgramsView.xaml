@@ -3,22 +3,21 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:l="clr-namespace:WinMedic.App">
   <ScrollViewer VerticalScrollBarVisibility="Auto">
-    <Grid Style="{StaticResource Page}">
+    <Grid Style="{DynamicResource Page}">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*" MaxWidth="880" />
       </Grid.ColumnDefinitions>
       <StackPanel>
-        <TextBlock Text="{l:T ui.programs.title}" Style="{StaticResource PageTitle}" />
-        <TextBlock Text="{l:T ui.programs.intro}" Style="{StaticResource Lead}" />
+        <TextBlock Text="{l:T ui.programs.title}" Style="{DynamicResource PageTitle}" />
 
         <!-- Working and results, shared by every tab -->
         <StackPanel Margin="0,0,0,16" Visibility="{Binding IsBusy, Converter={StaticResource VisibleWhen}}">
           <ProgressBar IsIndeterminate="True" Width="320" HorizontalAlignment="Left" />
-          <TextBlock Text="{Binding BusyText}" Style="{StaticResource Secondary}" Margin="0,8,0,0" />
+          <TextBlock Text="{Binding BusyText}" Style="{DynamicResource Secondary}" Margin="0,8,0,0" />
         </StackPanel>
         <Border Margin="0,0,0,16" Padding="14,12" CornerRadius="4" Background="{DynamicResource SubtleFillColorSecondaryBrush}"
                 Visibility="{Binding ResultText, Converter={StaticResource VisibleWhen}}">
-          <TextBlock Text="{Binding ResultText}" Style="{StaticResource Body}" />
+          <TextBlock Text="{Binding ResultText}" Style="{DynamicResource Body}" />
         </Border>
         <Expander Header="{l:T ui.programs.details}" Margin="0,0,0,16" Visibility="{Binding Log.Count, Converter={StaticResource VisibleWhen}}">
           <ItemsControl ItemsSource="{Binding Log}" Focusable="False" Margin="0,8,0,0">
@@ -39,10 +38,10 @@
               <Border Margin="0,0,0,16" Padding="16,14" CornerRadius="4" Background="{DynamicResource SubtleFillColorSecondaryBrush}"
                       Visibility="{Binding ShowFindLeftovers, Converter={StaticResource VisibleWhen}}">
                 <StackPanel>
-                  <TextBlock Text="{l:T ui.programs.leftovers-intro}" Style="{StaticResource Body}" />
+                  <TextBlock Text="{l:T ui.programs.leftovers-intro}" Style="{DynamicResource Body}" />
                   <Button Content="{l:T ui.programs.find-leftovers}" Command="{Binding FindLeftoversCommand}" HorizontalAlignment="Left" Margin="0,10,0,0" />
                   <StackPanel Visibility="{Binding HasLeftovers, Converter={StaticResource VisibleWhen}}" Margin="0,12,0,0">
-                    <TextBlock Text="{Binding LeftoversTitle}" Style="{StaticResource RowTitle}" />
+                    <TextBlock Text="{Binding LeftoversTitle}" Style="{DynamicResource RowTitle}" />
                     <ItemsControl ItemsSource="{Binding Leftovers}" Focusable="False">
                       <ItemsControl.ItemTemplate>
                         <DataTemplate>
@@ -73,17 +72,17 @@
               <ItemsControl ItemsSource="{Binding Installed}" Focusable="False" Margin="0,12,0,0">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate>
-                    <Border Style="{StaticResource Row}" Padding="0,8">
+                    <Border Style="{DynamicResource Row}" Padding="0,8">
                       <DockPanel>
-                        <TextBlock DockPanel.Dock="Right" Text="{Binding StatusText}" Style="{StaticResource Caption}" VerticalAlignment="Center"
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding StatusText}" Style="{DynamicResource Caption}" VerticalAlignment="Center"
                                    Foreground="{Binding StatusKind, Converter={StaticResource StatusBrush}}" Margin="16,0,0,0" />
                         <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" IsEnabled="{Binding CanCheck}"
                                   AutomationProperties.Name="{Binding Name}" VerticalContentAlignment="Center">
                           <DockPanel Margin="4,0,0,0">
                             <l:AppIcon DockPanel.Dock="Left" Icon="{Binding Icon}" Label="{Binding Name}" Margin="0,0,12,0" VerticalAlignment="Center" />
                             <StackPanel VerticalAlignment="Center">
-                              <TextBlock Text="{Binding Name}" Style="{StaticResource RowTitle}" TextTrimming="CharacterEllipsis" />
-                              <TextBlock Text="{Binding Details}" Style="{StaticResource Secondary}"
+                              <TextBlock Text="{Binding Name}" Style="{DynamicResource RowTitle}" TextTrimming="CharacterEllipsis" />
+                              <TextBlock Text="{Binding Details}" Style="{DynamicResource Secondary}"
                                          Visibility="{Binding Details, Converter={StaticResource VisibleWhen}}" />
                             </StackPanel>
                           </DockPanel>
@@ -99,25 +98,25 @@
           <!-- Updates -->
           <TabItem Header="{l:T ui.programs.tab-updates}">
             <StackPanel Margin="0,16,0,0">
-              <TextBlock Text="{l:T ui.programs.no-winget}" Style="{StaticResource Body}" Margin="0,0,0,12"
+              <TextBlock Text="{l:T ui.programs.no-winget}" Style="{DynamicResource Body}" Margin="0,0,0,12"
                          Visibility="{Binding WinGetAvailable, Converter={StaticResource VisibleWhen}, ConverterParameter=invert}" />
               <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                   <Button Content="{l:T ui.programs.check}" Command="{Binding CheckUpgradesCommand}" Margin="0,0,8,0" />
                   <Button Content="{l:T ui.programs.update-selected}" Command="{Binding UpgradeSelectedCommand}" Style="{DynamicResource AccentButtonStyle}" />
                 </StackPanel>
-                <TextBlock Text="{Binding UpgradesText}" Style="{StaticResource RowTitle}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding UpgradesText}" Style="{DynamicResource RowTitle}" VerticalAlignment="Center" />
               </DockPanel>
               <ItemsControl ItemsSource="{Binding Upgrades}" Focusable="False" Margin="0,12,0,0" IsEnabled="{Binding IsIdle}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate>
-                    <Border Style="{StaticResource Row}" Padding="0,10">
+                    <Border Style="{DynamicResource Row}" Padding="0,10">
                       <DockPanel>
-                        <TextBlock DockPanel.Dock="Right" Text="{Binding Versions}" Style="{StaticResource Secondary}" VerticalAlignment="Center" Margin="16,0,0,0" />
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding Versions}" Style="{DynamicResource Secondary}" VerticalAlignment="Center" Margin="16,0,0,0" />
                         <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" AutomationProperties.Name="{Binding Name}" VerticalContentAlignment="Center">
                           <StackPanel Orientation="Horizontal" Margin="4,0,0,0">
                             <l:AppIcon Icon="{Binding Icon}" Label="{Binding Name}" Margin="0,0,12,0" />
-                            <TextBlock Text="{Binding Name}" Style="{StaticResource RowTitle}" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding Name}" Style="{DynamicResource RowTitle}" VerticalAlignment="Center" />
                           </StackPanel>
                         </CheckBox>
                       </DockPanel>
@@ -131,22 +130,21 @@
           <!-- Startup -->
           <TabItem Header="{l:T ui.programs.tab-startup}">
             <StackPanel Margin="0,16,0,0">
-              <TextBlock Text="{Binding StartupText}" Style="{StaticResource RowTitle}" />
-              <TextBlock Text="{l:T ui.startup.intro}" Style="{StaticResource Secondary}" MaxWidth="640" HorizontalAlignment="Left" />
+              <TextBlock Text="{Binding StartupText}" Style="{DynamicResource RowTitle}" />
               <ItemsControl ItemsSource="{Binding Startup}" Focusable="False" Margin="0,12,0,0">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate>
-                    <Border Style="{StaticResource Row}" Padding="0,8" ToolTip="{Binding Tooltip}">
+                    <Border Style="{DynamicResource Row}" Padding="0,8" ToolTip="{Binding Tooltip}">
                       <DockPanel>
                         <CheckBox DockPanel.Dock="Right" IsChecked="{Binding IsEnabled, Mode=TwoWay}" Content="{l:T ui.startup.on}"
                                   VerticalAlignment="Center" Margin="16,0,0,0" AutomationProperties.Name="{Binding DisplayName}" />
                         <l:AppIcon DockPanel.Dock="Left" Icon="{Binding Icon}" Label="{Binding DisplayName}" Margin="0,0,12,0" VerticalAlignment="Center" />
                         <StackPanel VerticalAlignment="Center">
-                          <TextBlock Text="{Binding DisplayName}" Style="{StaticResource RowTitle}" />
-                          <TextBlock Text="{Binding Advice}" Style="{StaticResource Caption}"
+                          <TextBlock Text="{Binding DisplayName}" Style="{DynamicResource RowTitle}" />
+                          <TextBlock Text="{Binding Advice}" Style="{DynamicResource Caption}"
                                      Foreground="{Binding AdviceKind, Converter={StaticResource StatusBrush}}"
                                      Visibility="{Binding Advice, Converter={StaticResource VisibleWhen}}" />
-                          <TextBlock Text="{Binding Details}" Style="{StaticResource Caption}"
+                          <TextBlock Text="{Binding Details}" Style="{DynamicResource Caption}"
                                      Visibility="{Binding Details, Converter={StaticResource VisibleWhen}}" />
                         </StackPanel>
                       </DockPanel>
@@ -160,7 +158,7 @@
           <!-- Install -->
           <TabItem Header="{l:T ui.programs.tab-install}">
             <StackPanel Margin="0,16,0,0">
-              <TextBlock Text="{l:T ui.programs.no-winget}" Style="{StaticResource Body}" Margin="0,0,0,12"
+              <TextBlock Text="{l:T ui.programs.no-winget}" Style="{DynamicResource Body}" Margin="0,0,0,12"
                          Visibility="{Binding WinGetAvailable, Converter={StaticResource VisibleWhen}, ConverterParameter=invert}" />
               <DockPanel>
                 <Button DockPanel.Dock="Right" Content="{Binding InstallText}" Command="{Binding InstallCommand}"
@@ -173,25 +171,24 @@
                              Visibility="{Binding AppSearch, Converter={StaticResource VisibleWhen}, ConverterParameter=invert}" />
                 </Grid>
               </DockPanel>
-              <TextBlock Text="{l:T ui.programs.install-note}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
               <ItemsControl ItemsSource="{Binding AppGroups}" Focusable="False" IsEnabled="{Binding IsIdle}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate>
                     <StackPanel>
-                      <TextBlock Text="{Binding Title}" Style="{StaticResource SectionTitle}" Margin="0,28,0,4" />
+                      <TextBlock Text="{Binding Title}" Style="{DynamicResource SectionTitle}" Margin="0,28,0,4" />
                       <ItemsControl ItemsSource="{Binding Items}" Focusable="False">
                         <ItemsControl.ItemTemplate>
                           <DataTemplate>
-                            <Border Style="{StaticResource Row}" Padding="0,10">
+                            <Border Style="{DynamicResource Row}" Padding="0,10">
                               <DockPanel>
-                                <TextBlock DockPanel.Dock="Right" Text="{Binding StatusText}" Style="{StaticResource Caption}" VerticalAlignment="Center"
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding StatusText}" Style="{DynamicResource Caption}" VerticalAlignment="Center"
                                            Foreground="{DynamicResource SystemFillColorSuccessBrush}" Margin="16,0,0,0" />
                                 <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" IsEnabled="{Binding CanCheck}"
                                           AutomationProperties.Name="{Binding Name}" VerticalContentAlignment="Center">
                                   <DockPanel Margin="4,0,0,0">
                                     <StackPanel VerticalAlignment="Center">
-                                      <TextBlock Text="{Binding Name}" Style="{StaticResource RowTitle}" />
-                                      <TextBlock Text="{Binding Description}" Style="{StaticResource Secondary}" TextTrimming="CharacterEllipsis" />
+                                      <TextBlock Text="{Binding Name}" Style="{DynamicResource RowTitle}" />
+                                      <TextBlock Text="{Binding Description}" Style="{DynamicResource Secondary}" TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
                                   </DockPanel>
                                 </CheckBox>

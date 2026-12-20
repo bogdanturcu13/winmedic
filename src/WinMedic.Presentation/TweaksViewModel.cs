@@ -116,7 +116,7 @@ public sealed class TweakItem : ObservableObject
                 tags.Add(Get("ui.tweaks.restart." + Definition.Restart));
             }
 
-            return string.Join(" · ", tags);
+            return string.Join(", ", tags);
         }
     }
 

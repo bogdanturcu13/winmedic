@@ -32,6 +32,12 @@ public interface IShell
     /// <summary>Starts a downloaded WinMedic installer in silent mode and closes the app; the installer opens it again.</summary>
     void RunInstallerAndExit(string installer);
 
+    /// <summary>Changes the look of the app at once.</summary>
+    void ApplyTheme(string theme, string mode);
+
+    /// <summary>Shows the app in another language straight away (null: the language of Windows).</summary>
+    void ApplyLanguage(string? code);
+
     /// <summary>Restarts File Explorer so taskbar and Explorer settings show up.</summary>
     void RestartExplorer();
 

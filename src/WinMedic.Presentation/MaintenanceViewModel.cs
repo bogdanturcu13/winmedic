@@ -14,7 +14,7 @@ public sealed record RepairItem(RepairDefinition Repair)
 
     public string When => Get($"repair.{Repair.Id}.when");
 
-    public string Facts => string.Join("  ·  ", new[]
+    public string Facts => string.Join(", ", new[]
     {
         Repair.Minutes <= 1 ? Get("ui.repair.minute") : Get("ui.repair.minutes", Repair.Minutes),
         Repair.NeedsAdmin ? Get("ui.repair.admin") : null,

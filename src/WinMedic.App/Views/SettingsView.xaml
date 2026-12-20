@@ -3,55 +3,72 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:l="clr-namespace:WinMedic.App">
   <ScrollViewer VerticalScrollBarVisibility="Auto">
-    <Grid Style="{StaticResource Page}">
+    <Grid Style="{DynamicResource Page}">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*" MaxWidth="880" />
       </Grid.ColumnDefinitions>
       <StackPanel>
-        <TextBlock Text="{l:T ui.settings.title}" Style="{StaticResource PageTitle}" />
-        <TextBlock Text="{l:T ui.settings.intro}" Style="{StaticResource Lead}" />
+        <TextBlock Text="{l:T ui.settings.title}" Style="{DynamicResource PageTitle}" />
 
-        <Border Style="{StaticResource Row}">
+        <Border Style="{DynamicResource Row}">
           <DockPanel>
             <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Languages}" SelectedItem="{Binding Language, Mode=TwoWay}"
                       DisplayMemberPath="Name" Width="200" VerticalAlignment="Center" AutomationProperties.Name="{l:T ui.settings.language}" />
             <StackPanel>
-              <TextBlock Text="{l:T ui.settings.language}" Style="{StaticResource RowTitle}" />
-              <TextBlock Text="{l:T ui.settings.language-detail}" Style="{StaticResource Secondary}" />
+              <TextBlock Text="{l:T ui.settings.language}" Style="{DynamicResource RowTitle}" />
             </StackPanel>
           </DockPanel>
         </Border>
 
-        <Border Style="{StaticResource Row}">
+        <Border Style="{DynamicResource Row}">
+          <DockPanel>
+            <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Modes}" SelectedItem="{Binding Mode, Mode=TwoWay}"
+                      DisplayMemberPath="Name" Width="200" VerticalAlignment="Center" AutomationProperties.Name="{l:T ui.settings.mode}" />
+            <StackPanel>
+              <TextBlock Text="{l:T ui.settings.mode}" Style="{DynamicResource RowTitle}" />
+            </StackPanel>
+          </DockPanel>
+        </Border>
+
+        <Border Style="{DynamicResource Row}">
+          <DockPanel>
+            <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme, Mode=TwoWay}"
+                      DisplayMemberPath="Name" Width="200" VerticalAlignment="Center" AutomationProperties.Name="{l:T ui.settings.theme}" />
+            <StackPanel>
+              <TextBlock Text="{l:T ui.settings.theme}" Style="{DynamicResource RowTitle}" />
+            </StackPanel>
+          </DockPanel>
+        </Border>
+
+        <Border Style="{DynamicResource Row}">
           <CheckBox IsChecked="{Binding CheckUpdatesAtStart, Mode=TwoWay}">
             <StackPanel Margin="4,0,0,0">
-              <TextBlock Text="{l:T ui.settings.check-updates}" Style="{StaticResource RowTitle}" />
-              <TextBlock Text="{l:T ui.settings.check-updates-detail}" Style="{StaticResource Secondary}" />
+              <TextBlock Text="{l:T ui.settings.check-updates}" Style="{DynamicResource RowTitle}" />
             </StackPanel>
           </CheckBox>
         </Border>
 
-        <Border Style="{StaticResource Row}">
+        <Border Style="{DynamicResource Row}">
           <DockPanel>
             <Button DockPanel.Dock="Right" Content="{l:T ui.settings.open-data}" Command="{Binding OpenDataCommand}" VerticalAlignment="Center" />
             <StackPanel>
-              <TextBlock Text="{l:T ui.settings.data}" Style="{StaticResource RowTitle}" />
-              <TextBlock Text="{Binding DataFolder}" Style="{StaticResource Secondary}" />
+              <TextBlock Text="{l:T ui.settings.data}" Style="{DynamicResource RowTitle}" />
+              <TextBlock Text="{Binding DataFolder}" Style="{DynamicResource Secondary}" />
             </StackPanel>
           </DockPanel>
         </Border>
 
         <!-- About -->
         <StackPanel Margin="0,32,0,0" DataContext="{Binding DataContext.About, RelativeSource={RelativeSource AncestorType=Window}}">
-          <TextBlock Text="{l:T ui.about.title}" Style="{StaticResource SectionTitle}" />
-          <TextBlock Style="{StaticResource Secondary}" Margin="0,6,0,0">
+          <TextBlock Text="{l:T ui.about.title}" Style="{DynamicResource SectionTitle}" />
+          <TextBlock Style="{DynamicResource Secondary}" Margin="0,6,0,0">
             <Run Text="{l:T ui.about.version}" />
             <Run Text="{Binding Version, Mode=OneWay}" />
           </TextBlock>
 
-          <TextBlock Text="{l:T ui.about.body}" Style="{StaticResource Body}" MaxWidth="640" HorizontalAlignment="Left" Margin="0,28,0,0" />
-          <TextBlock Text="{l:T ui.about.privacy}" Style="{StaticResource Body}" MaxWidth="640" HorizontalAlignment="Left" Margin="0,12,0,0" />
-          <TextBlock Text="{l:T ui.about.license}" Style="{StaticResource Body}" MaxWidth="640" HorizontalAlignment="Left" Margin="0,12,0,0" />
+          <TextBlock Text="{l:T ui.about.body}" Style="{DynamicResource Body}" MaxWidth="640" HorizontalAlignment="Left" Margin="0,28,0,0" />
+          <TextBlock Text="{l:T ui.about.privacy}" Style="{DynamicResource Body}" MaxWidth="640" HorizontalAlignment="Left" Margin="0,12,0,0" />
+          <TextBlock Text="{l:T ui.about.license}" Style="{DynamicResource Body}" MaxWidth="640" HorizontalAlignment="Left" Margin="0,12,0,0" />
 
           <StackPanel Orientation="Horizontal" Margin="0,28,0,0">
             <Button Content="{l:T ui.about.code}" Command="{Binding OpenUrlCommand}"
@@ -63,11 +80,11 @@
           <DockPanel Margin="0,16,0,0" Visibility="{Binding UpdateText, Converter={StaticResource VisibleWhen}}">
             <Button DockPanel.Dock="Right" Content="{l:T ui.about.download}" Command="{Binding DownloadCommand}" Margin="16,0,0,0"
                     Style="{DynamicResource AccentButtonStyle}" Visibility="{Binding HasDownload, Converter={StaticResource VisibleWhen}}" />
-            <TextBlock Text="{Binding UpdateText}" Style="{StaticResource Body}" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding UpdateText}" Style="{DynamicResource Body}" VerticalAlignment="Center" />
           </DockPanel>
         </StackPanel>
 
-        <TextBlock Text="{Binding Message}" Style="{StaticResource Body}" Margin="0,16,0,0"
+        <TextBlock Text="{Binding Message}" Style="{DynamicResource Body}" Margin="0,16,0,0"
                    Visibility="{Binding Message, Converter={StaticResource VisibleWhen}}" />
       </StackPanel>
     </Grid>

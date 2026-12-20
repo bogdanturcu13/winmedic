@@ -37,6 +37,16 @@ internal sealed class FakeShell : IShell
 
     public void RunInstallerAndExit(string installer) => Installer = installer;
 
+    public string? Theme { get; private set; }
+
+    public string? Mode { get; private set; }
+
+    public void ApplyTheme(string theme, string mode) => (Theme, Mode) = (theme, mode);
+
+    public string? Language { get; private set; } = "unset";
+
+    public void ApplyLanguage(string? code) => Language = code;
+
     public bool RestartAsAdministrator(string? arguments = null)
     {
         RestartArguments = arguments;

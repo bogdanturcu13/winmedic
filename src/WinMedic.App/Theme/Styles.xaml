@@ -14,6 +14,7 @@
   <l:NotConverter x:Key="Not" />
 
   <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+  <FontFamily x:Key="AppFont">Segoe UI Variable Text, Segoe UI</FontFamily>
   <FontFamily x:Key="CodeFont">Cascadia Mono, Consolas</FontFamily>
 
   <Style x:Key="PageTitle" TargetType="TextBlock">
@@ -21,6 +22,7 @@
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
     <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="Margin" Value="0,0,0,24" />
   </Style>
 
   <Style x:Key="Lead" TargetType="TextBlock">
@@ -114,4 +116,8 @@
   <Style x:Key="Page" TargetType="Grid">
     <Setter Property="Margin" Value="44,36,44,48" />
   </Style>
+
+  <Storyboard x:Key="PageEnter">
+    <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.15" />
+  </Storyboard>
 </ResourceDictionary>

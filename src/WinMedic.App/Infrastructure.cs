@@ -53,6 +53,11 @@ public sealed class ShellService : IShell
         }
     }
 
+    public void ApplyTheme(string theme, string mode) => App.ApplyTheme(theme, mode);
+
+    public void ApplyLanguage(string? code) =>
+        Application.Current.Dispatcher.BeginInvoke(() => App.ApplyLanguage(code));
+
     public void RunInstallerAndExit(string installer)
     {
         // Silent install over the running copy; the installer starts WinMedic again when it finishes.

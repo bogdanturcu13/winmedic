@@ -2,9 +2,9 @@
 
 # WinMedic
 
-**A Windows technician, not a switchboard.** WinMedic diagnoses your PC and network first, explains what it finds, ranks the few changes that matter, and applies the Windows settings you choose with a restore point and a tested undo.
+WinMedic diagnoses your PC and network first, explains what it finds, ranks the few changes that matter, and applies the Windows settings you choose with a restore point and a tested undo.
 
-> Status: **0.7.** Everything that changes the PC shows what it will do first, asks before it does it, and can be undone. Still to come for 1.0: code signing and publishing to winget and the Microsoft Store.
+> Status: **0.10.** Everything that changes the PC shows what it will do first and asks before it does it. Every Windows setting it applies can be undone. Still to come for 1.0: code signing and publishing to winget and the Microsoft Store.
 
 [Español](README.es.md)
 
@@ -61,7 +61,7 @@ For SSD temperature and system settings, use **Restart as administrator** in the
 | `winmedic-cli disk [PATH] [--depth 3] [--top 20]` | What fills a drive, by folder, plus large files and known caches |
 | `winmedic-cli cleaners` | Size of known caches, temp files and package caches, and what is safe to delete |
 | `winmedic-cli tweaks list \| status \| plan [ids…]` | Catalog tweaks, their current state, and a dry run of the change |
-| `winmedic-cli tweaks apply <ids… \| recommended>` · `revert <ids…>` · `undo` | Apply or revert with a restore point first (administrator terminal); `undo` puts the last batch back |
+| `winmedic-cli tweaks apply <ids… \| recommended>`, `revert <ids…>`, `undo` | Apply or revert with a restore point first (administrator terminal); `undo` puts the last batch back |
 | `winmedic-cli catalog validate [dir]` | Validate the catalog (used by CI) |
 | `winmedic-cli clean [--yes]` | Shows what would be deleted; deletes it with `--yes` |
 | `winmedic-cli catalog docs [OUT]` | One public page per setting ([docs/tweaks](docs/tweaks/README.md)) |

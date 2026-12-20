@@ -107,7 +107,7 @@ public sealed class InstalledItem(InstalledProgram program) : ObservableObject
     public IconLocation? Icon { get; } = AppIcons.Parse(program.DisplayIcon);
 
     /// <summary>Version and size only: enough to tell two copies apart.</summary>
-    public string Details => string.Join("  ·  ", new[]
+    public string Details => string.Join(", ", new[]
     {
         Program.Version,
         Program.Bytes > 0 ? Loc.Size(Program.Bytes) : null,

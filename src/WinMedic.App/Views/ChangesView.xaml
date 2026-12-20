@@ -3,32 +3,30 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:l="clr-namespace:WinMedic.App">
   <ScrollViewer VerticalScrollBarVisibility="Auto">
-    <Grid Style="{StaticResource Page}">
+    <Grid Style="{DynamicResource Page}">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*" MaxWidth="880" />
       </Grid.ColumnDefinitions>
       <StackPanel>
-        <TextBlock Text="{l:T ui.changes.title}" Style="{StaticResource PageTitle}" />
-        <TextBlock Text="{l:T ui.changes.intro}" Style="{StaticResource Lead}" />
+        <TextBlock Text="{l:T ui.changes.title}" Style="{DynamicResource PageTitle}" />
 
         <Border Margin="0,0,0,16" Padding="14,10" CornerRadius="4" Background="{DynamicResource SystemFillColorCautionBackgroundBrush}"
                 Visibility="{Binding NeedsAdmin, Converter={StaticResource VisibleWhen}}">
           <DockPanel>
             <Button DockPanel.Dock="Right" Content="{l:T ui.admin.restart}" Command="{Binding RestartAsAdminCommand}" Margin="16,0,0,0" />
-            <TextBlock Text="{l:T ui.changes.admin}" Style="{StaticResource Body}" VerticalAlignment="Center" />
+            <TextBlock Text="{l:T ui.changes.admin}" Style="{DynamicResource Body}" VerticalAlignment="Center" />
           </DockPanel>
         </Border>
         <StackPanel Margin="0,0,0,24" DataContext="{Binding DataContext.Measurements, RelativeSource={RelativeSource AncestorType=Window}}">
           <!-- Before and after -->
           <DockPanel Margin="0,0,0,0">
             <Button DockPanel.Dock="Right" Content="{l:T ui.home.measure}" Command="{Binding MeasureCommand}" VerticalAlignment="Bottom" Margin="16,0,0,8" />
-            <TextBlock Text="{l:T ui.home.measure-title}" Style="{StaticResource SectionTitle}" />
+            <TextBlock Text="{l:T ui.home.measure-title}" Style="{DynamicResource SectionTitle}" />
           </DockPanel>
-          <TextBlock Text="{l:T ui.home.measure-intro}" Style="{StaticResource Secondary}" MaxWidth="640" HorizontalAlignment="Left" />
-          <TextBlock Text="{Binding MeasureHint}" Style="{StaticResource Body}" Margin="0,12,0,0"
+          <TextBlock Text="{Binding MeasureHint}" Style="{DynamicResource Body}" Margin="0,12,0,0"
                      Visibility="{Binding MeasureHint, Converter={StaticResource VisibleWhen}}" />
           <StackPanel Margin="0,16,0,0" Visibility="{Binding HasMetrics, Converter={StaticResource VisibleWhen}}">
-            <TextBlock Text="{Binding ComparisonTitle}" Style="{StaticResource Caption}" Margin="0,0,0,8" />
+            <TextBlock Text="{Binding ComparisonTitle}" Style="{DynamicResource Caption}" Margin="0,0,0,8" />
             <Grid Margin="0,0,0,4">
               <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
@@ -36,14 +34,14 @@
                 <ColumnDefinition Width="120" />
                 <ColumnDefinition Width="120" />
               </Grid.ColumnDefinitions>
-              <TextBlock Grid.Column="1" Text="{l:T ui.home.before}" Style="{StaticResource Caption}" TextAlignment="Right" />
-              <TextBlock Grid.Column="2" Text="{l:T ui.home.after}" Style="{StaticResource Caption}" TextAlignment="Right" />
-              <TextBlock Grid.Column="3" Text="{l:T ui.home.difference}" Style="{StaticResource Caption}" TextAlignment="Right" />
+              <TextBlock Grid.Column="1" Text="{l:T ui.home.before}" Style="{DynamicResource Caption}" TextAlignment="Right" />
+              <TextBlock Grid.Column="2" Text="{l:T ui.home.after}" Style="{DynamicResource Caption}" TextAlignment="Right" />
+              <TextBlock Grid.Column="3" Text="{l:T ui.home.difference}" Style="{DynamicResource Caption}" TextAlignment="Right" />
             </Grid>
             <ItemsControl ItemsSource="{Binding Metrics}" Focusable="False">
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                  <Border Style="{StaticResource Row}" Padding="0,10">
+                  <Border Style="{DynamicResource Row}" Padding="0,10">
                     <Grid>
                       <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -51,10 +49,10 @@
                         <ColumnDefinition Width="120" />
                         <ColumnDefinition Width="120" />
                       </Grid.ColumnDefinitions>
-                      <TextBlock Text="{Binding Name}" Style="{StaticResource Body}" />
-                      <TextBlock Grid.Column="1" Text="{Binding Before}" Style="{StaticResource Body}" TextAlignment="Right" />
-                      <TextBlock Grid.Column="2" Text="{Binding After}" Style="{StaticResource Body}" TextAlignment="Right" />
-                      <TextBlock Grid.Column="3" Text="{Binding Difference}" Style="{StaticResource Body}" TextAlignment="Right" FontWeight="SemiBold"
+                      <TextBlock Text="{Binding Name}" Style="{DynamicResource Body}" />
+                      <TextBlock Grid.Column="1" Text="{Binding Before}" Style="{DynamicResource Body}" TextAlignment="Right" />
+                      <TextBlock Grid.Column="2" Text="{Binding After}" Style="{DynamicResource Body}" TextAlignment="Right" />
+                      <TextBlock Grid.Column="3" Text="{Binding Difference}" Style="{DynamicResource Body}" TextAlignment="Right" FontWeight="SemiBold"
                                  Foreground="{Binding Kind, Converter={StaticResource StatusBrush}}" />
                     </Grid>
                   </Border>
@@ -65,20 +63,20 @@
         </StackPanel>
         <Border Margin="0,0,0,16" Padding="14,12" CornerRadius="4" Background="{DynamicResource SubtleFillColorSecondaryBrush}"
                 Visibility="{Binding ResultText, Converter={StaticResource VisibleWhen}}">
-          <TextBlock Text="{Binding ResultText}" Style="{StaticResource Body}" />
+          <TextBlock Text="{Binding ResultText}" Style="{DynamicResource Body}" />
         </Border>
-        <TextBlock Text="{l:T ui.changes.empty}" Style="{StaticResource Secondary}"
+        <TextBlock Text="{l:T ui.changes.empty}" Style="{DynamicResource Secondary}"
                    Visibility="{Binding IsEmpty, Converter={StaticResource VisibleWhen}}" />
 
         <ItemsControl ItemsSource="{Binding Groups}" Focusable="False">
           <ItemsControl.ItemTemplate>
             <DataTemplate>
               <StackPanel>
-                <TextBlock Text="{Binding Title}" Style="{StaticResource SectionTitle}" Margin="0,28,0,4" />
+                <TextBlock Text="{Binding Title}" Style="{DynamicResource SectionTitle}" Margin="0,28,0,4" />
                 <ItemsControl ItemsSource="{Binding Items}" Focusable="False">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                      <Border Style="{StaticResource Row}" Padding="0,10">
+                      <Border Style="{DynamicResource Row}" Padding="0,10">
                         <StackPanel>
                           <Grid>
                             <Grid.ColumnDefinitions>
@@ -89,11 +87,11 @@
                             <Ellipse Width="8" Height="8" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="0,7,0,0"
                                      Fill="{Binding StatusKind, Converter={StaticResource StatusBrush}}" />
                             <StackPanel Grid.Column="1">
-                              <TextBlock Text="{Binding Title}" Style="{StaticResource RowTitle}" />
-                              <TextBlock Style="{StaticResource Secondary}">
-                                <Run Text="{Binding ActionText, Mode=OneWay}" /><Run Text="  ·  " /><Run Text="{Binding TimeText, Mode=OneWay}" />
+                              <TextBlock Text="{Binding Title}" Style="{DynamicResource RowTitle}" />
+                              <TextBlock Style="{DynamicResource Secondary}">
+                                <Run Text="{Binding ActionText, Mode=OneWay}" /><Run Text=", " /><Run Text="{Binding TimeText, Mode=OneWay}" />
                               </TextBlock>
-                              <TextBlock Text="{Binding Note}" Style="{StaticResource Caption}" Margin="0,2,0,0"
+                              <TextBlock Text="{Binding Note}" Style="{DynamicResource Caption}" Margin="0,2,0,0"
                                          Foreground="{DynamicResource SystemFillColorCautionBrush}"
                                          Visibility="{Binding Note, Converter={StaticResource VisibleWhen}}" />
                             </StackPanel>

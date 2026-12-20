@@ -30,7 +30,7 @@ public static class Report
         var sb = new StringBuilder();
         sb.AppendLine(CultureInfo.InvariantCulture, $"# {Get("report.title")}");
         sb.AppendLine();
-        sb.AppendLine(CultureInfo.InvariantCulture, $"{inv.CollectedAt:yyyy-MM-dd HH:mm} · {inv.System?.Manufacturer} {inv.System?.Model} · {inv.System?.OsCaption} {inv.System?.OsBuild}");
+        sb.AppendLine(CultureInfo.InvariantCulture, $"{inv.CollectedAt:yyyy-MM-dd HH:mm}, {inv.System?.Manufacturer} {inv.System?.Model}, {inv.System?.OsCaption} {inv.System?.OsBuild}");
         sb.AppendLine();
 
         var top = result.Top;
@@ -66,7 +66,7 @@ public static class Report
         {
             var total = inv.MemoryModules.Sum(m => m.CapacityBytes) / (double)RuleEngine.GiB;
             sb.AppendLine(CultureInfo.InvariantCulture,
-                $"- RAM: {total:0} GB · {inv.MemoryModules.Count} × {string.Join(", ", inv.MemoryModules.Select(m => $"{m.ConfiguredMhz ?? m.RatedMhz} MHz {m.PartNumber}".Trim()).Distinct())}");
+                $"- RAM: {total:0} GB, {inv.MemoryModules.Count} × {string.Join(", ", inv.MemoryModules.Select(m => $"{m.ConfiguredMhz ?? m.RatedMhz} MHz {m.PartNumber}".Trim()).Distinct())}");
         }
 
         foreach (var g in inv.Gpus)
@@ -76,7 +76,7 @@ public static class Report
 
         foreach (var d in inv.PhysicalDisks)
         {
-            sb.AppendLine(CultureInfo.InvariantCulture, $"- {Get("report.disk")}: {d.Name} · {d.MediaType} {d.BusType} · {d.SizeBytes / (double)RuleEngine.GiB:0} GB · {d.Health}");
+            sb.AppendLine(CultureInfo.InvariantCulture, $"- {Get("report.disk")}: {d.Name}, {d.MediaType} {d.BusType}, {d.SizeBytes / (double)RuleEngine.GiB:0} GB, {d.Health}");
         }
 
         foreach (var v in inv.Volumes)
@@ -88,17 +88,17 @@ public static class Report
         {
             if (net.Wifi is { } w)
             {
-                sb.AppendLine(CultureInfo.InvariantCulture, $"- Wi-Fi: {w.Ssid} · {w.Band} ch {w.Channel} · {w.RssiDbm} dBm · {w.ReceiveRateMbps:0}/{w.TransmitRateMbps:0} Mbps");
+                sb.AppendLine(CultureInfo.InvariantCulture, $"- Wi-Fi: {w.Ssid}, {w.Band} ch {w.Channel}, {w.RssiDbm} dBm, {w.ReceiveRateMbps:0}/{w.TransmitRateMbps:0} Mbps");
             }
 
             foreach (var p in net.IdlePings)
             {
-                sb.AppendLine(CultureInfo.InvariantCulture, $"- Ping {p.Target}: {p.AvgMs:0.#} ms · jitter {p.JitterMs:0.#} ms · {p.LossPercent:0.#} %");
+                sb.AppendLine(CultureInfo.InvariantCulture, $"- Ping {p.Target}: {p.AvgMs:0.#} ms, jitter {p.JitterMs:0.#} ms, {p.LossPercent:0.#} %");
             }
 
             if (net.Throughput is { } t)
             {
-                sb.AppendLine(CultureInfo.InvariantCulture, $"- {Get("report.download")}: {t.DownloadMbps:0.#} Mbps · bufferbloat +{t.BufferbloatMs:0.#} ms");
+                sb.AppendLine(CultureInfo.InvariantCulture, $"- {Get("report.download")}: {t.DownloadMbps:0.#} Mbps, bufferbloat +{t.BufferbloatMs:0.#} ms");
             }
         }
 

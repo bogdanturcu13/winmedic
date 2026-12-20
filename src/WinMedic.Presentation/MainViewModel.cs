@@ -35,9 +35,9 @@ public sealed class MainViewModel : ObservableObject
         [
             new NavItem("diagnosis", Get("ui.nav.diagnosis"), "\uE9D9", Diagnosis),
             new NavItem("tweaks", Get("ui.nav.tweaks"), "\uEC4A", Tweaks),
-            new NavItem("games", Get("ui.nav.games"), "\uE7FC", Games),
             new NavItem("programs", Get("ui.nav.programs"), "\uE71D", Programs),
             new NavItem("space", Get("ui.nav.space"), "\uEDA2", Space),
+            new NavItem("games", Get("ui.nav.games"), "\uE7FC", Games),
             new NavItem("maintenance", Get("ui.nav.maintenance"), "\uE90F", Maintenance),
             new NavItem("changes", Get("ui.nav.changes"), "\uE81C", Changes),
         ];
@@ -126,11 +126,11 @@ public sealed class MainViewModel : ObservableObject
     /// <summary>Goes to a page by key; "programs:1" also picks a tab.</summary>
     public void Navigate(string key)
     {
-        // Cleanup and disk analysis are the two tabs of the space page.
+        // Disk analysis and cleanup are the two tabs of the space page.
         key = key switch
         {
-            "cleaners" => "space:0",
-            "disk" => "space:1",
+            "disk" => "space:0",
+            "cleaners" => "space:1",
             "security" => "diagnosis",
             "about" => "settings",
             _ => key,

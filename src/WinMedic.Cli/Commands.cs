@@ -51,7 +51,7 @@ internal static class Commands
     {
         var inv = result.Inventory;
         Console.WriteLine();
-        Out.Line($"WinMedic · {inv.System?.Manufacturer} {inv.System?.Model} · {inv.System?.OsCaption} ({inv.System?.OsBuild})", ConsoleColor.White);
+        Out.Line($"WinMedic, {inv.System?.Manufacturer} {inv.System?.Model}, {inv.System?.OsCaption} ({inv.System?.OsBuild})", ConsoleColor.White);
 
         var top = result.Top;
         if (top.Count > 0)
@@ -62,7 +62,7 @@ internal static class Commands
             {
                 var r = f.Recommendation!;
                 Out.Line($" {i++}. {r.Action}", ConsoleColor.White);
-                Out.Line($"    {Get("report.col.impact")}: {Get("impact." + r.Impact.ToString().ToLowerInvariant())} · {Get("report.col.risk")}: {RiskText(r.Risk)} · " +
+                Out.Line($"    {Get("report.col.impact")}: {Get("impact." + r.Impact.ToString().ToLowerInvariant())}, {Get("report.col.risk")}: {RiskText(r.Risk)}, " +
                          $"{Get("report.col.reversible")}: {(r.Reversible ? Get("yes") : Get("no"))}", ConsoleColor.DarkGray);
                 Out.Line($"    {Get("report.col.measure")}: {r.HowToMeasure}", ConsoleColor.DarkGray);
             }
