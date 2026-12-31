@@ -28,6 +28,7 @@
   <ItemGroup>
     <Resource Include="Assets\WinMedic.ico" />
     <Resource Include="Assets\logo-32.png" />
+    <Resource Include="Assets\apps\*.png" />
     <Resource Include="Assets\logo-128.png" />
   </ItemGroup>
   <ItemGroup>

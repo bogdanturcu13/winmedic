@@ -23,6 +23,10 @@ public sealed class AppIcon : Border
     public static readonly DependencyProperty LabelProperty = DependencyProperty.Register(
         nameof(Label), typeof(string), typeof(AppIcon), new PropertyMetadata(string.Empty, (d, _) => ((AppIcon)d).Refresh()));
 
+    /// <summary>WinGet id. The apps of the catalog have their logo in Assets/apps, so it shows before they are installed too.</summary>
+    public static readonly DependencyProperty AppIdProperty = DependencyProperty.Register(
+        nameof(AppId), typeof(string), typeof(AppIcon), new PropertyMetadata(null, (d, _) => ((AppIcon)d).Refresh()));
+
     private const int Size = 32;
     private readonly Image _image = new() { Width = Size, Height = Size, Stretch = Stretch.Uniform };
     private readonly TextBlock _letter = new()
@@ -53,6 +57,12 @@ public sealed class AppIcon : Border
         set => SetValue(IconProperty, value);
     }
 
+    public string? AppId
+    {
+        get => (string?)GetValue(AppIdProperty);
+        set => SetValue(AppIdProperty, value);
+    }
+
     public string Label
     {
         get => (string)GetValue(LabelProperty);
@@ -66,8 +76,15 @@ public sealed class AppIcon : Border
         _image.Source = null;
         ShowLetter(true);
 
+        if (AppLogos.Get(AppId) is { } logo)
+        {
+            _image.Source = logo;
+            ShowLetter(false);
+            return;
+        }
+
         var icon = Icon;
-        if (icon is null || !OperatingSystem.IsWindows())
+        if (!OperatingSystem.IsWindows())
         {
             return;
         }
@@ -96,6 +113,55 @@ public sealed class AppIcon : Border
     }
 }
 
+/// <summary>The logos of the install catalog, embedded in the app. File names are the WinGet id in lower case, "+" as "p".</summary>
+internal static class AppLogos
+{
+    private static readonly Dictionary<string, ImageSource?> Cache = new(StringComparer.OrdinalIgnoreCase);
+
+    public static ImageSource? Get(string? id)
+    {
+        if (string.IsNullOrEmpty(id))
+        {
+            return null;
+        }
+
+        if (!Cache.TryGetValue(id, out var logo))
+        {
+            logo = Read(WinMedic.Core.Programs.AppIcons.LogoName(id));
+            Cache[id] = logo;
+        }
+
+        return logo;
+    }
+
+    private static BitmapImage? Read(string name)
+    {
+        try
+        {
+            var stream = Application.GetResourceStream(new Uri($"Assets/apps/{name}.png", UriKind.Relative))?.Stream;
+            if (stream is null)
+            {
+                return null;
+            }
+
+            using (stream)
+            {
+                var image = new BitmapImage();
+                image.BeginInit();
+                image.CacheOption = BitmapCacheOption.OnLoad;
+                image.StreamSource = stream;
+                image.EndInit();
+                image.Freeze();
+                return image;
+            }
+        }
+        catch (IOException)
+        {
+            return null; // not in the catalog
+        }
+    }
+}
+
 /// <summary>Reads icons one at a time on a background STA thread and keeps them for the rest of the session.</summary>
 [SupportedOSPlatform("windows")]
 internal static class IconLoader
@@ -120,9 +186,10 @@ internal static class IconLoader
         return thread;
     });
 
-    public static void Get(IconLocation icon, int size, Action<ImageSource?> done, System.Windows.Threading.Dispatcher dispatcher)
+    /// <summary>Without a file, or when it has no icon, gives the one Windows uses for programs.</summary>
+    public static void Get(IconLocation? icon, int size, Action<ImageSource?> done, System.Windows.Threading.Dispatcher dispatcher)
     {
-        var key = $"{icon.Path}|{icon.Index}|{size}";
+        var key = $"{icon?.Path}|{icon?.Index}|{size}";
         if (Cache.TryGetValue(key, out var cached))
         {
             done(cached);
@@ -137,12 +204,17 @@ internal static class IconLoader
         });
     }
 
-    private static ImageSource? Read(IconLocation icon, int size)
+    private static ImageSource? Read(IconLocation? icon, int size)
     {
         nint handle = 0;
         try
         {
-            handle = ShellIcons.Load(icon.Path, icon.Index, size);
+            handle = icon is null ? 0 : ShellIcons.Load(icon.Path, icon.Index, size);
+            if (handle == 0)
+            {
+                handle = ShellIcons.Generic();
+            }
+
             if (handle == 0)
             {
                 return null;
