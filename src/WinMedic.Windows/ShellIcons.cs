@@ -45,6 +45,16 @@ public static partial class ShellIcons
         return result != 0 ? info.Icon : 0;
     }
 
+    /// <summary>The icon Windows gives to programs that have none of their own.</summary>
+    public static nint Generic()
+    {
+        const uint normalFile = 0x80;
+        const uint useAttributes = 0x10;
+        var info = default(ShFileInfo);
+        var result = SHGetFileInfoW("program.exe", normalFile, ref info, (uint)Marshal.SizeOf<ShFileInfo>(), ShgfiIcon | ShgfiLargeIcon | useAttributes);
+        return result != 0 ? info.Icon : 0;
+    }
+
     public static void Destroy(nint icon)
     {
         if (icon != 0)
