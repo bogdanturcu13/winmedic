@@ -169,6 +169,11 @@ public sealed class MaintenanceViewModel : ObservableObject
 
     private async Task RunRepairAsync(RepairItem item)
     {
+        if (!_shell.Confirm(item.Title, Get("ui.fix.repair-confirm", item.Description, item.Facts), Get("ui.repair.run")))
+        {
+            return;
+        }
+
         _running = item;
         Output.Clear();
         RepairResult = string.Empty;

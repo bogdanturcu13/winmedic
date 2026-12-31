@@ -37,16 +37,26 @@ public sealed class MainViewModel : ObservableObject
             new NavItem("tweaks", Get("ui.nav.tweaks"), "\uEC4A", Tweaks),
             new NavItem("programs", Get("ui.nav.programs"), "\uE71D", Programs),
             new NavItem("space", Get("ui.nav.space"), "\uEDA2", Space),
-            new NavItem("games", Get("ui.nav.games"), "\uE7FC", Games),
-            new NavItem("maintenance", Get("ui.nav.maintenance"), "\uE90F", Maintenance),
-            new NavItem("changes", Get("ui.nav.changes"), "\uE81C", Changes),
         ];
         FooterPages =
         [
+            new NavItem("games", Get("ui.nav.games"), "\uE7FC", Games),
+            new NavItem("maintenance", Get("ui.nav.maintenance"), "\uE90F", Maintenance),
+            new NavItem("changes", Get("ui.nav.changes"), "\uE81C", Changes),
             new NavItem("settings", Get("ui.nav.settings"), "\uE713", Settings),
         ];
         _selected = Pages[0];
         Diagnosis.EnsureStarted();
+
+        // Reading the state of every setting asks Windows PowerShell for the Store apps, which takes a moment.
+        // It is done once the analysis has finished, so the optimization page opens ready.
+        Diagnosis.AnalyzeCommand.PropertyChanged += (_, _) =>
+        {
+            if (!Diagnosis.IsRunning)
+            {
+                _ = Tweaks.EnsureLoadedAsync();
+            }
+        };
         _ = Security.EnsureLoadedAsync();
         _ = About.CheckAtStartAsync();
         RestartAsAdminCommand = new RelayCommand(() => _shell.RestartAsAdministrator("--page=" + _selected.Key));
@@ -111,8 +121,7 @@ public sealed class MainViewModel : ObservableObject
             case FixKind.Repair:
                 var item = Maintenance.Repairs.FirstOrDefault(r => r.Repair.Id == fix.Target);
                 Navigate("maintenance:0");
-                if (item is not null && Maintenance.RunRepairCommand.CanExecute(item) &&
-                    _shell.Confirm(item.Title, Get("ui.fix.repair-confirm", item.Description, item.Repair.Minutes), Get("fix." + fix.Label)))
+                if (item is not null && Maintenance.RunRepairCommand.CanExecute(item))
                 {
                     await Maintenance.RunRepairCommand.ExecuteAsync(item).ConfigureAwait(true);
                 }
@@ -129,8 +138,8 @@ public sealed class MainViewModel : ObservableObject
         // Disk analysis and cleanup are the two tabs of the space page.
         key = key switch
         {
-            "disk" => "space:0",
-            "cleaners" => "space:1",
+            "disk" => "space:1",
+            "cleaners" => "space:0",
             "security" => "diagnosis",
             "about" => "settings",
             _ => key,
@@ -191,8 +200,10 @@ public sealed class MainViewModel : ObservableObject
 
     public AboutViewModel About { get; }
 
+    /// <summary>The pages people use most.</summary>
     public IReadOnlyList<NavItem> Pages { get; }
 
+    /// <summary>The rest, below: games, repairs, history and settings.</summary>
     public IReadOnlyList<NavItem> FooterPages { get; }
 
     public NavItem Selected
@@ -225,6 +236,7 @@ public sealed class MainViewModel : ObservableObject
                     break;
                 case SpaceViewModel:
                     _ = RecycleBin.RefreshAsync();
+                    _ = Cleaners.EnsureMeasuredAsync();
                     break;
                 case GamesViewModel games:
                     _ = games.EnsureLoadedAsync();

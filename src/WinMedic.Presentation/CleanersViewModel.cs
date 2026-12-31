@@ -160,16 +160,21 @@ public sealed class CleanersViewModel : ObservableObject
 
     public ObservableCollection<CleanerGroup> Groups { get; } = [];
 
+    /// <summary>Measures the first time the page is shown. It only reads.</summary>
+    public Task EnsureMeasuredAsync() => IsIdle && !IsRunning ? MeasureCommand.ExecuteAsync() : Task.CompletedTask;
+
     private async Task MeasureAsync(CancellationToken ct)
     {
         State = ScreenState.Running;
         ResultText = string.Empty;
+        BusyText = Get("ui.cleaners.measuring");
         var summary = await Task.Run(() =>
         {
             var (cleaners, _) = _engine.LoadCleaners();
             return _engine.MeasureCleaners(cleaners);
         }, ct).ConfigureAwait(true);
         Load(summary);
+        BusyText = string.Empty;
     }
 
     internal void Load(StorageSummary summary)
