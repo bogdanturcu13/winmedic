@@ -214,10 +214,7 @@ public sealed class ProgramsViewModel : ObservableObject
             foreach (var a in _apps)
             {
                 a.CheckedChanged += OnAppChecked;
-                if (a.IsInstalled)
-                {
-                    a.Icon = AppIcons.Parse(AppIcons.MatchByName(installedPrograms, a.Name)?.DisplayIcon);
-                }
+                a.Icon = AppIcons.For(AppIcons.MatchByName(installedPrograms, a.Name));
             }
 
             RebuildApps();
@@ -301,7 +298,7 @@ public sealed class ProgramsViewModel : ObservableObject
         {
             var upgrades = await _engine.Programs.UpgradesAsync(ct).ConfigureAwait(true);
             var installed = _installed.Select(i => i.Program).ToList();
-            DiagnosisViewModel.Replace(Upgrades, upgrades.Select(u => new UpgradeItem(u, AppIcons.Parse(AppIcons.MatchByName(installed, u.Name)?.DisplayIcon))));
+            DiagnosisViewModel.Replace(Upgrades, upgrades.Select(u => new UpgradeItem(u, AppIcons.For(AppIcons.MatchByName(installed, u.Name)))));
             foreach (var u in Upgrades)
             {
                 u.PropertyChanged += (_, _) => UpgradeSelectedCommand.RaiseCanExecuteChanged();
