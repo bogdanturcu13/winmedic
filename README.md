@@ -125,3 +125,5 @@ New tweaks and cleaners are the easiest way to help. Read [CONTRIBUTING.md](CONT
 ## License
 
 [MIT](LICENSE)
+
+The logos of the catalog apps are trademarks of their owners and only identify each app ([sources](src/WinMedic.App/Assets/apps/README.md)).

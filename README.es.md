@@ -75,3 +75,5 @@ Para leer la temperatura del SSD y cambiar ajustes del sistema, usa **Reiniciar 
 ## Contribuir
 
 Lee [CONTRIBUTING.md](CONTRIBUTING.md) y [docs/catalog.md](docs/catalog.md). Licencia [MIT](LICENSE).
+
+Los logos de los programas del catálogo son marcas de sus dueños y solo sirven para identificarlos ([procedencia](src/WinMedic.App/Assets/apps/README.md)).
