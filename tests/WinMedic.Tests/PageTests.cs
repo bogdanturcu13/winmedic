@@ -244,6 +244,31 @@ internal static class PageTests
         Assert.Equal("use Wi-Fi quad9 True", engine.DnsFake.Calls.Single());
     }
 
+    public static void RepairsAskBeforeTheyRun()
+    {
+        var engine = new FakeEngine();
+        var shell = new FakeShell { IsAdministrator = true, ConfirmAnswer = false };
+        var vm = new MaintenanceViewModel(engine, shell);
+        vm.RunRepairCommand.ExecuteAsync(vm.Repairs[0]).GetAwaiter().GetResult();
+        Assert.Contains(vm.Repairs[0].Description, shell.Confirmations.Single());
+        Assert.Equal(0, engine.RepairsFake.Ran.Count);
+    }
+
+    public static void TweakCategoriesStayFoldedUntilNeeded()
+    {
+        var vm = new TweaksViewModel(new FakeEngine(), new FakeShell { IsAdministrator = true });
+        vm.EnsureLoadedAsync().GetAwaiter().GetResult();
+        Assert.True(vm.Groups.All(g => !g.IsOpen), "folded at first");
+        Assert.False(vm.HasHistory, "nothing to undo yet");
+
+        vm.SelectRecommendedCommand.Execute(null);
+        Assert.True(vm.Groups.Where(g => g.Items.Any(i => i.IsPending)).All(g => g.IsOpen), "changes about to be applied are visible");
+
+        vm.DiscardCommand.Execute(null);
+        vm.SearchText = "edge";
+        Assert.True(vm.Groups.Count > 0 && vm.Groups.All(g => g.IsOpen), "search results are visible");
+    }
+
     public static void MaintenanceWithoutAdminCannotChangeAnything()
     {
         var vm = new MaintenanceViewModel(new FakeEngine(), new FakeShell { IsAdministrator = false });
@@ -324,6 +349,8 @@ internal static class PageTests
         }
 
         main.Navigate("cleaners");
+        Assert.Equal(0, main.Space.Tab);
+        main.Navigate("disk");
         Assert.Equal(1, main.Space.Tab);
         main.Navigate("about");
         Assert.Equal("settings", main.Selected.Key);

@@ -204,12 +204,15 @@ internal sealed class FakeEngine : IWinMedicEngine
 {
     public DiagnosisResult? Diagnosis { get; set; }
 
+    /// <summary>For an analysis that has not ended yet.</summary>
+    public Task<DiagnosisResult>? Pending { get; set; }
+
     public int TweakLoads { get; private set; }
 
-    public Task<DiagnosisResult> DiagnoseAsync(DiagnosisOptions options, IProgress<string> step, CancellationToken ct)
+    public Task<DiagnosisResult> DiagnoseAsync(DiagnosisOptions options, IProgress<string> step, IProgress<DiagnosisResult>? hardware, CancellationToken ct)
     {
         step.Report("working");
-        return Task.FromResult(Diagnosis!);
+        return Pending ?? Task.FromResult(Diagnosis!);
     }
 
     public ScanResult ScanFolder(string root, int depth, IProgress<long> progress, CancellationToken ct) =>
@@ -359,6 +362,36 @@ public static class PresentationTests
         vm.AnalyzeCommand.ExecuteAsync().GetAwaiter().GetResult();
         Assert.True(vm.HasFailed, "failed state");
         Assert.True(vm.Error.Length > 0, "error message");
+    }
+
+    public static void HardwareShowsBeforeTheNetworkEnds()
+    {
+        Text.SetLanguage("en");
+        var end = new TaskCompletionSource<DiagnosisResult>();
+        var vm = new DiagnosisViewModel(new FakeEngine { Pending = end.Task }, new FakeShell());
+        var run = vm.AnalyzeCommand.ExecuteAsync();
+        vm.ShowHardware(Sample());
+        Assert.True(vm.IsRunning && vm.HasResult, "readable while it still runs");
+        Assert.True(vm.Recommendations.Count > 0, "with its recommendations");
+        Assert.False(vm.SaveReportCommand.CanExecute(null), "half a report cannot be saved");
+        Assert.False(vm.FixCommand.CanExecute(new Core.Findings.FixAction(Core.Findings.FixKind.Page, "cleaners", "clean")), "no fixes while it runs");
+
+        end.SetResult(Sample());
+        run.GetAwaiter().GetResult();
+        Assert.Equal(ScreenState.Done, vm.State);
+        var verdict = vm.Verdict;
+        vm.ShowHardware(new DiagnosisResult(new Inventory(), []));
+        Assert.Equal(verdict, vm.Verdict);
+    }
+
+    public static void VerdictIsNotGoodWhenPartsCouldNotBeRead()
+    {
+        Text.SetLanguage("en");
+        var inv = new Inventory { CollectedAsAdmin = true, CollectorErrors = ["network: failed"] };
+        var vm = new DiagnosisViewModel(new FakeEngine(), new FakeShell());
+        vm.Show(new DiagnosisResult(inv, RuleEngine.Evaluate(inv)));
+        Assert.Equal(Text.Get("ui.verdict.incomplete"), vm.Verdict);
+        Assert.Equal("Attention", vm.VerdictLevel);
     }
 
     public static void SaveReportWritesMarkdownOrJson()
