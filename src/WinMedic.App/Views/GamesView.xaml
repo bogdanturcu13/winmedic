@@ -14,10 +14,10 @@
         <Border Padding="16,14" CornerRadius="6" Background="{DynamicResource SubtleFillColorSecondaryBrush}">
           <DockPanel>
             <Button DockPanel.Dock="Right" Content="{l:T ui.games.settings-button}" Command="{Binding GamingSettingsCommand}"
-                    Style="{DynamicResource AccentButtonStyle}" VerticalAlignment="Center" Margin="16,0,0,0" MinWidth="140"
-                    ToolTip="{l:T ui.games.settings-intro}" />
+                    Style="{DynamicResource AccentButtonStyle}" VerticalAlignment="Center" Margin="16,0,0,0" MinWidth="140" />
             <StackPanel VerticalAlignment="Center">
               <TextBlock Text="{l:T ui.games.settings-title}" Style="{DynamicResource RowTitle}" />
+              <TextBlock Text="{l:T ui.games.settings-intro}" Style="{DynamicResource Secondary}" />
             </StackPanel>
           </DockPanel>
         </Border>

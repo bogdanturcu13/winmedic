@@ -103,7 +103,7 @@
                     <TextBlock Text="{Binding Action}" Style="{DynamicResource RowTitle}" />
                     <TextBlock Text="{Binding Facts}" Style="{DynamicResource Caption}" Margin="0,2,0,0" />
                   </StackPanel>
-                  <Button Grid.Column="2" Content="{Binding FixLabel}" Style="{DynamicResource AccentButtonStyle}"
+                  <Button Grid.Column="2" Content="{Binding FixLabel}"
                           VerticalAlignment="Center" Margin="16,0,0,0" MinWidth="120"
                           Command="{Binding DataContext.FixCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                           CommandParameter="{Binding Fix}"

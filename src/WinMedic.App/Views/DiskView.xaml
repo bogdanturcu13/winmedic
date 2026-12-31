@@ -3,13 +3,11 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:l="clr-namespace:WinMedic.App">
   <ScrollViewer VerticalScrollBarVisibility="Auto">
-    <Grid Style="{DynamicResource Page}">
+    <Grid Style="{DynamicResource Page}" Margin="44,20,44,48">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*" MaxWidth="880" />
       </Grid.ColumnDefinitions>
     <StackPanel>
-      <TextBlock Text="{l:T ui.disk.title}" Style="{DynamicResource PageTitle}" />
-
       <WrapPanel>
         <StackPanel Margin="0,0,16,12" Width="140">
           <TextBlock Text="{l:T ui.disk.drive}" Style="{DynamicResource Caption}" Margin="0,0,0,6" />
