@@ -115,7 +115,7 @@
                         <TextBlock DockPanel.Dock="Right" Text="{Binding Versions}" Style="{DynamicResource Secondary}" VerticalAlignment="Center" Margin="16,0,0,0" />
                         <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" AutomationProperties.Name="{Binding Name}" VerticalContentAlignment="Center">
                           <StackPanel Orientation="Horizontal" Margin="4,0,0,0">
-                            <l:AppIcon Icon="{Binding Icon}" Label="{Binding Name}" Margin="0,0,12,0" />
+                            <l:AppIcon AppId="{Binding Upgrade.Id}" Icon="{Binding Icon}" Label="{Binding Name}" Margin="0,0,12,0" />
                             <TextBlock Text="{Binding Name}" Style="{DynamicResource RowTitle}" VerticalAlignment="Center" />
                           </StackPanel>
                         </CheckBox>
@@ -186,6 +186,7 @@
                                 <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" IsEnabled="{Binding CanCheck}"
                                           AutomationProperties.Name="{Binding Name}" VerticalContentAlignment="Center">
                                   <DockPanel Margin="4,0,0,0">
+                                    <l:AppIcon DockPanel.Dock="Left" AppId="{Binding App.Id}" Icon="{Binding Icon}" Label="{Binding Name}" Margin="0,0,12,0" VerticalAlignment="Center" />
                                     <StackPanel VerticalAlignment="Center">
                                       <TextBlock Text="{Binding Name}" Style="{DynamicResource RowTitle}" />
                                       <TextBlock Text="{Binding Description}" Style="{DynamicResource Secondary}" TextTrimming="CharacterEllipsis" />

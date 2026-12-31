@@ -18,7 +18,7 @@ public sealed class AppItem(AppDefinition app, bool installed) : ObservableObjec
 
     public string Name => App.Name;
 
-    /// <summary>The icon of the installed copy, when there is one; otherwise the view shows the first letter.</summary>
+    /// <summary>The icon of the installed copy, for apps without a logo in the catalog.</summary>
     public IconLocation? Icon { get; set; }
 
     public string Description => App.Description.ToString();
@@ -104,7 +104,7 @@ public sealed class InstalledItem(InstalledProgram program) : ObservableObject
 
     public string Name => Program.Name;
 
-    public IconLocation? Icon { get; } = AppIcons.Parse(program.DisplayIcon);
+    public IconLocation? Icon { get; } = AppIcons.For(program);
 
     /// <summary>Version and size only: enough to tell two copies apart.</summary>
     public string Details => string.Join(", ", new[]

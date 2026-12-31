@@ -430,6 +430,40 @@ internal static class PageTests
         Assert.True(AppIcons.MatchByName(programs, "Zed") is null, "no match");
     }
 
+    public static void CatalogAppsHaveTheirLogo()
+    {
+        // No source for this one yet: the view shows the icon Windows gives to programs.
+        string[] pending = ["TechPowerUp.GPU-Z"];
+        var folder = Path.Combine(Repo.Catalog, "..", "src", "WinMedic.App", "Assets", "apps");
+        using var json = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(Repo.Catalog, "apps", "apps.json")));
+        var root = json.RootElement;
+        var list = root.ValueKind == System.Text.Json.JsonValueKind.Array ? root : root.EnumerateObject().First(p => p.Value.ValueKind == System.Text.Json.JsonValueKind.Array).Value;
+        var ids = list.EnumerateArray().Select(a => a.GetProperty("id").GetString()!).ToList();
+        var missing = ids.Where(id => !File.Exists(Path.Combine(folder, AppIcons.LogoName(id) + ".png"))).ToArray();
+        Assert.Equal(string.Join(", ", pending), string.Join(", ", missing));
+        Assert.Equal(ids.Count - pending.Length, Directory.GetFiles(folder, "*.png").Length);
+    }
+
+    public static void ProgramsWithoutADeclaredIconUseTheirOwnExe()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "wm-icon-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        try
+        {
+            File.WriteAllText(Path.Combine(folder, "unins000.exe"), "");
+            File.WriteAllText(Path.Combine(folder, "Steam.exe"), "");
+            InstalledProgram Program(string? icon, string? location) => new("k", "Steam", null, null, 0, null, null, null, location, false, icon);
+            Assert.Equal(Path.Combine(folder, "Steam.exe"), AppIcons.For(Program(null, folder))!.Path);
+            Assert.Equal("a.ico", AppIcons.For(Program("a.ico", folder))!.Path);
+            Assert.True(AppIcons.For(Program(null, null)) is null, "no folder");
+            Assert.True(AppIcons.For(Program(null, Path.Combine(folder, "gone"))) is null, "missing folder");
+        }
+        finally
+        {
+            Directory.Delete(folder, true);
+        }
+    }
+
     public static void DiskOffersQuickAndFullAnalysis()
     {
         var root = Path.Combine(Path.GetTempPath(), "wm-depth-" + Guid.NewGuid().ToString("N"));
