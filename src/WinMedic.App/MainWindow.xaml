@@ -80,7 +80,7 @@
                ItemTemplate="{StaticResource NavItemTemplate}"
                ItemContainerStyle="{DynamicResource NavItem}"
                Background="Transparent" BorderThickness="0"
-               AutomationProperties.Name="{l:T ui.nav.about}" />
+               AutomationProperties.Name="{l:T ui.nav.more}" />
       <!-- Notices: small and out of the way, above the settings. -->
       <StackPanel DockPanel.Dock="Bottom" Margin="8,0,8,4">
         <Button Command="{Binding RestartAsAdminCommand}" ToolTip="{l:T ui.admin.notice}"

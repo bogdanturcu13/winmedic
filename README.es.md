@@ -4,7 +4,7 @@
 
 WinMedic diagnostica primero tu PC y tu red, explica lo que encuentra, ordena los pocos cambios que importan y aplica los ajustes de Windows que elijas con punto de restauración y un deshacer probado.
 
-> Estado: **0.10.** Todo lo que cambia el PC enseña antes qué va a hacer y pide confirmación. Cada ajuste de Windows que aplica se puede deshacer. Pendiente para la 1.0: la firma de código y la publicación en winget y Microsoft Store.
+> Estado: **0.12.** Todo lo que cambia el PC enseña antes qué va a hacer y pide confirmación. Cada ajuste de Windows que aplica se puede deshacer. Pendiente para la 1.0: la firma de código y la publicación en winget y Microsoft Store.
 
 [English](README.md)
 

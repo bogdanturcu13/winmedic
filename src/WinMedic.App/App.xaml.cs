@@ -39,12 +39,15 @@ public partial class App : Application
         }
 
         // Earlier versions could add a weekly cleanup task and a sign-in check. Both are gone: remove what they left.
-        RemoveOldSchedules();
         if (e.Args.Contains("--clean") || e.Args.Contains("--guard"))
         {
+            RemoveOldSchedules();
             Shutdown();
             return;
         }
+
+        // It starts schtasks.exe, so the window does not wait for it.
+        _ = Task.Run(RemoveOldSchedules);
 
         _engine = engine;
         var main = new MainViewModel(engine, new ShellService());

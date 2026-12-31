@@ -56,6 +56,7 @@ public sealed class DiagnosisViewModel : ObservableObject
     private string _verdictLevel = "Good";
     private string _error = string.Empty;
     private DiagnosisResult? _result;
+    private bool _isPartial;
     private string _fixText = string.Empty;
 
     public DiagnosisViewModel(IWinMedicEngine engine, IShell shell)
@@ -66,7 +67,7 @@ public sealed class DiagnosisViewModel : ObservableObject
         AnalyzeCommand.PropertyChanged += (_, _) => OnPropertyChanged(nameof(IsRunning));
         CancelCommand = new RelayCommand(AnalyzeCommand.Cancel);
         SaveReportCommand = new RelayCommand(SaveReport, () => _result is not null);
-        FixCommand = new RelayCommand<FixAction>(f => _ = FixAsync(f));
+        FixCommand = new RelayCommand<FixAction>(f => _ = FixAsync(f), _ => !IsRunning);
         FixAllCommand = new RelayCommand(() => _ = FixAllAsync(), () => AutoFixes.Count > 0 && !IsRunning);
         FullAnalyzeCommand = new RelayCommand(() =>
         {
@@ -79,6 +80,7 @@ public sealed class DiagnosisViewModel : ObservableObject
         {
             FixAllCommand.RaiseCanExecuteChanged();
             FullAnalyzeCommand.RaiseCanExecuteChanged();
+            FixCommand.RaiseCanExecuteChanged();
         };
     }
 
@@ -126,8 +128,9 @@ public sealed class DiagnosisViewModel : ObservableObject
             }
         }
 
-        FixText = string.Join(" ", said);
+        // After the new analysis, which clears the text of the previous one.
         await AnalyzeCommand.ExecuteAsync().ConfigureAwait(true);
+        FixText = string.Join(" ", said);
     }
 
     /// <summary>Carries out a recommendation: opens the page, marks the change or starts the repair.</summary>
@@ -192,7 +195,8 @@ public sealed class DiagnosisViewModel : ObservableObject
         }
     }
 
-    public bool HasResult => State == ScreenState.Done;
+    /// <summary>True as soon as there is something to read: the hardware part comes seconds before the network part.</summary>
+    public bool HasResult => State == ScreenState.Done || (State == ScreenState.Running && _isPartial);
 
     public bool IsIdle => State == ScreenState.Idle;
 
@@ -258,12 +262,14 @@ public sealed class DiagnosisViewModel : ObservableObject
 
     private async Task AnalyzeAsync(CancellationToken ct)
     {
+        _isPartial = false;
         State = ScreenState.Running;
         Error = string.Empty;
         var progress = new Progress<string>(s => Step = s);
+        var hardware = new Progress<DiagnosisResult>(ShowHardware);
         try
         {
-            var result = await _engine.DiagnoseAsync(new DiagnosisOptions(true, IncludeSpeedTest, ParsePlan(PlanMbps)), progress, ct).ConfigureAwait(true);
+            var result = await _engine.DiagnoseAsync(new DiagnosisOptions(true, IncludeSpeedTest, ParsePlan(PlanMbps)), progress, hardware, ct).ConfigureAwait(true);
             Show(result);
         }
         catch (OperationCanceledException)
@@ -278,16 +284,41 @@ public sealed class DiagnosisViewModel : ObservableObject
         }
     }
 
+    /// <summary>The hardware part, while the network is still being measured.</summary>
+    internal void ShowHardware(DiagnosisResult result)
+    {
+        // Progress arrives through the message queue: ignore it if the whole analysis has already ended.
+        if (State != ScreenState.Running)
+        {
+            return;
+        }
+
+        Fill(result, partial: true);
+        _isPartial = true;
+        OnPropertyChanged(nameof(HasResult));
+    }
+
     internal void Show(DiagnosisResult result)
     {
         _result = result;
+        Fill(result, partial: false);
+        SaveReportCommand.RaiseCanExecuteChanged();
+        State = ScreenState.Done;
+    }
+
+    private void Fill(DiagnosisResult result, bool partial)
+    {
         var problems = result.Findings.Where(f => f.Severity > Severity.Ok).ToList();
         var toFix = problems.Count(f => f.Severity >= Severity.Warning && f.Certainty == Certainty.Confirmed);
         var suspected = problems.Count(f => f.Certainty == Certainty.Suspected);
         var passed = result.Findings.Where(f => f.Severity == Severity.Ok).ToList();
 
+        // Saying "everything looks fine" when some parts could not be read would be false.
+        var incomplete = result.Inventory.CollectorErrors.Count > 0;
         Verdict = toFix switch
         {
+            0 when partial => Get("ui.verdict.partial"),
+            0 when incomplete => Get("ui.verdict.incomplete"),
             0 => Get("ui.verdict.none"),
             1 => Get("ui.verdict.one"),
             _ => Get("ui.verdict.some", toFix),
@@ -296,7 +327,7 @@ public sealed class DiagnosisViewModel : ObservableObject
         VerdictDetail = minor == 0
             ? Get("ui.verdict.detail-none", passed.Count)
             : Get("ui.verdict.detail", minor, suspected, passed.Count);
-        VerdictLevel = problems.Any(f => f.Severity == Severity.Critical) ? "Critical" : toFix > 0 ? "Attention" : "Good";
+        VerdictLevel = problems.Any(f => f.Severity == Severity.Critical) ? "Critical" : toFix > 0 || incomplete ? "Attention" : partial ? "Info" : "Good";
 
         Replace(Recommendations, result.Top.Select((f, i) => new RecommendationItem(
             i + 1,
@@ -319,8 +350,6 @@ public sealed class DiagnosisViewModel : ObservableObject
         FixText = string.Empty;
         Replace(Summary, BuildSummary(result.Inventory));
         OnPropertyChanged(nameof(PassedHeader));
-        SaveReportCommand.RaiseCanExecuteChanged();
-        State = ScreenState.Done;
     }
 
     internal static IEnumerable<SummaryRow> BuildSummary(Inventory inv)

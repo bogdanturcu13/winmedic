@@ -51,14 +51,13 @@
               <ItemsControl ItemsSource="{Binding Repairs}" Focusable="False">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate>
-                    <Border Style="{DynamicResource Row}">
+                    <Border Style="{DynamicResource Row}" Background="Transparent" ToolTip="{Binding Description}">
                       <DockPanel>
                         <Button DockPanel.Dock="Right" Content="{l:T ui.repair.run}" MinWidth="96" VerticalAlignment="Center" Margin="16,0,0,0"
                                 Command="{Binding DataContext.RunRepairCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                 CommandParameter="{Binding}" AutomationProperties.Name="{Binding Title}" />
                         <StackPanel>
                           <TextBlock Text="{Binding Title}" Style="{DynamicResource RowTitle}" />
-                          <TextBlock Text="{Binding Description}" Style="{DynamicResource Secondary}" />
                           <TextBlock Text="{Binding When}" Style="{DynamicResource Secondary}" />
                           <TextBlock Text="{Binding Facts}" Style="{DynamicResource Caption}" Margin="0,4,0,0" />
                         </StackPanel>

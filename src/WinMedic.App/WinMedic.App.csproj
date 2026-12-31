@@ -16,6 +16,11 @@
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     <!-- WPF0001: Application.ThemeMode (Fluent theme) is marked experimental -->
     <NoWarn>$(NoWarn);WPF0001</NoWarn>
+    <!-- Small app that is opened for a while and closed: less memory and work at start matter more than peak speed -->
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <TieredPGO>false</TieredPGO>
+    <!-- WPF brings its texts in 13 languages; WinMedic has two -->
+    <SatelliteResourceLanguages>en;es</SatelliteResourceLanguages>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\WinMedic.Presentation\WinMedic.Presentation.csproj" />

@@ -57,7 +57,7 @@ public interface IShell
 /// <summary>Access to the engine, abstracted so view models can be tested with fakes.</summary>
 public interface IWinMedicEngine
 {
-    Task<DiagnosisResult> DiagnoseAsync(DiagnosisOptions options, IProgress<string> step, CancellationToken ct);
+    Task<DiagnosisResult> DiagnoseAsync(DiagnosisOptions options, IProgress<string> step, IProgress<DiagnosisResult>? hardware, CancellationToken ct);
 
     ScanResult ScanFolder(string root, int depth, IProgress<long> progress, CancellationToken ct);
 
@@ -135,9 +135,9 @@ public sealed class WinMedicEngine : IWinMedicEngine
 {
     private readonly string? _catalog = CatalogLocator.Find();
 
-    public Task<DiagnosisResult> DiagnoseAsync(DiagnosisOptions options, IProgress<string> step, CancellationToken ct) =>
+    public Task<DiagnosisResult> DiagnoseAsync(DiagnosisOptions options, IProgress<string> step, IProgress<DiagnosisResult>? hardware, CancellationToken ct) =>
         OperatingSystem.IsWindows()
-            ? DiagnosisRunner.RunAsync(options, step, ct)
+            ? DiagnosisRunner.RunAsync(options, step, hardware, ct)
             : throw new PlatformNotSupportedException("Windows only");
 
     public ScanResult ScanFolder(string root, int depth, IProgress<long> progress, CancellationToken ct) =>

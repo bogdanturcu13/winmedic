@@ -17,10 +17,12 @@
                       VerticalAlignment="Top" VerticalContentAlignment="Top"
                       AutomationProperties.Name="{Binding Title}" AutomationProperties.HelpText="{Binding Description}">
               <StackPanel Margin="4,0,0,0">
-                <TextBlock Text="{Binding Title}" Style="{DynamicResource RowTitle}" />
+                <WrapPanel>
+                  <TextBlock Text="{Binding Title}" Style="{DynamicResource RowTitle}" Margin="0,0,10,0" />
+                  <TextBlock Text="{Binding Tags}" Style="{DynamicResource Caption}" VerticalAlignment="Center"
+                             Visibility="{Binding Tags, Converter={StaticResource VisibleWhen}}" />
+                </WrapPanel>
                 <TextBlock Text="{Binding Description}" Style="{DynamicResource Secondary}" />
-                <TextBlock Text="{Binding Tags}" Style="{DynamicResource Caption}" Margin="0,4,0,0"
-                           Visibility="{Binding Tags, Converter={StaticResource VisibleWhen}}" />
               </StackPanel>
             </CheckBox>
 
@@ -133,6 +135,7 @@
           <DockPanel Margin="0,14,0,0">
             <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
               <Button Content="{l:T ui.tweaks.select-recommended}" Command="{Binding SelectRecommendedCommand}" Margin="0,0,8,0"
+                      Style="{DynamicResource AccentButtonStyle}"
                       Visibility="{Binding ShowEssentials, Converter={StaticResource VisibleWhen}}" />
               <Button x:Name="ProfilesButton" Click="OnProfilesClick" Margin="0,0,8,0"
                       AutomationProperties.Name="{l:T ui.profiles.button}" ToolTip="{l:T ui.profiles.tooltip}">
@@ -142,6 +145,7 @@
                 </StackPanel>
               </Button>
               <Button Content="{l:T ui.tweaks.undo-last}" Command="{Binding UndoLastCommand}"
+                      Visibility="{Binding HasHistory, Converter={StaticResource VisibleWhen}}"
                       ToolTip="{l:T ui.tweaks.undo-admin}" ToolTipService.ShowOnDisabled="True" />
             </StackPanel>
             <TextBlock Text="{Binding Counts}" Style="{DynamicResource Secondary}" HorizontalAlignment="Right" VerticalAlignment="Center" />
@@ -186,17 +190,20 @@
                      Visibility="{Binding NoResultsText, Converter={StaticResource VisibleWhen}}" />
 
           <!-- Groups -->
-          <ItemsControl ItemsSource="{Binding Groups}" Focusable="False" IsEnabled="{Binding IsIdle}">
+          <ItemsControl ItemsSource="{Binding Groups}" Focusable="False" IsEnabled="{Binding IsIdle}" Margin="0,20,0,0">
             <ItemsControl.ItemTemplate>
               <DataTemplate>
-                <StackPanel>
-                  <DockPanel>
-                    <TextBlock DockPanel.Dock="Right" Text="{Binding CountText}" Style="{DynamicResource Secondary}"
-                               VerticalAlignment="Bottom" Margin="0,0,0,10" />
-                    <TextBlock Text="{Binding Title}" Style="{DynamicResource SectionTitle}" />
-                  </DockPanel>
+                <Expander IsExpanded="{Binding IsOpen, Mode=TwoWay}" Margin="0,0,0,6" HorizontalAlignment="Stretch"
+                          AutomationProperties.Name="{Binding Title}">
+                  <Expander.Header>
+                    <TextBlock>
+                      <Run Text="{Binding Title, Mode=OneWay}" FontWeight="SemiBold" />
+                      <Run Text="   " />
+                      <Run Text="{Binding CountText, Mode=OneWay}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    </TextBlock>
+                  </Expander.Header>
                   <ItemsControl ItemsSource="{Binding Items}" ItemTemplate="{StaticResource TweakRow}" Focusable="False" />
-                </StackPanel>
+                </Expander>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>

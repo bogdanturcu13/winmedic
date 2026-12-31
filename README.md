@@ -4,7 +4,7 @@
 
 WinMedic diagnoses your PC and network first, explains what it finds, ranks the few changes that matter, and applies the Windows settings you choose with a restore point and a tested undo.
 
-> Status: **0.10.** Everything that changes the PC shows what it will do first and asks before it does it. Every Windows setting it applies can be undone. Still to come for 1.0: code signing and publishing to winget and the Microsoft Store.
+> Status: **0.12.** Everything that changes the PC shows what it will do first and asks before it does it. Every Windows setting it applies can be undone. Still to come for 1.0: code signing and publishing to winget and the Microsoft Store.
 
 [Español](README.es.md)
 

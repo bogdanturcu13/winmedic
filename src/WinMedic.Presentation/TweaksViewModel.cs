@@ -93,7 +93,7 @@ public sealed class TweakItem : ObservableObject
     public string StatusKind => IsPending ? "Pending" : IsApplied ? "Applied" : IsPartial ? "Partial" : "None";
 
     /// <summary>
-    /// Short labels under the description: recommended, and what has to restart. Only useful before a change, so
+    /// Short labels next to the title: recommended, and what has to restart. Only useful before a change, so
     /// settings that are already active and untouched show none.
     /// </summary>
     public string Tags
@@ -168,7 +168,32 @@ public sealed class TweakItem : ObservableObject
                 : $"{c.Description}: {c.CurrentValue ?? Get("cli.plan.missing")} → {c.NewValue}"))];
 }
 
-public sealed record TweakGroup(string Title, string CountText, IReadOnlyList<TweakItem> Items);
+/// <summary>A category of the optimization page. It stays folded until the user opens it, searches or has changes in it.</summary>
+public sealed class TweakGroup(string title, string countText, IReadOnlyList<TweakItem> items, bool isOpen, Action<bool> remember) : ObservableObject
+{
+    private bool _isOpen = isOpen;
+
+    public string Title { get; } = title;
+
+    public string CountText { get; } = countText;
+
+    public IReadOnlyList<TweakItem> Items { get; } = items;
+
+    public bool IsOpen
+    {
+        get => _isOpen;
+        set
+        {
+            if (SetProperty(ref _isOpen, value))
+            {
+                remember(value);
+            }
+        }
+    }
+
+    /// <summary>Unfolds without counting as a choice of the user.</summary>
+    internal void Reveal() => SetProperty(ref _isOpen, true, nameof(IsOpen));
+}
 
 /// <summary>A setting Windows undid after WinMedic applied it.</summary>
 public sealed record DriftEntry(DriftItem Item)
@@ -267,6 +292,9 @@ public sealed class TweaksViewModel : ObservableObject
 
     public AsyncRelayCommand UndoLastCommand { get; }
 
+    /// <summary>False until WinMedic has changed something: then there is nothing to undo.</summary>
+    public bool HasHistory => _hasHistory;
+
     public RelayCommand DiscardCommand { get; }
 
     public RelayCommand SelectRecommendedCommand { get; }
@@ -282,6 +310,8 @@ public sealed class TweaksViewModel : ObservableObject
     public RelayCommand<TweakItem> ToggleDetailsCommand { get; }
 
     public ObservableCollection<TweakGroup> Groups { get; } = [];
+
+    private readonly HashSet<string> _openModules = new(StringComparer.Ordinal);
 
     public ObservableCollection<string> Errors { get; } = [];
 
@@ -537,14 +567,26 @@ public sealed class TweaksViewModel : ObservableObject
             .Select(g =>
             {
                 var list = g.OrderBy(i => i.IsRecommended ? 0 : 1).ThenBy(i => i.Title, StringComparer.CurrentCulture).ToList();
-                return new TweakGroup(Get("module." + g.Key), Get("ui.tweaks.group-count", list.Count(i => i.IsApplied), list.Count), list);
+                var key = g.Key;
+                return new TweakGroup(Get("module." + key), Get("ui.tweaks.group-count", list.Count(i => i.IsApplied), list.Count), list,
+                    searching || _openModules.Contains(key) || list.Any(i => i.IsPending),
+                    open => _ = open ? _openModules.Add(key) : _openModules.Remove(key));
             }));
         Counts = Get("ui.tweaks.counts", _items.Count(i => i.IsApplied), _items.Count);
         OnPropertyChanged(nameof(NoResultsText));
         OnPropertyChanged(nameof(ShowAdvancedNote));
     }
 
-    private void OnItemChanged(object? sender, EventArgs e) => UpdatePending();
+    private void OnItemChanged(object? sender, EventArgs e)
+    {
+        // A setting checked by "Select recommended" or a profile must not stay hidden in a folded category.
+        if (sender is TweakItem { IsPending: true } item)
+        {
+            Groups.FirstOrDefault(g => g.Items.Contains(item))?.Reveal();
+        }
+
+        UpdatePending();
+    }
 
     private void UpdatePending()
     {
@@ -562,6 +604,7 @@ public sealed class TweaksViewModel : ObservableObject
         ApplyCommand.RaiseCanExecuteChanged();
         ApplyWithoutRestoreCommand.RaiseCanExecuteChanged();
         UndoLastCommand.RaiseCanExecuteChanged();
+        OnPropertyChanged(nameof(HasHistory));
         ReapplyDriftCommand.RaiseCanExecuteChanged();
     }
 

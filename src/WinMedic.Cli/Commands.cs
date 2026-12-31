@@ -28,7 +28,7 @@ internal static class Commands
 
         var progress = new Progress<string>(Out.Step);
         var result = await DiagnosisRunner.RunAsync(
-            new DiagnosisOptions(!a.Has("no-network"), !a.Has("quick"), a.Double("plan-mbps")), progress, cts.Token);
+            new DiagnosisOptions(!a.Has("no-network"), !a.Has("quick"), a.Double("plan-mbps")), progress, null, cts.Token);
 
         Print(result);
 
