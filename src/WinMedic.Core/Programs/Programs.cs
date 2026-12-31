@@ -90,6 +90,45 @@ public static class AppIcons
         return v.Length == 0 ? null : new IconLocation(v, index);
     }
 
+    /// <summary>File name of an app's logo: its WinGet id in lower case, with "+" as "p".</summary>
+    public static string LogoName(string id) => id.ToLowerInvariant().Replace('+', 'p');
+
+    /// <summary>Where the icon of an installed program is: what it declares or, if it declares nothing, the program of its folder named like it.</summary>
+    public static IconLocation? For(InstalledProgram? program)
+    {
+        if (program is null)
+        {
+            return null;
+        }
+
+        if (Parse(program.DisplayIcon) is { } declared)
+        {
+            return declared;
+        }
+
+        var folder = program.InstallLocation?.Trim().Trim('"');
+        if (string.IsNullOrEmpty(folder))
+        {
+            return null;
+        }
+
+        try
+        {
+            static string Key(string s) => new([.. s.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant)]);
+            var name = Key(program.Name);
+            return Directory.EnumerateFiles(folder, "*.exe")
+                .Select(f => (File: f, Key: Key(Path.GetFileNameWithoutExtension(f))))
+                .Where(f => f.Key.Length >= 3 && (name.Contains(f.Key, StringComparison.Ordinal) || f.Key.Contains(name, StringComparison.Ordinal)))
+                .OrderByDescending(f => f.Key.Length)
+                .Select(f => new IconLocation(f.File, 0))
+                .FirstOrDefault();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>The installed program with the same name, ignoring case and a trailing "…" that WinGet adds to long names.</summary>
     public static InstalledProgram? MatchByName(IEnumerable<InstalledProgram> installed, string name)
     {
