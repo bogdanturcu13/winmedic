@@ -3,7 +3,9 @@ using System.Windows;
 using System.Windows.Threading;
 using WinMedic.Windows;
 using WinMedic.Core.Catalog;
+using WinMedic.Core.Diagnostics;
 using WinMedic.Core.Localization;
+using WinMedic.Core.Settings;
 using WinMedic.Presentation;
 
 namespace WinMedic.App;
@@ -20,13 +22,12 @@ public partial class App : Application
 
         DispatcherUnhandledException += OnUnhandledException;
 
-        // The portable .exe carries the catalog inside; it is unpacked once per version.
-        if (CatalogLocator.Find() is null)
-        {
-            CatalogLocator.Fallback = ExtractCatalog();
-        }
+        ErrorLog.Start(Path.Combine(JsonSettingsStore.DataFolder, "errors.log"), typeof(App).Assembly.GetName().Version?.ToString(3) ?? "?");
+        AppDomain.CurrentDomain.UnhandledException += (_, x) => ErrorLog.Write("WinMedic closed unexpectedly", x.ExceptionObject.ToString() ?? "?");
+        TaskScheduler.UnobservedTaskException += (_, x) => ErrorLog.Write("Background task", x.Exception);
 
-        var engine = new WinMedicEngine();
+        // The catalog is read from inside the .exe, never from a folder another program could change.
+        var engine = new WinMedicEngine(CatalogSource.FromAssembly(typeof(App).Assembly));
         try
         {
             var settings = engine.Settings.Load();
@@ -47,7 +48,11 @@ public partial class App : Application
         }
 
         // It starts schtasks.exe, so the window does not wait for it.
-        _ = Task.Run(RemoveOldSchedules);
+        _ = Task.Run(() =>
+        {
+            RemoveOldSchedules();
+            RemoveOldCatalogs();
+        });
 
         _engine = engine;
         var main = new MainViewModel(engine, new ShellService());
@@ -68,42 +73,16 @@ public partial class App : Application
         }
     }
 
-    /// <summary>Writes the embedded catalog to %LocalAppData%\WinMedic\catalog-VERSION and returns that folder.</summary>
-    private static string? ExtractCatalog()
-    {
-        var assembly = typeof(App).Assembly;
-        var version = assembly.GetName().Version?.ToString() ?? "0";
-        var root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "WinMedic", "catalog-" + version);
-        try
-        {
-            foreach (var name in assembly.GetManifestResourceNames().Where(n => n.StartsWith("catalog/", StringComparison.Ordinal)))
-            {
-                // "catalog/tweaks\x.json" (RecursiveDir keeps Windows separators) → root\tweaks\x.json
-                var relative = name["catalog/".Length..].Replace('/', Path.DirectorySeparatorChar).Replace('\\', Path.DirectorySeparatorChar);
-                var target = Path.GetFullPath(Path.Combine(root, relative));
-                if (!target.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
-                {
-                    continue;
-                }
-
-                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-                using var input = assembly.GetManifestResourceStream(name)!;
-                using var output = File.Create(target);
-                input.CopyTo(output);
-            }
-
-            return root;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            return null;
-        }
-    }
-
     private static void OnUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
-        MessageBox.Show(e.Exception.Message, "WinMedic", MessageBoxButton.OK, MessageBoxImage.Error);
+        ErrorLog.Write("Unexpected error", e.Exception);
+        MessageBox.Show(e.Exception.Message + Environment.NewLine + Environment.NewLine + Text.Get("ui.error.logged", ErrorLog.FilePath ?? string.Empty),
+            "WinMedic", MessageBoxButton.OK, MessageBoxImage.Error);
         e.Handled = true;
+        if (Current.MainWindow is not { IsLoaded: true })
+        {
+            Current.Shutdown(1); // it failed while opening: do not stay running without a window
+        }
     }
 
     private static void RemoveOldSchedules()
@@ -124,6 +103,22 @@ public partial class App : Application
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             // Nothing to remove, or no rights to: harmless either way.
+        }
+    }
+
+    /// <summary>Up to 0.12 the portable version unpacked its catalog next to the settings. It is no longer read.</summary>
+    private static void RemoveOldCatalogs()
+    {
+        try
+        {
+            foreach (var folder in Directory.GetDirectories(JsonSettingsStore.DataFolder, "catalog-*"))
+            {
+                Directory.Delete(folder, recursive: true);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // No folder yet, or in use: harmless.
         }
     }
 

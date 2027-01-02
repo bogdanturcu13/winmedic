@@ -10,6 +10,33 @@ using WinMedic.Core.Storage;
 namespace WinMedic.Tests;
 
 [TestClass]
+public static class ErrorLogTests
+{
+    public static void KeepsErrorsWithoutTheUserNameAndNeverGrowsForever()
+    {
+        var path = Path.Combine(Path.GetTempPath(), "winmedic-log-" + Guid.NewGuid().ToString("N"), "errors.log");
+        try
+        {
+            WinMedic.Core.Diagnostics.ErrorLog.Start(path, "1.0.0");
+            var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            WinMedic.Core.Diagnostics.ErrorLog.Write("Doing X", new InvalidOperationException(Path.Combine(profile, "file.txt")));
+            var text = File.ReadAllText(path);
+            Assert.True(text.Contains("WinMedic 1.0.0") && text.Contains("Doing X") && text.Contains("InvalidOperationException"), "what, where and version");
+            Assert.True(profile.Length <= 3 || !text.Contains(profile), "no profile folder");
+
+            WinMedic.Core.Diagnostics.ErrorLog.Write("Big", new string('x', (int)WinMedic.Core.Diagnostics.ErrorLog.MaxBytes));
+            WinMedic.Core.Diagnostics.ErrorLog.Write("After", "y");
+            Assert.True(new FileInfo(path).Length < 1000 && File.Exists(path + ".old"), "starts again when it is full");
+        }
+        finally
+        {
+            WinMedic.Core.Diagnostics.ErrorLog.Start(null, string.Empty);
+            Directory.Delete(Path.GetDirectoryName(path)!, recursive: true);
+        }
+    }
+}
+
+[TestClass]
 public static class LocalizationTests
 {
     public static void EnglishAndSpanishHaveTheSameKeys()

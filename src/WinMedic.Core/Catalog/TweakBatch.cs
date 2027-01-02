@@ -1,4 +1,5 @@
 using System.Text.Json;
+using WinMedic.Core.Diagnostics;
 using WinMedic.Core.Localization;
 
 namespace WinMedic.Core.Catalog;
@@ -138,6 +139,7 @@ public sealed class TweakBatch(TweakEngine engine, ITweakHistory history, IResto
             }
             catch (Exception ex) when (ex is not OutOfMemoryException)
             {
+                ErrorLog.Write("Revert " + tweak.Id, ex);
                 outcomes.Add(new TweakOutcome(tweak.Id, HistoryEntry.Reverted, false, Describe(ex)));
             }
         }
@@ -146,6 +148,11 @@ public sealed class TweakBatch(TweakEngine engine, ITweakHistory history, IResto
         {
             progress?.Report(Text.Get("ui.tweaks.step.apply", tweak.Title));
             var applied = engine.TryApply(tweak, out var error);
+            if (error is not null)
+            {
+                ErrorLog.Write("Apply " + tweak.Id, error);
+            }
+
             // Recorded even on failure: the snapshot is what undoes whatever did change.
             entries.Add(new HistoryEntry(tweak.Id, HistoryEntry.Applied, applied.Snapshots, error is not null));
             outcomes.Add(new TweakOutcome(tweak.Id, HistoryEntry.Applied, error is null, error is null ? null : Describe(error)));
@@ -212,6 +219,7 @@ public sealed class TweakBatch(TweakEngine engine, ITweakHistory history, IResto
             }
             catch (Exception ex) when (ex is not OutOfMemoryException)
             {
+                ErrorLog.Write("Undo " + tweak.Id, ex);
                 outcomes.Add(new TweakOutcome(tweak.Id, entry.Action, false, Describe(ex)));
                 blocking = true;
             }
@@ -220,6 +228,63 @@ public sealed class TweakBatch(TweakEngine engine, ITweakHistory history, IResto
         if (!blocking)
         {
             batches.RemoveAt(batches.Count - 1);
+            history.Save(batches);
+        }
+
+        return new BatchResult(false, false, null, outcomes, RestartOrder[restart]);
+    }
+
+    /// <summary>
+    /// The settings WinMedic applied and has not put back, newest first, each with the values from before its first change.
+    /// Removed apps are left out: only the Microsoft Store brings them back.
+    /// </summary>
+    public static IReadOnlyList<(TweakDefinition Tweak, IReadOnlyList<RegistrySnapshot> Before)> Pending(
+        IReadOnlyList<HistoryBatch> batches, IReadOnlyDictionary<string, TweakDefinition> catalog)
+    {
+        var result = new List<(TweakDefinition, IReadOnlyList<RegistrySnapshot>)>();
+        foreach (var (latest, _) in TweakGuard.LatestEntries(batches))
+        {
+            if (latest.Action != HistoryEntry.Applied || !catalog.TryGetValue(latest.TweakId, out var tweak) || tweak.Undo == "store")
+            {
+                continue;
+            }
+
+            // Applied again after a Windows update: the oldest snapshot since the last revert is the PC before WinMedic.
+            var before = batches.SelectMany(b => b.Entries).Where(e => e.TweakId == tweak.Id).Reverse()
+                .TakeWhile(e => e.Action == HistoryEntry.Applied).Last().Snapshots;
+            result.Add((tweak, before));
+        }
+
+        return result;
+    }
+
+    /// <summary>Puts back every setting WinMedic changed. Used when it is uninstalled.</summary>
+    public BatchResult UndoAll(IReadOnlyDictionary<string, TweakDefinition> catalog, IProgress<string>? progress = null)
+    {
+        var batches = history.Load().ToList();
+        var entries = new List<HistoryEntry>();
+        var outcomes = new List<TweakOutcome>();
+        var restart = 0;
+        foreach (var (tweak, before) in Pending(batches, catalog))
+        {
+            progress?.Report(Text.Get("ui.tweaks.step.revert", tweak.Title));
+            try
+            {
+                engine.Revert(tweak, before);
+                entries.Add(new HistoryEntry(tweak.Id, HistoryEntry.Reverted, []));
+                outcomes.Add(new TweakOutcome(tweak.Id, HistoryEntry.Reverted, true, null));
+                restart = Math.Max(restart, RestartLevel(tweak));
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                ErrorLog.Write("Undo all: " + tweak.Id, ex);
+                outcomes.Add(new TweakOutcome(tweak.Id, HistoryEntry.Reverted, false, Describe(ex)));
+            }
+        }
+
+        if (entries.Count > 0)
+        {
+            batches.Add(new HistoryBatch(DateTimeOffset.Now, entries));
             history.Save(batches);
         }
 

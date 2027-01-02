@@ -135,11 +135,11 @@ public sealed class MainViewModel : ObservableObject
     /// <summary>Goes to a page by key; "programs:1" also picks a tab.</summary>
     public void Navigate(string key)
     {
-        // Disk analysis and cleanup are the two tabs of the space page.
+        // Disk analysis and cleanup are the two tabs of the storage page.
         key = key switch
         {
-            "disk" => "space:1",
-            "cleaners" => "space:0",
+            "disk" => "space:0",
+            "cleaners" => "space:1",
             "security" => "diagnosis",
             "about" => "settings",
             _ => key,
@@ -176,7 +176,7 @@ public sealed class MainViewModel : ObservableObject
 
     public DiskViewModel Disk { get; }
 
-    /// <summary>Cleanup and disk analysis, as two tabs.</summary>
+    /// <summary>Disk analysis and cleanup, as two tabs.</summary>
     public SpaceViewModel Space { get; }
 
     public GamesViewModel Games { get; }
@@ -234,7 +234,8 @@ public sealed class MainViewModel : ObservableObject
                     // "Before and after" lives on the changes page.
                     Measurements.LoadComparison();
                     break;
-                case SpaceViewModel:
+                case SpaceViewModel space:
+                    space.Tab = 0; // always opens on the disk analysis
                     _ = RecycleBin.RefreshAsync();
                     _ = Cleaners.EnsureMeasuredAsync();
                     break;

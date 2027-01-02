@@ -4,7 +4,7 @@
 
 WinMedic diagnoses your PC and network first, explains what it finds, ranks the few changes that matter, and applies the Windows settings you choose with a restore point and a tested undo.
 
-> Status: **0.12.** Everything that changes the PC shows what it will do first and asks before it does it. Every Windows setting it applies can be undone. Still to come for 1.0: code signing and publishing to winget and the Microsoft Store.
+> Status: **1.0.** Everything that changes the PC shows what it will do first and asks before it does it. Every Windows setting it applies can be undone, also when you uninstall it. What changed in each version is in the [changelog](CHANGELOG.md), and what the app must do is in the [specification](SPEC.md) (in Spanish).
 
 [Español](README.es.md)
 
@@ -21,10 +21,10 @@ Popular debloaters flip dozens of switches. Independent tests in 2026 found that
 
 From [Releases](https://github.com/bogdanturcu13/winmedic/releases/latest):
 
-- **`WinMedic-Setup-x64.exe`**: the installer. Double-click and it appears in the Start menu; uninstall it from Settings > Apps. It does not ask for administrator rights to install.
+- **`WinMedic-Setup-x64.exe`**: the installer. Double-click and it appears in the Start menu; uninstall it from Settings > Apps, where it asks whether to put your settings back. It asks for administrator rights, because it installs in Program Files, where other programs cannot change it.
 - **`WinMedic-portable-x64.exe`**: the app in a single file, nothing to install.
 
-.NET does not need to be installed. Until releases are signed, Windows may show "Windows protected your PC" the first time: click "More info" and "Run anyway". You can check the file against `SHA256SUMS.txt`.
+.NET does not need to be installed. Releases are not signed, so Windows may show "Windows protected your PC" the first time: click "More info" and "Run anyway". You can check the file against `SHA256SUMS.txt`.
 
 Code signing: free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org) (application in progress; see the [code signing policy](CODE_SIGNING.md)). WinMedic collects no data: see the [privacy policy](PRIVACY.md).
 
@@ -47,7 +47,7 @@ The desktop app follows your Windows light/dark mode and accent colour, and zoom
 | **Optimization** | 100 settings for privacy, ads, AI, Edge, File Explorer, performance, gaming and personalization, and six profiles. Warns when Windows undoes one after an update and puts it back in one click |
 | **Games** | Finds Steam and Epic games, puts each on the dedicated graphics card and sets Windows up for gaming in one click |
 | **Programs** | Uninstall several programs in a queue, update and install with WinGet, and choose what starts with Windows |
-| **Space** | Cleanup with a file-by-file preview, and a disk analysis with a block map; empties the Recycle Bin |
+| **Storage** | Disk analysis with a block map, and cleanup with a file-by-file preview; empties the Recycle Bin |
 | **Maintenance** | Explained Windows repairs (network, Windows Update, SFC, DISM, TRIM…) and encrypted DNS |
 | **Changes** | Everything WinMedic changed with its value before and after, and undo for each change |
 
@@ -61,7 +61,7 @@ For SSD temperature and system settings, use **Restart as administrator** in the
 | `winmedic-cli disk [PATH] [--depth 3] [--top 20]` | What fills a drive, by folder, plus large files and known caches |
 | `winmedic-cli cleaners` | Size of known caches, temp files and package caches, and what is safe to delete |
 | `winmedic-cli tweaks list \| status \| plan [ids…]` | Catalog tweaks, their current state, and a dry run of the change |
-| `winmedic-cli tweaks apply <ids… \| recommended>`, `revert <ids…>`, `undo` | Apply or revert with a restore point first (administrator terminal); `undo` puts the last batch back |
+| `winmedic-cli tweaks apply <ids… \| recommended>`, `revert <ids…>`, `undo`, `undo-all` | Apply or revert with a restore point first (administrator terminal); `undo` puts the last batch back and `undo-all` everything WinMedic changed |
 | `winmedic-cli catalog validate [dir]` | Validate the catalog (used by CI) |
 | `winmedic-cli clean [--yes]` | Shows what would be deleted; deletes it with `--yes` |
 | `winmedic-cli catalog docs [OUT]` | One public page per setting ([docs/tweaks](docs/tweaks/README.md)) |
@@ -86,7 +86,7 @@ Add `--lang es` or `--lang en` to force the language (default: your Windows lang
 ## Design principles
 
 - **Zero dependencies** in the core: only the .NET base library. Easier to audit, smaller supply-chain risk.
-- **Zero telemetry.** The only network traffic is what you ask for: network tests, WinGet, and and the update check when the app opens (can be turned off in Settings).
+- **Zero telemetry.** The only network traffic is what you ask for: network tests, WinGet, and the update check when the app opens (can be turned off in Settings).
 - **Read-only by default**, dry run before any change, restore point before every batch, undo per change.
 - **No kernel drivers.** (The WinRing0 driver used by many monitoring tools is flagged as vulnerable by Microsoft Defender.)
 - **Pinned releases** with SHA-256 hashes and build provenance, signed once SignPath approves the project. Never `irm | iex` to "latest".
@@ -99,7 +99,9 @@ Add `--lang es` or `--lang en` to force the language (default: your Windows lang
 | 0.1 | Desktop app and CLI: read-only diagnosis, disk map, cleaners report, tweak catalog with dry run ✅ |
 | 0.2 | 80 Windows settings with check boxes, Essentials/Advanced, recommended preset, apply with restore point, change history and undo; preinstalled app removal ✅ |
 | 0.3–0.7 | Home page and first steps, profiles with import/export, drift guard after Windows updates, change history with before/after values, startup programs, real cleanup with preview and weekly schedule, ten repairs, Windows Update and DNS options, WinGet install/update/uninstall, security check, before/after measurements, disk block map and duplicates, 99 settings, zoom ✅ |
-| 1.0 | Code signing (SignPath), winget and Microsoft Store packages, tests on a Windows 11 VM image |
+| 0.8–0.12 | Automatic PC check with "Fix everything", Games page, fewer and simpler pages, self-update, themes, faster diagnosis, program logos ✅ |
+| 1.0 | Undo everything when uninstalling, install in Program Files, error log, tests that install, update and uninstall on a real Windows ✅ |
+| Later | Code signing (SignPath), winget and Microsoft Store packages |
 
 ## Project layout
 

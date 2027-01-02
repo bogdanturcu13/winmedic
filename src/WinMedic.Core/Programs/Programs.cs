@@ -153,20 +153,18 @@ public static class AppCatalog
     public static readonly IReadOnlyList<string> Categories =
         ["browsers", "communication", "media", "productivity", "utilities", "development", "games", "security"];
 
-    public static (IReadOnlyList<AppDefinition> Apps, IReadOnlyList<string> Errors) LoadDirectory(string directory)
+    public static (IReadOnlyList<AppDefinition> Apps, IReadOnlyList<string> Errors) LoadDirectory(string directory) =>
+        CatalogSource.ReadFolder(directory) is { } files ? Load(files) : ([], [$"App directory not found: {directory}"]);
+
+    public static (IReadOnlyList<AppDefinition> Apps, IReadOnlyList<string> Errors) Load(IReadOnlyList<CatalogFile> files)
     {
         var apps = new List<AppDefinition>();
         var errors = new List<string>();
-        if (!Directory.Exists(directory))
-        {
-            return (apps, [$"App directory not found: {directory}"]);
-        }
-
-        foreach (var file in Directory.EnumerateFiles(directory, "*.json").Order(StringComparer.Ordinal))
+        foreach (var (file, text) in files)
         {
             try
             {
-                foreach (var app in JsonSerializer.Deserialize<List<AppDefinition>>(File.ReadAllText(file), CatalogLoader.JsonOptions) ?? [])
+                foreach (var app in JsonSerializer.Deserialize<List<AppDefinition>>(text, CatalogLoader.JsonOptions) ?? [])
                 {
                     var problem = !IdPattern.IsMatch(app.Id) ? "invalid id"
                         : string.IsNullOrWhiteSpace(app.Name) ? "name is required"

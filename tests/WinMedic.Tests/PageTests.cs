@@ -349,9 +349,15 @@ internal static class PageTests
         }
 
         main.Navigate("cleaners");
-        Assert.Equal(0, main.Space.Tab);
-        main.Navigate("disk");
         Assert.Equal(1, main.Space.Tab);
+        main.Navigate("disk");
+        Assert.Equal(0, main.Space.Tab);
+
+        // Coming back from the menu always opens the disk analysis.
+        main.Navigate("cleaners");
+        main.Navigate("games");
+        main.Navigate("space");
+        Assert.Equal(0, main.Space.Tab);
         main.Navigate("about");
         Assert.Equal("settings", main.Selected.Key);
         main.Navigate("maintenance:1");

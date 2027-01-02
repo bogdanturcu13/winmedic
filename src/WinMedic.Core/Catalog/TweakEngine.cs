@@ -254,6 +254,9 @@ public sealed class TweakEngine(IRegistryAccess registry, ICommandRunner? runner
                 throw new InvalidOperationException(Text.Get("tweak.error.store"));
         }
 
+        // The history is a file any program of this user can edit, and WinMedic may be running as administrator: only the
+        // values this setting changes are ever written, whatever the file says.
+        snapshots = snapshots?.Where(s => Touches(tweak, s)).ToList();
         if (snapshots is { Count: > 0 })
         {
             foreach (var s in snapshots.Reverse())
@@ -287,6 +290,16 @@ public sealed class TweakEngine(IRegistryAccess registry, ICommandRunner? runner
             Execute(a);
         }
     }
+
+    /// <summary>True when the snapshot is of a value this setting changes.</summary>
+    internal static bool Touches(TweakDefinition tweak, RegistrySnapshot s) => tweak.Apply.Any(a => a.Type switch
+    {
+        "registry.set" or "registry.delete" => a.Hive == s.Hive && Same(a.Path, s.Path) && Same(a.Name, s.Name),
+        "service.start" => s.Hive == "HKLM" && Same(ServicePath(a.Name!), s.Path) && Same("Start", s.Name),
+        _ => false,
+    });
+
+    private static bool Same(string? a, string? b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>True when the tweak can be reverted now (it has undo actions, defaults or a snapshot).</summary>
     public static bool CanRevert(TweakDefinition tweak, bool hasSnapshot) => tweak.Undo switch

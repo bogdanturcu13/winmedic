@@ -29,20 +29,19 @@ public static class ProfileCatalog
 
     /// <summary>Loads the built-in profiles. Ids that are not in the tweak catalog are reported as errors.</summary>
     public static (IReadOnlyList<TweakProfile> Profiles, IReadOnlyList<string> Errors) LoadDirectory(
-        string directory, IReadOnlyCollection<string> knownTweaks)
+        string directory, IReadOnlyCollection<string> knownTweaks) =>
+        CatalogSource.ReadFolder(directory) is { } files ? Load(files, knownTweaks) : ([], [$"Profile directory not found: {directory}"]);
+
+    public static (IReadOnlyList<TweakProfile> Profiles, IReadOnlyList<string> Errors) Load(
+        IReadOnlyList<CatalogFile> files, IReadOnlyCollection<string> knownTweaks)
     {
         var profiles = new List<TweakProfile>();
         var errors = new List<string>();
-        if (!Directory.Exists(directory))
-        {
-            return (profiles, [$"Profile directory not found: {directory}"]);
-        }
-
-        foreach (var file in Directory.EnumerateFiles(directory, "*.json").Order(StringComparer.Ordinal))
+        foreach (var (file, text) in files)
         {
             try
             {
-                var profile = JsonSerializer.Deserialize<TweakProfile>(File.ReadAllText(file), CatalogLoader.JsonOptions);
+                var profile = JsonSerializer.Deserialize<TweakProfile>(text, CatalogLoader.JsonOptions);
                 if (profile is null || string.IsNullOrWhiteSpace(profile.Id) || string.IsNullOrWhiteSpace(profile.Name.En) ||
                     string.IsNullOrWhiteSpace(profile.Name.Es) || profile.Tweaks.Count == 0)
                 {

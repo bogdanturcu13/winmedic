@@ -24,4 +24,4 @@ All maintainers use multi-factor authentication on GitHub (and SignPath once enr
 
 ## Privacy
 
-WinMedic sends no telemetry. The only network connections are the ones the user starts: ping and DNS tests, the download test against `speed.cloudflare.com`, WinGet when you install, update or look for updates, and the update check in About (the GitHub releases API) when you press it.
+WinMedic sends no telemetry. The only network connections are the ones the user starts: ping and DNS tests, the download test against `speed.cloudflare.com`, WinGet when you install, update or look for updates, and the update check (the GitHub releases API) when you press it and when WinMedic opens, which you can turn off in Settings.
