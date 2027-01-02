@@ -125,6 +125,38 @@ public static class EngineTests
         Assert.Equal(2, reg.Values.Count, "plan must not modify anything");
     }
 
+    public static void UndoAllPutsBackTheValuesFromBeforeWinMedic()
+    {
+        var reg = new InMemoryRegistry();
+        reg.SetValue("HKCU", "P", "A", "dword", 7);
+        var tweak = TwoValues();
+        var catalog = new Dictionary<string, TweakDefinition> { [tweak.Id] = tweak };
+        var history = new MemoryHistory();
+        var batch = new TweakBatch(new TweakEngine(reg), history, null);
+        batch.Run([tweak], [], createRestorePoint: false);
+        reg.SetValue("HKCU", "P", "A", "dword", 1); // a Windows update undoes half of it, and it is applied again
+        batch.Run([tweak], [], createRestorePoint: false);
+
+        Assert.Equal(1, TweakBatch.Pending(history.Load(), catalog).Count, "pending");
+        var result = batch.UndoAll(catalog);
+        Assert.Equal(1, result.Succeeded);
+        Assert.Equal<object?>(7, reg.GetValue("HKCU", "P", "A"), "the value before the first change, not the last one");
+        Assert.Equal<object?>(null, reg.GetValue("HKCU", "P", "B"), "a value WinMedic created");
+        Assert.Equal(0, TweakBatch.Pending(history.Load(), catalog).Count, "nothing left");
+    }
+
+    public static void AnEditedHistoryCannotWriteOtherValues()
+    {
+        var reg = new InMemoryRegistry();
+        var tweak = TwoValues();
+        new TweakEngine(reg).Revert(tweak, [
+            new RegistrySnapshot("HKLM", @"SOFTWARE\Microsoft\Windows\CurrentVersion\Run", "evil", true, "string", "evil.exe"),
+            new RegistrySnapshot("HKCU", "P", "A", true, "dword", "5"),
+        ]);
+        Assert.Equal<object?>(5, reg.GetValue("HKCU", "P", "A"), "its own value");
+        Assert.Equal(1, reg.Values.Count, "nothing else is written");
+    }
+
     public static void UndoRestoresPreviousValuesAndRemovesCreatedOnes()
     {
         var reg = new InMemoryRegistry();
