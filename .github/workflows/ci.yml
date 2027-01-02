@@ -78,6 +78,7 @@ jobs:
 
       - name: Install, update, open and uninstall
         shell: pwsh
+        timeout-minutes: 12
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
