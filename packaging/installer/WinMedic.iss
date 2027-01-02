@@ -94,13 +94,38 @@ begin
   Result := OldDesktopIcon;
 end;
 
-procedure CloseWinMedic;
+function IsRunning: Boolean;
 var
   Code: Integer;
 begin
-  { Asks it to close, as the X button does. }
-  if Exec(ExpandConstant('{sys}\taskkill.exe'), '/IM WinMedic.exe', '', SW_HIDE, ewWaitUntilTerminated, Code) and (Code = 0) then
-    Sleep(2000);
+  { find returns 0 when the name is in the list. }
+  Result := Exec(ExpandConstant('{cmd}'), '/C tasklist /NH /FI "IMAGENAME eq WinMedic.exe" | find /I "WinMedic.exe"', '', SW_HIDE, ewWaitUntilTerminated, Code) and (Code = 0);
+end;
+
+procedure CloseWinMedic;
+var
+  Code, I: Integer;
+begin
+  if not IsRunning then
+    Exit;
+  { Asks it to close, as the X button does. If it has not closed in 10 seconds, it is ended. }
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/IM WinMedic.exe', '', SW_HIDE, ewWaitUntilTerminated, Code);
+  for I := 1 to 20 do
+  begin
+    Sleep(500);
+    if not IsRunning then
+      Exit;
+  end;
+  Log('WinMedic did not close by itself');
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM WinMedic.exe', '', SW_HIDE, ewWaitUntilTerminated, Code);
+  Sleep(1000);
+end;
+
+{ Before Setup looks for files in use: otherwise it waits for Windows to close WinMedic, which can take minutes. }
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  CloseWinMedic;
+  Result := '';
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
@@ -112,7 +137,6 @@ begin
     { Run as the user who started the installer, never as administrator: that folder can be written by any program. }
     if ExecAsOriginalUser(ExpandConstant('{cmd}'), '/C if exist "' + OldUninstaller + '" (exit 7) else (exit 0)', '', SW_HIDE, ewWaitUntilTerminated, Code) and (Code = 7) then
     begin
-      CloseWinMedic;
       ExecAsOriginalUser(ExpandConstant('{cmd}'), '/C ""' + OldUninstaller + '" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART"', '', SW_HIDE, ewWaitUntilTerminated, Code);
       Log('Earlier per-user copy removed, exit code ' + IntToStr(Code));
     end;

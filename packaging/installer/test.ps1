@@ -8,14 +8,19 @@ $old = "$env:LOCALAPPDATA\Programs\WinMedic"
 $new = "$env:ProgramFiles\WinMedic"
 $data = "$env:LOCALAPPDATA\WinMedic"
 $tweak = 'explorer.show-file-extensions'
-$silent = '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'
+$log = "$env:TEMP\winmedic-setup.log"
+$silent = '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=$log"
 
 function Check($ok, $what) { if (-not $ok) { throw "FAIL: $what" }; Write-Host "  ok  $what" }
 function Run($file, $arguments) {
   # Not -Wait: a silent install opens WinMedic, and -Wait would wait for it too.
   $p = Start-Process $file -ArgumentList $arguments -PassThru
   $null = $p.Handle
-  if (-not $p.WaitForExit(300000)) { throw "$file did not finish" }
+  if (-not $p.WaitForExit(120000)) {
+    Get-Process | Where-Object ProcessName -match 'WinMedic|unins|cmd|tasklist|taskkill' | Format-Table Id, ProcessName, StartTime, Responding | Out-String | Write-Host
+    Get-Content $log -Tail 40 -ErrorAction SilentlyContinue | Write-Host
+    throw "$file did not finish"
+  }
   $p.ExitCode
 }
 function State { (& "$new\winmedic-cli.exe" tweaks status $tweak --lang en) -join ' ' }
@@ -61,6 +66,14 @@ Check (-not $rules) 'ordinary programs cannot change WinMedic.exe'
 
 Write-Host 'Over itself, with WinMedic open'
 Check ((Run $Setup ($silent + '/CLOSEAPPLICATIONS')) -eq 0) 'the update installs'
+CheckWindow 'WinMedic'
+
+Write-Host 'Over itself five more times, with WinMedic just opened'
+foreach ($n in 1..5) {
+  Check ((Run $Setup ($silent + '/CLOSEAPPLICATIONS')) -eq 0) "update $n"
+  Write-Host "      closed by force: $([bool](Select-String -Path $log -Pattern 'did not close by itself' -Quiet))"
+  Start-Sleep $n
+}
 CheckWindow 'WinMedic'
 
 Write-Host 'Uninstall'
