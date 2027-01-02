@@ -41,21 +41,19 @@ public static partial class CatalogLoader
     [GeneratedRegex("^[a-z0-9]+(\\.[a-z0-9-]+)+$")]
     private static partial Regex IdPattern();
 
-    public static CatalogLoadResult LoadDirectory(string directory)
+    public static CatalogLoadResult LoadDirectory(string directory) =>
+        CatalogSource.ReadFolder(directory) is { } files ? Load(files) : new CatalogLoadResult([], [$"Catalog directory not found: {directory}"]);
+
+    public static CatalogLoadResult Load(IReadOnlyList<CatalogFile> files)
     {
         var errors = new List<string>();
         var tweaks = new List<TweakDefinition>();
-        if (!Directory.Exists(directory))
-        {
-            return new CatalogLoadResult(tweaks, [$"Catalog directory not found: {directory}"]);
-        }
-
-        foreach (var file in Directory.EnumerateFiles(directory, "*.json", SearchOption.TopDirectoryOnly).Order(StringComparer.Ordinal))
+        foreach (var (file, text) in files)
         {
             TweakDefinition? tweak;
             try
             {
-                tweak = JsonSerializer.Deserialize<TweakDefinition>(File.ReadAllText(file), JsonOptions);
+                tweak = JsonSerializer.Deserialize<TweakDefinition>(text, JsonOptions);
             }
             catch (JsonException ex)
             {

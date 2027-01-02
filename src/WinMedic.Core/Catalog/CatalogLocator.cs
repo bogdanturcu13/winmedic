@@ -4,11 +4,6 @@ namespace WinMedic.Core.Catalog;
 public static class CatalogLocator
 {
     /// <summary>
-    /// Used when no catalog folder is found: the copy the portable app extracts from itself.
-    /// </summary>
-    public static string? Fallback { get; set; }
-
-    /// <summary>
     /// Order: the explicit path, next to the executable, then walking up from the
     /// executable and the current folder (useful with `dotnet run`).
     /// </summary>
@@ -31,6 +26,6 @@ public static class CatalogLocator
             }
         }
 
-        return Fallback is not null && Directory.Exists(Path.Combine(Fallback, "tweaks")) ? Fallback : null;
+        return null;
     }
 }
