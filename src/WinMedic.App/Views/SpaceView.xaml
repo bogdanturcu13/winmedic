@@ -23,11 +23,11 @@
       </DockPanel>
     </Grid>
     <TabControl SelectedIndex="{Binding Tab, Mode=TwoWay}" Margin="44,0,0,0" Background="Transparent" BorderThickness="0">
-      <TabItem Header="{l:T ui.space.tab-clean}">
-        <v:CleanersView DataContext="{Binding Cleaners}" Margin="-44,0,0,0" />
-      </TabItem>
       <TabItem Header="{l:T ui.space.tab-disk}">
         <v:DiskView DataContext="{Binding Disk}" Margin="-44,0,0,0" />
+      </TabItem>
+      <TabItem Header="{l:T ui.space.tab-clean}">
+        <v:CleanersView DataContext="{Binding Cleaners}" Margin="-44,0,0,0" />
       </TabItem>
     </TabControl>
   </DockPanel>
