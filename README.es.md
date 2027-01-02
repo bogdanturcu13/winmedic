@@ -4,7 +4,7 @@
 
 WinMedic diagnostica primero tu PC y tu red, explica lo que encuentra, ordena los pocos cambios que importan y aplica los ajustes de Windows que elijas con punto de restauración y un deshacer probado.
 
-> Estado: **0.12.** Todo lo que cambia el PC enseña antes qué va a hacer y pide confirmación. Cada ajuste de Windows que aplica se puede deshacer. Pendiente para la 1.0: la firma de código y la publicación en winget y Microsoft Store.
+> Estado: **1.0.** Todo lo que cambia el PC enseña antes qué va a hacer y pide confirmación. Cada ajuste de Windows que aplica se puede deshacer, también al desinstalarla. Los cambios de cada versión están en el [registro de cambios](CHANGELOG.md) (en inglés), y lo que tiene que hacer la app, en la [especificación](SPEC.md).
 
 [English](README.md)
 
@@ -12,10 +12,10 @@ WinMedic diagnostica primero tu PC y tu red, explica lo que encuentra, ordena lo
 
 En [Releases](https://github.com/bogdanturcu13/winmedic/releases/latest):
 
-- **`WinMedic-Setup-x64.exe`**: el instalador. Doble clic y aparece en el menú Inicio; se desinstala desde Configuración > Aplicaciones. No pide permisos de administrador para instalarse.
+- **`WinMedic-Setup-x64.exe`**: el instalador. Doble clic y aparece en el menú Inicio; se desinstala desde Configuración > Aplicaciones, y ahí pregunta si quieres recuperar los ajustes de antes. Pide permisos de administrador porque se instala en Archivos de programa, donde otros programas no pueden modificarla.
 - **`WinMedic-portable-x64.exe`**: la app en un solo archivo, sin instalar nada.
 
-No hace falta tener .NET instalado. Hasta que las versiones estén firmadas, Windows puede mostrar «Windows protegió su PC» la primera vez: pulsa «Más información» y «Ejecutar de todas formas». Puedes comprobar el archivo con `SHA256SUMS.txt`.
+No hace falta tener .NET instalado. Las versiones no están firmadas, así que Windows puede mostrar «Windows protegió su PC» la primera vez: pulsa «Más información» y «Ejecutar de todas formas». Puedes comprobar el archivo con `SHA256SUMS.txt`.
 
 Firma de código: free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org) (solicitud en curso; ver la [política de firma](CODE_SIGNING.md)). WinMedic no recoge ningún dato: ver la [política de privacidad](PRIVACY.md).
 
@@ -37,7 +37,7 @@ La aplicación sigue el modo claro u oscuro y el color de acento de tu Windows, 
 | **Optimización** | 100 ajustes de privacidad, anuncios, IA, Edge, Explorador, rendimiento, juegos y personalización, y seis perfiles. Avisa si Windows deshace alguno tras una actualización y lo repone con un clic |
 | **Juegos** | Encuentra los juegos de Steam y Epic, pone cada uno en la gráfica dedicada y prepara Windows para jugar con un clic |
 | **Programas** | Desinstala varios programas en cola, actualiza e instala con WinGet y decide qué se abre al iniciar Windows |
-| **Espacio** | Limpieza con vista previa archivo por archivo y análisis de disco con mapa de bloques; vacía la papelera |
+| **Almacenamiento** | Análisis de disco con mapa de bloques y limpieza con vista previa archivo por archivo; vacía la papelera |
 | **Mantenimiento** | Reparaciones de Windows explicadas (red, Windows Update, SFC, DISM, TRIM…) y cambio de DNS con cifrado |
 | **Cambios** | Todo lo que ha cambiado WinMedic con el valor de antes y el de después, y deshacer cambio a cambio |
 
@@ -51,7 +51,7 @@ Para leer la temperatura del SSD y cambiar ajustes del sistema, usa **Reiniciar 
 | `winmedic-cli disk [RUTA] [--depth 3] [--top 20]` | Qué llena una unidad, por carpetas, con archivos grandes y cachés conocidas |
 | `winmedic-cli cleaners` | Tamaño de cachés, temporales y cachés de paquetes, y qué se puede borrar sin riesgo |
 | `winmedic-cli tweaks list \| status \| plan [ids…]` | Tweaks del catálogo, su estado actual y una simulación del cambio |
-| `winmedic-cli tweaks apply <ids… \| recommended>`, `revert <ids…>`, `undo` | Aplica o revierte con punto de restauración antes (terminal de administrador); `undo` deshace el último lote |
+| `winmedic-cli tweaks apply <ids… \| recommended>`, `revert <ids…>`, `undo`, `undo-all` | Aplica o revierte con punto de restauración antes (terminal de administrador); `undo` deshace el último lote y `undo-all` todo lo que ha cambiado WinMedic |
 | `winmedic-cli clean [--yes]` | Enseña qué se borraría; con `--yes` lo borra |
 | `winmedic-cli catalog validate [carpeta]`, `catalog docs [salida]` | Valida el catálogo (lo usa la CI) y genera la ficha pública de cada ajuste ([docs/tweaks](docs/tweaks/README.md)) |
 | `winmedic-cli selftest --ci` | Aplica y revierte cada ajuste de registro en una máquina de pruebas desechable |

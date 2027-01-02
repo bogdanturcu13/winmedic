@@ -4,7 +4,7 @@ WinMedic collects no personal data and sends no telemetry. It has no accounts, n
 
 ## What stays on your PC
 
-WinMedic keeps its own files in `%LocalAppData%\WinMedic`: your settings, the history of changes it made (to undo them) and the before/after measurements. They never leave your PC. Delete that folder to remove them.
+WinMedic keeps its own files in `%LocalAppData%\WinMedic`: your settings, the history of changes it made (to undo them), the before/after measurements and `errors.log`, where errors are written without your user name in the paths. They never leave your PC. Delete that folder to remove them.
 
 ## Network connections
 
