@@ -131,9 +131,10 @@ public interface IWinMedicEngine
 public sealed record ReleaseInfo(string Version, string Url, string? SetupUrl = null, string? SumsUrl = null);
 
 /// <summary>The real engine. Windows-only operations are guarded so the type is safe to construct anywhere.</summary>
-public sealed class WinMedicEngine : IWinMedicEngine
+/// <param name="catalog">Where the settings, cleaners, profiles and apps are read from; by default the catalog folder.</param>
+public sealed class WinMedicEngine(CatalogSource? catalog = null) : IWinMedicEngine
 {
-    private readonly string? _catalog = CatalogLocator.Find();
+    private readonly CatalogSource? _catalog = catalog ?? (CatalogLocator.Find() is { } folder ? CatalogSource.FromFolder(folder) : null);
 
     public Task<DiagnosisResult> DiagnoseAsync(DiagnosisOptions options, IProgress<string> step, IProgress<DiagnosisResult>? hardware, CancellationToken ct) =>
         OperatingSystem.IsWindows()
@@ -147,12 +148,12 @@ public sealed class WinMedicEngine : IWinMedicEngine
         [.. DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Fixed && d.IsReady).Select(d => d.Name)];
 
     public (IReadOnlyList<CleanerDefinition> Cleaners, IReadOnlyList<string> Errors) LoadCleaners() =>
-        _catalog is null ? ([], ["catalog not found"]) : CleanerCatalog.LoadDirectory(Path.Combine(_catalog, "cleaners"));
+        _catalog?.Files("cleaners") is { } files ? CleanerCatalog.Load(files) : ([], ["catalog not found"]);
 
     public StorageSummary MeasureCleaners(IEnumerable<CleanerDefinition> cleaners) => StorageAnalyzer.Measure(cleaners);
 
     public CatalogLoadResult LoadTweaks() =>
-        _catalog is null ? new CatalogLoadResult([], ["catalog not found"]) : CatalogLoader.LoadDirectory(Path.Combine(_catalog, "tweaks"));
+        _catalog?.Files("tweaks") is { } files ? CatalogLoader.Load(files) : new CatalogLoadResult([], ["catalog not found"]);
 
     public int OsBuild => OperatingSystem.IsWindows() ? Environment.OSVersion.Version.Build : 0;
 
@@ -169,10 +170,10 @@ public sealed class WinMedicEngine : IWinMedicEngine
             : throw new PlatformNotSupportedException("Windows only");
 
     public (IReadOnlyList<TweakProfile> Profiles, IReadOnlyList<string> Errors) LoadProfiles(IReadOnlyCollection<string> knownTweaks) =>
-        _catalog is null ? ([], ["catalog not found"]) : ProfileCatalog.LoadDirectory(Path.Combine(_catalog, "profiles"), knownTweaks);
+        _catalog?.Files("profiles") is { } files ? ProfileCatalog.Load(files, knownTweaks) : ([], ["catalog not found"]);
 
     public (IReadOnlyList<AppDefinition> Apps, IReadOnlyList<string> Errors) LoadApps() =>
-        _catalog is null ? ([], ["catalog not found"]) : AppCatalog.LoadDirectory(Path.Combine(_catalog, "apps"));
+        _catalog?.Files("apps") is { } files ? AppCatalog.Load(files) : ([], ["catalog not found"]);
 
     public IReadOnlyList<CleanPreview> PreviewCleanup(IEnumerable<CleanerDefinition> cleaners, CancellationToken ct) =>
         CleanerRunner.Preview(cleaners, ct: ct);
@@ -253,6 +254,9 @@ public sealed class WinMedicEngine : IWinMedicEngine
                 .FirstOrDefault(u => u is not null && u.StartsWith("https://github.com/", StringComparison.Ordinal))
             : null;
 
+    /// <summary>The checked installer, held open. Static: it lasts as long as the process.</summary>
+    private static FileStream? _installer;
+
     public bool CanSelfUpdate => File.Exists(Path.Combine(AppContext.BaseDirectory, "unins000.exe"));
 
     public async Task<string> DownloadUpdateAsync(ReleaseInfo release, CancellationToken ct)
@@ -269,6 +273,8 @@ public sealed class WinMedicEngine : IWinMedicEngine
                        ?? throw new InvalidDataException("SHA256SUMS.txt does not list the installer.");
         var folder = Path.Combine(Path.GetTempPath(), "WinMedic-update");
         Directory.CreateDirectory(folder);
+        _installer?.Dispose();
+        _installer = null;
         var path = Path.Combine(folder, Core.Updates.UpdateFiles.Setup);
         await using (var source = await http.GetStreamAsync(new Uri(release.SetupUrl), ct).ConfigureAwait(false))
         await using (var target = File.Create(path))
@@ -276,8 +282,12 @@ public sealed class WinMedicEngine : IWinMedicEngine
             await source.CopyToAsync(target, ct).ConfigureAwait(false);
         }
 
+        // Kept open for reading until WinMedic closes, so the file cannot be swapped between the check and its start.
+        _installer = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
         if (!Core.Updates.UpdateFiles.Matches(path, expected))
         {
+            _installer.Dispose();
+            _installer = null;
             File.Delete(path);
             throw new InvalidDataException("The download does not match its SHA-256; nothing was installed.");
         }

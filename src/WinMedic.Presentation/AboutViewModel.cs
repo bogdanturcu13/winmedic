@@ -65,6 +65,7 @@ public sealed class AboutViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or IOException or InvalidDataException)
         {
+            Core.Diagnostics.ErrorLog.Write("Update WinMedic", ex);
             UpdateText = Get("ui.update-app.failed", ex.Message);
         }
     }
@@ -77,7 +78,7 @@ public sealed class AboutViewModel : ObservableObject
 
     public bool HasDownload => _downloadUrl is not null;
 
-    /// <summary>Only when the user presses the button: WinMedic never connects on its own.</summary>
+    /// <summary>When WinMedic opens (if the setting is on) and when the user presses the button.</summary>
     private async Task CheckUpdatesAsync(bool silent, CancellationToken ct)
     {
         if (!silent)

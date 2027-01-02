@@ -1,6 +1,6 @@
 namespace WinMedic.Presentation;
 
-/// <summary>The space page: cleanup and disk analysis as two tabs.</summary>
+/// <summary>The storage page: disk analysis and cleanup as two tabs.</summary>
 public sealed class SpaceViewModel(CleanersViewModel cleaners, DiskViewModel disk) : ObservableObject
 {
     private int _tab;
@@ -9,7 +9,7 @@ public sealed class SpaceViewModel(CleanersViewModel cleaners, DiskViewModel dis
 
     public DiskViewModel Disk { get; } = disk;
 
-    /// <summary>0 cleanup, 1 disk analysis.</summary>
+    /// <summary>0 disk analysis, 1 cleanup.</summary>
     public int Tab
     {
         get => _tab;
