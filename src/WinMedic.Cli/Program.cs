@@ -8,6 +8,9 @@ if (parsed.Options.TryGetValue("lang", out var lang))
     Text.SetLanguage(lang);
 }
 
+WinMedic.Core.Diagnostics.ErrorLog.Start(Path.Combine(WinMedic.Core.Settings.JsonSettingsStore.DataFolder, "errors.log"),
+    Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "?");
+
 try
 {
     return parsed.Command switch

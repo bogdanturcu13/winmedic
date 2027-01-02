@@ -229,7 +229,7 @@ internal static class Commands
 
                 return 0;
 
-            case "status" or "plan" or "apply" or "revert" or "undo" when !OperatingSystem.IsWindows():
+            case "status" or "plan" or "apply" or "revert" or "undo" or "undo-all" when !OperatingSystem.IsWindows():
                 Out.Line(Get("cli.windows-only"), ConsoleColor.Red);
                 return 2;
 
@@ -270,7 +270,19 @@ internal static class Commands
                 return 0;
             }
 
-            case "apply" or "revert" or "undo":
+            // For the uninstaller: 10 when there are settings to put back, 0 when there are none. Changes nothing.
+            case "undo-all" when a.Has("check"):
+            {
+                var pending = TweakBatch.Pending(new JsonTweakHistory(JsonTweakHistory.DefaultPath).Load(), load.Tweaks.ToDictionary(t => t.Id));
+                foreach (var (t, _) in pending)
+                {
+                    Out.Line($" {t.Id,-38} {t.Title}");
+                }
+
+                return pending.Count > 0 ? 10 : 0;
+            }
+
+            case "apply" or "revert" or "undo" or "undo-all":
                 return ApplyTweaks(a, sub, selected, ids.Count > 0 || recommended, load.Tweaks);
 
             default:
@@ -293,9 +305,10 @@ internal static class Commands
         var batch = new TweakBatch(engine, new JsonTweakHistory(JsonTweakHistory.DefaultPath), new WindowsRestorePoint());
         var progress = new ConsoleProgress();
         BatchResult result;
-        if (sub == "undo")
+        if (sub is "undo" or "undo-all")
         {
-            result = batch.UndoLast(all.ToDictionary(t => t.Id), progress);
+            var byId = all.ToDictionary(t => t.Id);
+            result = sub == "undo" ? batch.UndoLast(byId, progress) : batch.UndoAll(byId, progress);
             if (result.Outcomes.Count == 0)
             {
                 Out.Line(Get("ui.tweaks.nothing-to-undo"));
