@@ -45,23 +45,21 @@ public sealed record CleanerDefinition
 
 public static class CleanerCatalog
 {
-    public static (IReadOnlyList<CleanerDefinition> Cleaners, IReadOnlyList<string> Errors) LoadDirectory(string directory)
+    public static (IReadOnlyList<CleanerDefinition> Cleaners, IReadOnlyList<string> Errors) LoadDirectory(string directory) =>
+        CatalogSource.ReadFolder(directory) is { } files ? Load(files) : ([], [$"Cleaner directory not found: {directory}"]);
+
+    public static (IReadOnlyList<CleanerDefinition> Cleaners, IReadOnlyList<string> Errors) Load(IReadOnlyList<CatalogFile> files)
     {
         var errors = new List<string>();
         var cleaners = new List<CleanerDefinition>();
-        if (!Directory.Exists(directory))
-        {
-            return (cleaners, [$"Cleaner directory not found: {directory}"]);
-        }
-
         var options = new JsonSerializerOptions(CatalogLoader.JsonOptions);
         options.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
 
-        foreach (var file in Directory.EnumerateFiles(directory, "*.json").Order(StringComparer.Ordinal))
+        foreach (var (file, text) in files)
         {
             try
             {
-                var items = JsonSerializer.Deserialize<List<CleanerDefinition>>(File.ReadAllText(file), options) ?? [];
+                var items = JsonSerializer.Deserialize<List<CleanerDefinition>>(text, options) ?? [];
                 foreach (var c in items)
                 {
                     var problems = Validate(c);
