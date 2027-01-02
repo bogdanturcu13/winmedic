@@ -50,6 +50,40 @@ jobs:
       - name: Cleanup preview (dry run, deletes nothing)
         run: dotnet run --project src/WinMedic.Cli -c Release -- clean
 
+  windows-installer:
+    # Another throwaway machine: installs the last 0.12 release, updates it with this version, opens the window,
+    # uninstalls, and checks that the settings go back.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          $version = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
+          "VERSION=$version" >> $env:GITHUB_ENV
+          $common = @('-c', 'Release', '-r', 'win-x64', '--self-contained', 'true', '-p:PublishSingleFile=true', '-p:IncludeNativeLibrariesForSelfExtract=true')
+          dotnet publish src/WinMedic.App @common -o out/WinMedic
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet publish src/WinMedic.Cli @common -o out/WinMedic
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          & $iscc /Q "/DAppVersion=$version" packaging/installer/WinMedic.iss
+          exit $LASTEXITCODE
+
+      - name: Install, update, open and uninstall
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v0.12.1 --pattern WinMedic-Setup-x64.exe --dir old
+          ./packaging/installer/test.ps1 -Setup (Resolve-Path out/WinMedic-Setup-x64.exe) -OldSetup (Resolve-Path old/WinMedic-Setup-x64.exe) -Version $env:VERSION
+
   linux:
     # Everything except the WPF app builds and is tested on Linux too.
     runs-on: ubuntu-latest
