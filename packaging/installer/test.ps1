@@ -33,7 +33,9 @@ function CheckWindow($what) {
 }
 function Uninstall($folder, $arguments) {
   $code = Run "$folder\unins000.exe" ($silent + $arguments)
-  foreach ($i in 1..30) { if (-not (Test-Path "$folder\WinMedic.exe")) { break }; Start-Sleep 1 }
+  # The uninstaller removes itself last, after its first process has ended.
+  foreach ($i in 1..60) { if (-not (Test-Path "$folder\unins000.exe")) { break }; Start-Sleep 1 }
+  Start-Sleep 2
   $code
 }
 
