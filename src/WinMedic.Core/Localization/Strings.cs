@@ -128,6 +128,7 @@ internal static class Strings
         ["category.system"] = "System files (dedicated action)",
         ["category.userdata"] = "User data (never deleted)",
 
+        ["ui.error.logged"] = "The details are in {0}. Nothing has been sent.",
         ["cli.help"] = """
             WinMedic: diagnosis for Windows PCs and networks.
 
@@ -138,7 +139,7 @@ internal static class Strings
               winmedic-cli clean [--yes]
               winmedic-cli tweaks list | status [ids...] | plan [ids...]
               winmedic-cli tweaks apply <ids... | recommended> [--no-restore-point]
-              winmedic-cli tweaks revert <ids...> | undo
+              winmedic-cli tweaks revert <ids...> | undo | undo-all
               winmedic-cli catalog validate [CATALOG_DIR] | docs [OUT_DIR]
               winmedic-cli selftest --ci
               winmedic-cli version
@@ -150,7 +151,7 @@ internal static class Strings
               --catalog DIR   use another catalog folder
               --no-restore-point  apply without creating a restore point
 
-            Only `tweaks apply`, `revert`, `undo` and `clean --yes` change your PC. `tweaks plan` and `clean` alone are dry runs.
+            Only `tweaks apply`, `revert`, `undo`, `undo-all` and `clean --yes` change your PC. `tweaks plan` and `clean` alone are dry runs.
             `selftest --ci` applies and reverts every registry setting: only for a disposable test machine.
             """,
         ["cli.windows-only"] = "This command only works on Windows.",
@@ -208,7 +209,7 @@ internal static class Strings
         ["ui.nav.diagnosis"] = "Diagnosis",
         ["ui.nav.tweaks"] = "Optimization",
         ["ui.nav.games"] = "Games",
-        ["ui.nav.space"] = "Space",
+        ["ui.nav.space"] = "Storage",
         ["ui.space.tab-clean"] = "Cleanup",
         ["ui.space.tab-disk"] = "Disk analysis",
         ["ui.games.title"] = "Games",
@@ -768,6 +769,7 @@ internal static class Strings
         ["category.system"] = "Archivos del sistema (acción específica)",
         ["category.userdata"] = "Datos del usuario (nunca se borran)",
 
+        ["ui.error.logged"] = "Los detalles están en {0}. No se ha enviado nada.",
         ["cli.help"] = """
             WinMedic: diagnóstico para PC y redes con Windows.
 
@@ -778,7 +780,7 @@ internal static class Strings
               winmedic-cli clean [--yes]
               winmedic-cli tweaks list | status [ids...] | plan [ids...]
               winmedic-cli tweaks apply <ids... | recommended> [--no-restore-point]
-              winmedic-cli tweaks revert <ids...> | undo
+              winmedic-cli tweaks revert <ids...> | undo | undo-all
               winmedic-cli catalog validate [CARPETA_CATALOGO] | docs [CARPETA_SALIDA]
               winmedic-cli selftest --ci
               winmedic-cli version
@@ -790,7 +792,7 @@ internal static class Strings
               --catalog DIR   usa otra carpeta de catálogo
               --no-restore-point  aplica sin crear un punto de restauración
 
-            Solo `tweaks apply`, `revert`, `undo` y `clean --yes` cambian tu PC. `tweaks plan` y `clean` a secas son simulaciones.
+            Solo `tweaks apply`, `revert`, `undo`, `undo-all` y `clean --yes` cambian tu PC. `tweaks plan` y `clean` a secas son simulaciones.
             `selftest --ci` aplica y revierte todos los ajustes de registro: solo para una máquina de pruebas desechable.
             """,
         ["cli.windows-only"] = "Este comando solo funciona en Windows.",
@@ -848,7 +850,7 @@ internal static class Strings
         ["ui.nav.diagnosis"] = "Diagnóstico",
         ["ui.nav.tweaks"] = "Optimización",
         ["ui.nav.games"] = "Juegos",
-        ["ui.nav.space"] = "Espacio",
+        ["ui.nav.space"] = "Almacenamiento",
         ["ui.space.tab-clean"] = "Limpieza",
         ["ui.space.tab-disk"] = "Análisis de disco",
         ["ui.games.title"] = "Juegos",
